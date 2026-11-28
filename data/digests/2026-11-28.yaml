@@ -1,5 +1,5 @@
 date: '2026-11-28'
-updated: 2026-11-28T17:43Z
+updated: 2026-11-28T21:08Z
 stories:
 - title: >-
     InfoHawk finds a WebRTC card skimmer on five stores' mobile checkouts, planted via a pixel,
@@ -215,6 +215,34 @@ stories:
   - label: primary
     url: https://odin-lang.org/news/soa-and-ispc/
 - title: >-
+    Jolt adds native regions, a borrow-checked numeric Clojure subset compiled to C that works
+    on arrays in place
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Jolt's native macro compiles numeric Clojure to C that reads Chez flvectors in place,
+    with Carp-style ownership checks for freeing.
+  summary: >-
+    Regions borrow ^doubles and ^longs arguments as pointers into the runtime's own arrays.
+    That avoids FFI marshaling, which cost hundreds of nanoseconds per call, and an ownership
+    pass modeled on Carp makes sure calloc'd arrays are freed on every path. Calls pin arrays
+    and leave the runtime through Chez's __collect_safe convention at about 45 ns each, or
+    about 2.5 ns with ^:hold-gc, which blocks other threads' collection until the region returns.
+    A bundled MIR JIT compiles regions at runtime and can specialize them per parameter value
+    to drop bounds checks.
+  why: >-
+    It shows how a dynamic language can run hot loops at native speed without FFI copies or
+    process-wide GC stalls, and it states the trade-offs.
+  background: >-
+    Jolt is a Clojure implementation on the Chez Scheme runtime. Chez's collector is stop-the-world,
+    so a foreign call that keeps its thread inside the runtime stalls collection for every
+    thread. Carp is a statically typed Lisp that frees memory through compile-time ownership
+    tracking instead of a garbage collector.
+  event: jolt-native-regions
+  sources:
+  - label: primary
+    url: https://yogthos.net/posts/2026-11-28-native-regions.html
+- title: >-
     Linux removes the vme_user staging driver after LLM-generated security reports flood the
     lists
   section: Linux and kernel
@@ -289,6 +317,34 @@ stories:
   - label: primary
     url: https://neon.com/blog/postgres-mistakes-we-all-still-make
 - title: >-
+    Disobey Discotheque runs Mastodon under Arm MTE with glibc heap tagging, KASAN hardware
+    tags and BTI/PAC builds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Disobey Discotheque moved Mastodon's Puma, Sidekiq, Redis and Tor onto an Armv9.2 Radxa
+    board with glibc heap tagging in sync mode.
+  summary: >-
+    Puma, Sidekiq, libvips, ffmpeg, the Node.js streaming server, Redis and Tor bridges run
+    on a Radxa Orion O6 with GLIBC_TUNABLES=glibc.mem.tagging=3, on a kernel built with CONFIG_KASAN_HW_TAGS
+    in sync mode that panics on a tag fault. Redis and Ruby are built against glibc malloc
+    instead of jemalloc because jemalloc does not tag memory, and glibc upgrades to 2.44 are
+    blocked because that release removed the memory tagging code. Enabling MTE in firmware
+    leaves Linux about 28 GiB of the board's 64 GB.
+  why: >-
+    It gives a working recipe for MTE on C-heavy services on Arm Linux, with the allocator,
+    glibc version and RAM costs that decide whether tagging actually covers anything.
+  background: >-
+    Arm's Memory Tagging Extension gives each 16-byte granule of memory a 4-bit tag and puts
+    a matching tag in the top bits of each pointer. The CPU compares them on every access,
+    so many overflows and use-after-frees crash instead of being exploited. The allocator
+    applies the tags, so memory from jemalloc or a language runtime's own heap stays unchecked,
+    and with only 16 tag values a blind guess still matches 1 time in 16.
+  event: disobey-mastodon-arm-mte-hardening
+  sources:
+  - label: primary
+    url: https://yawn.net/blog/mte-for-mastodon/
+- title: >-
     CppCon 2026: Conan's co-founder gives multi-repo C++ projects promoted package repositories
     and superbuild workspaces
   section: Talks
@@ -335,6 +391,28 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=DQwcuXgAIA0
+- title: >-
+    Workday's Scott Roberts uses Jev decision models to show task cards as users type and
+    to rank resumes in DuckDB
+  section: Talks
+  category: Video
+  blurb: >-
+    Workday prototypes predict intent on each keystroke to show pay, time-off or meeting cards,
+    at about $20 per million judgments.
+  summary: >-
+    A routing step picks one of seven cards or plain chat while the user types, and an eval
+    that must pass before any card merges scores it at 96% accuracy. Domain teams write the
+    follow-up questions that fill in each card. A DuckDB function calls Jev on each resume
+    and orders the results by match probability, scoring 117 records in 2.3 seconds of wall
+    time with no embeddings or vector database, though Roberts says the demos use synthetic
+    data and are not in production.
+  why: >-
+    Cheap yes-no and choice models can sit in type-ahead loops and SQL scans where a full
+    LLM call per row or keystroke is too slow or too expensive.
+  event: workday-scott-roberts-jev-system-one-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=5hhlNHRVxB4
 - title: >-
     Bernstein's list of soundness bugs in proof checkers draws Hacker News debate over trusting
     AI-written Lean proofs
