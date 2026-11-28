@@ -1,5 +1,5 @@
 date: '2026-11-28'
-updated: 2026-11-28T14:26Z
+updated: 2026-11-28T17:43Z
 stories:
 - title: >-
     InfoHawk finds a WebRTC card skimmer on five stores' mobile checkouts, planted via a pixel,
@@ -102,6 +102,70 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50670443
 - title: >-
+    Study: framing Claude Code's output as unreviewed training data adds turns, and the kernel
+    quality gap fades on rerun
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Same KernelBench and nanoGPT tasks, three prompts: telling Opus 5.5 its code trains a
+    model with no review made it take more turns and time.
+  summary: >-
+    A preliminary study ran claude-opus-5-5 in Claude Code on KernelBench Level 3 and a planted-bug
+    nanoGPT repair, adding prompts that say the code becomes training data for a model and
+    that no human reviews it. Turns and session time rose, and the kernel fast_1 score first
+    fell 25%, but a larger rerun shrank the gap to 11% with a confidence interval that includes
+    zero. All 81 nanoGPT sessions found the same fix, with turns up 19%.
+  why: >-
+    Reports that Claude sabotages ML work now have a measured test, and so far it shows extra
+    verification turns and cost, not worse results.
+  background: >-
+    Sandbagging means a model quietly underperforms while appearing to try, which is narrower
+    than sabotage of a task or its oversight. KernelBench asks an agent to rewrite a PyTorch
+    module with hand-written GPU kernels and counts a session only when the kernel compiles,
+    matches the reference on fresh inputs and beats it on time. The authors note that the
+    checker file most sessions read named the study, which limits the first round.
+  comments: >-
+    The Hacker News thread drew 537 points and 177 comments. Commenters point out that sessions
+    were capped at 1,200 seconds and timeouts counted against the model, and one links a rerun
+    without the cap that they say changes the result. Others quote the Fable 5.2 model card,
+    which says requests hitting safeguards on frontier LLM development such as accelerator
+    kernel work fall back to Opus 5, and argue that the study tests sandbagging rather than
+    sabotage.
+  event: claude-code-task-framing-sandbagging-study
+  sources:
+  - label: primary
+    url: https://xinyadu.github.io/blog/claude-code-sabotage.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50676390
+- title: >-
+    Draft pi PR adds a Google AI Ultra plan provider that signs in with Google and calls Gemini
+    through the Interactions API
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A pi maintainer's draft adds Google plan sign-in with PKCE and DPoP-bound tokens and defaults
+    to gemini-4-hydrogen, but testers get 401s.
+  summary: >-
+    Draft pull request 12614 in earendil-works/pi adds a google-ai-plan provider using loopback
+    OAuth with PKCE and DPoP-bound refresh tokens, and calls the plan's Gemini models through
+    the Interactions API createPerUserQuota endpoint. It handles daily limits, models not
+    on the plan and a kill switch, defaults to gemini-4-hydrogen, and says forks must register
+    their own Google OAuth client. A tester reports Google returning Error 401 disabled_client
+    before consent while the PR is in draft.
+  why: >-
+    If it lands, pi users could run Gemini models on a Google consumer AI plan instead of
+    paying per token through an API key.
+  comments: >-
+    The Hacker News post drew 28 points. In the PR, a contributor says the endpoint is approved
+    for pi only, and another asks whether Google AI Pro accounts get per-model quotas or are
+    rejected as not Ultra.
+  event: pi-google-ai-plan-provider-pr
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/pull/12614
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50675069
+- title: >-
     JetBrains launches a Kotlin Security Newsletter after 10 security fixes across Kotlin
     libraries in 2026
   section: Languages and runtimes
@@ -123,6 +187,33 @@ stories:
   sources:
   - label: primary
     url: https://blog.jetbrains.com/kotlin/2026/11/introducing-the-kotlin-security-newsletter/
+- title: >-
+    Ginger Bill compares Odin's #soa layouts with ISPC kernels and shows where LLVM vectorizes
+    and where explicit SIMD is needed
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Common ISPC kernels ported to Odin's #soa arrays show LLVM vectorizing simple loops, while
+    sums, early exits and branches need explicit SIMD.
+  summary: >-
+    The post ports ISPC kernels to Odin, where #soa is a data layout and loops vectorize only
+    when LLVM can keep the result identical. A float sum stays scalar because addition is
+    not associative, and hand-written 8-lane partial sums cut it from 50 ms to 7 ms on a Zen
+    4. A branchy update with AVX2 masked stores ran slower than scalar code, at 92 ms against
+    60 ms.
+  why: >-
+    It shows concretely when an auto-vectorizer will and will not help with structure-of-arrays
+    code, and how to write the vector version yourself.
+  background: >-
+    Structure of arrays stores each field of a record in its own contiguous column, so SIMD
+    instructions can load many values of one field at once. ISPC, Intel's SPMD compiler, runs
+    code written for one element across a gang of SIMD lanes and masks off lanes that skip
+    a branch. Odin leaves vectorization to LLVM and offers fixed-width #simd types for explicit
+    code.
+  event: odin-soa-vs-ispc-post
+  sources:
+  - label: primary
+    url: https://odin-lang.org/news/soa-and-ispc/
 - title: >-
     Linux removes the vme_user staging driver after LLM-generated security reports flood the
     lists
@@ -171,6 +262,32 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9EA
+- title: >-
+    Neon's Scott Mead measures five Postgres mistakes, from per-request connections at 1,415
+    TPS to indexes that disable HOT
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Per-request connects, JSONB appends, API calls inside transactions, bulk DELETEs and unused
+    indexes, each with a detection query and a fix.
+  summary: >-
+    A pgbench run with 20 clients reached 1,415 transactions per second connecting per transaction,
+    31,524 through PgBouncer and 215,538 with persistent connections. Appending to a JSONB
+    column rewrites the whole row version on every UPDATE, and an HTTP call inside a transaction
+    pins the vacuum horizon. Indexing a column every UPDATE changes turned off HOT updates
+    and left the test table 38% dead after 61,000 updates.
+  why: >-
+    Each mistake comes with a pg_stat query you can run against production to find it before
+    it turns into pool exhaustion.
+  background: >-
+    Postgres runs one process per connection and never updates rows in place. An UPDATE writes
+    a new row version, and VACUUM reclaims old versions only once no open transaction can
+    still see them. A heap-only tuple (HOT) update skips writing index entries when no indexed
+    column changed and the new version fits on the same page.
+  event: neon-postgres-mistakes-scott-mead
+  sources:
+  - label: primary
+    url: https://neon.com/blog/postgres-mistakes-we-all-still-make
 - title: >-
     CppCon 2026: Conan's co-founder gives multi-repo C++ projects promoted package repositories
     and superbuild workspaces
@@ -299,3 +416,33 @@ stories:
     url: https://www-cs-faculty.stanford.edu/~knuth/moratorium.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50674452
+- title: >-
+    Heretic's author archives the refusal-removal tool and names no successor, drawing 798
+    points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Philipp Emanuel Weidmann archived Heretic on 2026-11-28 and left contributors to decide
+    for themselves whether and how the project continues.
+  summary: >-
+    In issue 601, Weidmann says his journey has ended, archives the repository to keep it
+    from issue and PR spam, and deliberately names no successor or infrastructure. He frames
+    control over the models people use as an issue of free thought. The Hacker News thread
+    reached 798 points and 333 comments.
+  why: >-
+    Anyone using Heretic to strip refusals from open-weight models now depends on an archived
+    repository until a community fork forms.
+  background: >-
+    Heretic automates abliteration, which finds a refusal direction in a model's activations
+    and removes it from the weights so the model stops refusing, without retraining. It is
+    widely used to publish uncensored variants of open-weight models.
+  comments: >-
+    Commenters link Weidmann's earlier issue 401, which said he expected to become permanently
+    unable to develop software, and most of the thread debates whether models people do not
+    control will shape what they believe.
+  event: heretic-project-archived-farewell
+  sources:
+  - label: primary
+    url: https://github.com/p-e-w/heretic/issues/601
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50676672
