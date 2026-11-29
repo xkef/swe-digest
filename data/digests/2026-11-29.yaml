@@ -1,0 +1,113 @@
+date: '2026-11-29'
+updated: 2026-11-29T08:58Z
+stories:
+- title: >-
+    Remy Wang uses Lua as the query language for Prela, building ASTs through operator overloading
+    for a Rust engine
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Remy Wang embeds Prela queries in Lua, where overloaded operators build an AST that a
+    Rust backend runs, avoiding a parser and rustc.
+  summary: >-
+    Prela queries were Rust types compiled by rustc, which made ad hoc queries slow to start.
+    Wang implements the relational operators in Lua so they return AST nodes for the Rust
+    backend, uses Lua locals as CTEs, and overloads arithmetic inside reduce closures so they
+    build column expressions instead of running per row. He notes Lua cannot overload comparison
+    operators that return non-booleans, and that untrusted queries would need a sandbox without
+    the standard library.
+  why: >-
+    It shows a cheap way to give an embedded engine a dynamic query language by reusing Lua's
+    parser and metatables.
+  background: >-
+    Lua metatables let a table define operators such as + and & through metamethods, which
+    is how libraries build expression trees instead of computing values. Prela is Wang's query
+    language based on Tarski's algebra of binary relations, where joins are implicit composition.
+  event: lua-as-prela-query-language
+  sources:
+  - label: primary
+    url: https://remy.wang/blog/lua-ql.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50683565
+- title: >-
+    Peat forks Neon's serverless Postgres onto PostgreSQL 18 and 19 and adds a Kubernetes
+    operator
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A fork of Neon's serverless Postgres runs on PostgreSQL 18 and 19 and adds a Kubernetes
+    operator for scale-to-zero and branching.
+  summary: >-
+    Zabaca's Peat keeps Neon's storage engine current on PostgreSQL 18 and 19, since Neon's
+    open-source repository stopped taking new Postgres releases in 2025. It adds a control
+    plane and an operator in which one Platform object installs storage, control plane and
+    proxy, and each database is a Kubernetes object. Zabaca says its earlier CloudNativePG
+    setup with ZFS snapshots took 16 seconds per branch against under 3 on Neon, and the project
+    is alpha but runs Zabaca's own production databases.
+  why: >-
+    Teams that want copy-on-write branches, point-in-time restore and scale-to-zero on their
+    own Kubernetes have a maintained Neon base on current Postgres again.
+  background: >-
+    Neon separates Postgres compute from storage. Safekeepers hold the write-ahead log and
+    a pageserver rebuilds pages from it, backed by object storage, so a branch or a restore
+    to any moment is a pointer into the shared history instead of a data copy. CloudNativePG
+    instead runs ordinary Postgres instances with streaming replicas and base backups.
+  event: peat-neon-fork-postgres-19
+  sources:
+  - label: primary
+    url: https://github.com/Zabaca/peat
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50682897
+- title: >-
+    Hollis Varden's 21 PostgreSQL 18 measurements: batched DELETE runs twice as fast, and
+    no-op upserts write WAL
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Batched deletes ran twice as fast as one DELETE with equal WAL, and a no-op upsert still
+    wrote 16.2 MB without an IS DISTINCT FROM guard.
+  summary: >-
+    On PostgreSQL 18.6 with default settings, deleting 1,000,000 of 2,000,000 rows in 100
+    committed batches took about 0.21 s against about 0.43 s for one DELETE, with the same
+    WAL. An ON CONFLICT DO UPDATE over 50,000 unchanged rows wrote 16.2 MB of WAL, and adding
+    WHERE v IS DISTINCT FROM EXCLUDED.v cut it to 4.6 MB and 0.040 s. Other results: LATERAL
+    with LIMIT 1 found the latest row per group in 17.3 ms against about 520 ms for DISTINCT
+    ON, a query over 1,000 partitions spent 13.2 ms planning, and sorting under en_US.UTF-8
+    was 21 times slower than under C.
+  why: >-
+    Several common Postgres write and query patterns have measurable costs that a guard clause,
+    a LATERAL join or a collation choice removes.
+  event: varden-postgresql-18-write-and-match-measurements
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9EF
+- title: >-
+    PocketBase leaves GitHub for its author's BugStage forge, drawing 305 points as Hacker
+    News weighs self-hosted forges
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    PocketBase's maintainer moved development to his own BugStage forge with no GitHub mirror,
+    and Hacker News weighed self-hosted forges.
+  summary: >-
+    Gani Georgiev archived the PocketBase GitHub repository and moved development to his own
+    BugStage instance, saying he will keep no GitHub mirror. BugStage is a single-maintainer
+    forge with no pull requests, where users submit patches inside discussions, and it uses
+    go-git, so a full PocketBase clone takes about five minutes. The Hacker News thread reached
+    305 points and 138 comments, and BugStage also surfaced on Lobsters.
+  why: >-
+    Projects leaving GitHub break watch-based release and security notifications, so users
+    must resubscribe at the new host.
+  comments: >-
+    Commenters compare Codefloe, Forgejo, Gitea, cgit with gitolite, and Tangled on atproto,
+    where private repositories wait on atproto spaces. Several worry that self-hosted code
+    vanishes when a maintainer stops paying for the server, while others say clones keep the
+    code alive and that cgit struggles under AI crawlers without a filter such as Anubis.
+  event: pocketbase-leaves-github-bugstage
+  sources:
+  - label: primary
+    url: https://github.com/pocketbase/pocketbase/issues/7872
+  - label: primary
+    url: https://bugstage.dev
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50682659
