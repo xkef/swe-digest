@@ -1,5 +1,5 @@
 date: '2026-11-29'
-updated: 2026-11-29T18:05Z
+updated: 2026-11-29T21:26Z
 stories:
 - title: >-
     curve25519-dalek 5.1.0 fixes RUSTSEC-2026-0620, wrong AVX-512 scalar multiplication on
@@ -115,6 +115,36 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50683565
 - title: >-
+    Linux rewrites its security bug reporting guide, telling AI-assisted reporters to treat
+    findings as public
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The kernel's new reporting guide demands exact versions and tested reproducers, and says
+    AI-found bugs surface for many researchers at once.
+  summary: >-
+    Willy Tarreau's overhaul of security-bugs.rst was merged on 2026-11-29 ahead of Linux
+    7.4-rc5. It requires an exact affected version, a problem description, a reproducer and
+    trigger conditions, and says the security list is only for easily exploited bugs that
+    cross a trust boundary on a correctly configured system. A new section says bugs found
+    with AI help must be treated as public because they surface across several researchers
+    at once, and asks for short plain-text reports with a tested fix and a Fixes tag.
+  why: >-
+    Anyone running AI-assisted kernel audits now has a written bar to meet, and reports that
+    miss it risk being ignored.
+  background: >-
+    The kernel security team at security@kernel.org is a small private list that routes reports
+    to subsystem maintainers and holds fixes for at most a short embargo. Over November 2026
+    maintainers complained about floods of LLM-generated reports, which led to the removal
+    of the vme_user staging driver and to SquashFS hardening patches. The guide points reporters
+    to the kernel threat model document to decide what counts as a security bug.
+  event: linux-security-bugs-doc-overhaul
+  sources:
+  - label: primary
+    url: https://docs.kernel.org/process/security-bugs.html
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.4-Security-Bugs-Doc
+- title: >-
     Peat forks Neon's serverless Postgres onto PostgreSQL 18 and 19 and adds a Kubernetes
     operator
   section: Infrastructure
@@ -195,6 +225,57 @@ stories:
   sources:
   - label: primary
     url: https://www.linkedin.com/blog/engineering/infrastructure/the-database-pin-zero-downtime-database-migrations-with-strong-read-after-write-consistency
+- title: >-
+    Kolja finds that Knuth's Algorithm D long division is wrong since a 1995 change, and earns
+    a theorem in TAOCP
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Since 1995 TAOCP's Algorithm D can keep a two-limb trial quotient after its two corrections,
+    so 45 divided by 16 in base 3 comes out wrong.
+  summary: >-
+    Implementing multiprecision division, Kolja found that the 1995 revision of Algorithm
+    D switched to a full two-limb trial quotient while keeping proofs written for a saturated
+    one, so the trial quotient can exceed q by 3 while step D3 corrects at most twice. The
+    smallest failure is b = 3, u = 45, v = 16, where the 1 by n multiply sees only the low
+    limb of the quotient. Knuth's MIX Program D stays correct because MIX division saturates
+    like x86, and the post also reports a related issue in LLVM's implementation.
+  why: >-
+    Anyone who wrote bignum division from the third edition of TAOCP, or ported it to ARM-style
+    full-quotient division, should check the D3 step against this counterexample.
+  background: >-
+    Schoolbook long division of multiprecision integers estimates each quotient limb by dividing
+    the top two limbs of the remainder by the top limb of the divisor, then corrects the guess.
+    Normalizing the divisor so its top limb is at least half the base bounds how far the guess
+    can overshoot. x86 division traps when the quotient overflows one word, while ARM's and
+    compiler helpers such as __udivti3 return the full quotient, and that difference is what
+    the bug hinges on.
+  event: knuth-algorithm-d-trial-quotient-bug
+  sources:
+  - label: primary
+    url: https://kolja.rs/algorithm-d/
+- title: >-
+    Scott Tolinski's survey of over 4,000 developers: 52% prompt agents past their planned
+    stop and 63% feel skills fading
+  section: Talks
+  category: Video
+  blurb: >-
+    At AI Engineer, Syntax's Scott Tolinski surveys developers on AI coding stress: 71% feel
+    pressure to ship more, and many run several agents.
+  summary: >-
+    Tolinski surveyed more than 4,000 developers. 52% said they kept prompting past their
+    planned stop time, 71% said they feel they must produce more because AI makes it possible,
+    and 63% said their coding skills are diminishing, against 120 who said theirs were sharpening.
+    Respondents who struggled to stop also reported worse sleep, and those running four or
+    more agents more often reported trouble stopping, which he ties to variable rewards and
+    decision fatigue from parallel agents.
+  why: >-
+    Teams pushing parallel agents and higher output targets get self-reported data on the
+    burnout and skill loss that come with them.
+  event: tolinski-ai-coding-stress-survey-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=6zJIyE-Wy_8
 - title: >-
     PocketBase leaves GitHub for its author's BugStage forge, drawing 305 points as Hacker
     News weighs self-hosted forges
