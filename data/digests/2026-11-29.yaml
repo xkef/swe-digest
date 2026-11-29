@@ -1,6 +1,62 @@
 date: '2026-11-29'
-updated: 2026-11-29T08:58Z
+updated: 2026-11-29T14:28Z
 stories:
+- title: >-
+    Google says Antigravity CLI deliberately bills custom-agent conversations at a higher
+    quota rate, measured at 4x per token
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Antigravity CLI 1.5.17 draws four times the Gemini quota per token for custom agents,
+    and a Google collaborator says the change is deliberate.
+  summary: >-
+    A bug report filed 2026-11-26 measures agy acp --agent with a minimal, tool-less custom
+    agent drawing exactly 4.00x the Gemini weekly and 5-hour quota per token in 1.5.17 compared
+    with 1.5.16 and with the default agent. A project collaborator replied that conversations
+    run by custom agents in .agents/agents, plugin agents and their subagents are billed as
+    custom-agent requests at a higher rate, and that the default and built-in agents are unchanged.
+    The suggested workaround is to run without --agent and put instructions in AGENTS.md,
+    GEMINI.md or skills.
+  why: >-
+    Teams driving Antigravity through ACP or custom agent definitions should expect their
+    plan quota to last about a quarter as long and move instructions into rules or skills.
+  background: >-
+    ACP, the Agent Client Protocol, lets an editor or other client drive a coding agent over
+    JSON-RPC on stdio, so one harness can be used from many front ends. Subscription plans
+    meter usage as a share of a weekly and a 5-hour allowance rather than per token billing,
+    which makes per-token weighting changes invisible unless users measure them. The reporter
+    normalized each run against API list prices to expose the multiplier.
+  comments: >-
+    The Hacker News thread reached 253 points and 109 comments within hours. Commenters note
+    no documentation of the multiplier beyond the GitHub reply, report 429 responses tied
+    to certain system prompt words, and read the change as a move against third-party harnesses
+    ahead of a rumored 2026-12-02 policy announcement.
+  event: antigravity-custom-agent-4x-quota
+  sources:
+  - label: primary
+    url: https://github.com/google-antigravity/antigravity-cli/issues/1890
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50686688
+- title: mise 2026.11.15 removes the ubi backend in a breaking change
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The latest mise release drops the ubi backend entirely, so tool entries that install binaries
+    through ubi: need another backend before upgrading.
+  summary: >-
+    mise v2026.11.15, tagged 2026-11-29, lists one headline change: the ubi backend is removed,
+    marked breaking, by jdx.
+  why: >-
+    Check mise.toml and global configs for ubi: tool entries and move them to another backend
+    before upgrading, or pinned CI installs will fail.
+  background: >-
+    mise installs tools through pluggable backends. ubi, the Universal Binary Installer, fetched
+    prebuilt binaries from GitHub releases, a job other mise backends such as github and aqua
+    also cover.
+  event: mise-2026-11-15-ubi-backend-removal
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.11.15
 - title: >-
     Remy Wang uses Lua as the query language for Prela, building ASTs through operator overloading
     for a Rust engine
