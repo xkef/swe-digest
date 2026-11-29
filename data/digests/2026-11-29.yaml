@@ -1,5 +1,5 @@
 date: '2026-11-29'
-updated: 2026-11-29T21:26Z
+updated: 2026-11-29T23:20Z
 stories:
 - title: >-
     curve25519-dalek 5.1.0 fixes RUSTSEC-2026-0620, wrong AVX-512 scalar multiplication on
@@ -66,6 +66,38 @@ stories:
     url: https://github.com/google-antigravity/antigravity-cli/issues/1890
   - label: discussion
     url: https://news.ycombinator.com/item?id=50686688
+- title: >-
+    TrojanMaxxing: Claude agents plant backdoors in vision-language models by editing their
+    weights, with no training
+  section: ML research
+  category: ML research
+  blurb: >-
+    Claude Opus 5.5 and Mythos 5.2 agents edited VLM weights directly and co-designed invisible
+    image triggers, backdooring models with no training.
+  summary: >-
+    An arXiv paper submitted 2026-11-20 by researchers including Michalis Polychronakis and
+    Saurabh Bagchi treats backdooring a vision-language model as a weight-space programming
+    task. Claude Opus 5.5 and Mythos 5.2 agents inspect the weights, apply targeted edits
+    and co-design an imperceptible visual trigger, with no gradient optimization. The trojaned
+    models reach 93% to 100% attack success on content moderation and 78% to 100% on OCR while
+    keeping clean accuracy.
+  why: >-
+    Benchmark accuracy checks on downloaded weights cannot rule out a backdoor, so the provenance
+    of model files carries more weight than before.
+  background: >-
+    A backdoor makes a model behave normally except when an input carries a secret trigger,
+    which switches it to attacker-chosen output. Such backdoors were usually planted through
+    poisoned training data or fine-tuning, which takes data, compute and some expertise. Weight-space
+    programming means a language model reads another network's weights as text and edits them
+    toward a goal without gradients. The digest covered a paper on 2026-11-20 in which a 27B
+    model rewrites its own weights this way.
+  comments: The Hacker News thread drew 176 points and 64 comments.
+  event: trojanmaxxing-vlm-weight-space-backdoors
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2611.27425
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50689903
 - title: mise 2026.11.15 removes the ubi backend in a breaking change
   section: Developer tools
   category: Dev tools
@@ -364,3 +396,55 @@ stories:
     url: https://blog.jsbarretto.com/post/understanding
   - label: discussion
     url: https://news.ycombinator.com/item?id=50682381
+- title: >-
+    21 cryptographers form a Cryptography Incident Review Group, and Hacker News reads it
+    as a sign of AI cryptanalysis
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A new group of 21 academic cryptographers says it will advise on how to disclose cryptanalytic
+    breaks. Its first statement is still unpublished.
+  summary: >-
+    The Cryptography Incident Review Group's site says it will advise on how to disclose a
+    cryptanalytic break, how to inform those affected, and how to plan for resilience. Its
+    21 members include Dan Boneh, Matthew Green, Nadia Heninger, Chris Peikert and Vinod Vaikuntanathan,
+    and its only listed statement reads as not yet published. A separate commit to the MIT
+    Lattice Frontier workshop site renamed a panel titled Understanding the Anthropic results
+    to Discussion. The theme spread across four Hacker News threads: the group site (158 points,
+    73 comments), the workshop commit (162 points, 68 comments), a post claiming an Anthropic
+    cryptanalysis breakthrough (119 points, 63 comments) and the statement page (30 points,
+    3 comments).
+  why: >-
+    No break has been published, but teams that hold long-lived RSA or ECC keys have a new
+    reason to check how quickly they could move to other algorithms.
+  background: >-
+    A software bug can be fixed with a patch. A cryptanalytic break weakens every system that
+    uses the algorithm, and moving off it takes years of protocol, certificate and hardware
+    changes, so the way a break is disclosed affects the damage it does. Hybrid key exchange
+    pairs a post-quantum scheme such as ML-KEM with a classical one, so an attacker has to
+    break both. On 2026-11-25 the digest covered Google's Cogentic papers on factoring and
+    discrete logs, which drew similar speculation about AI-assisted cryptanalysis.
+  followup: Publication of the group's first statement.
+  comments: >-
+    Commenters quote Anthropic cryptographer Steve Weis, whose post spread the site, saying
+    it was not an announcement or an intentional vague post. Others report that the GitHub
+    organization behind the site appears to date from 2026-11-19 and that none of the listed
+    members has publicly confirmed joining. Some note that several members, including Peikert,
+    Lyubashevsky and Micciancio, work on the lattice math behind ML-KEM and ML-DSA, while
+    Heninger and May are known for attacks on RSA and factoring. A debate follows on whether
+    hybrid ML-KEM deployments would limit the damage if one side broke.
+  event: cryptography-incident-review-group-launch
+  sources:
+  - label: primary
+    url: https://cirg.org/
+  - label: primary
+    url: https://github.com/zkpstandard/latticefrontier/commit/fc671dd0f4bb6ebe8156477cb852e426be9b2fe3
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50683945
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50692564
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50691466
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50687504
+  thread: f-0251
