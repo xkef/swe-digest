@@ -1,0 +1,269 @@
+date: '2026-11-30'
+updated: 2026-11-30T10:07Z
+stories:
+- title: >-
+    Canva serves a fine-tuned 4B vision model on its own GPUs, cutting LLM costs 85% and p50
+    latency from 3.5 s to 240 ms
+  section: Top stories
+  category: AI
+  blurb: >-
+    Canva drafts its fixed JSON review output from a template, so vLLM verifies many tokens
+    per pass instead of decoding 190 tokens one by one.
+  summary: >-
+    Canva fine-tuned a 4B Qwen3.5 vision-language model with QLoRA (rank 24 on all linear
+    layers) to run 30+ content and quality checks on 100k+ images a day, with a second training
+    stage that applies a binary loss only to the logit difference between true and false.
+    It serves the model in vLLM on L40S GPUs, expresses its output mask as an XGrammar grammar,
+    and uses a custom speculative proposer whose draft is the JSON template with every flag
+    set to false. Decoding had taken 97% of the 3.5 s p50, and the switch cut it to 240 ms,
+    while costs fell about 85% and the false negative rate halved without more false positives.
+  why: >-
+    For a stable, high-volume classification task with a fixed schema, a small fine-tuned
+    model with a template draft can replace hosted API calls and return a probability for
+    each check.
+  background: >-
+    Speculative decoding has a cheap drafter propose several tokens, then runs the large model
+    once over all of them and keeps the prefix it agrees with, so the output matches plain
+    greedy decoding. Usually the drafter is a small model or multi-token prediction heads.
+    Here the output structure is known in advance, so a static token list serves as the draft.
+    LoRA trains two low-rank matrices per layer instead of the full weights, and QLoRA also
+    stores the frozen base weights in 4-bit form to save GPU memory.
+  event: canva-vlm-content-review-serving
+  sources:
+  - label: primary
+    url: https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/
+- title: >-
+    easyDNS breach: an attacker used an internal monitoring system to steal customer data
+    and stored AWS keys
+  section: Security
+  category: Security
+  blurb: >-
+    easyDNS says about 600 customer AWS keys kept for easyRoute53 were read and abused, and
+    28,941 easyMail password hashes were unsalted SHA-256.
+  summary: >-
+    Canadian registrar easyDNS says an attacker got in on 2026-11-25 through an internal monitoring
+    system whose management features could run commands on servers, then copied customer database
+    tables and read AWS API keys. Customers reported unauthorized use of their bring-your-own
+    AWS keys on 2026-11-26, and easyDNS notified about 550 customers holding about 600 keys,
+    then about 100,000 active users. Exposed data includes contact and partial billing details,
+    unsalted SHA-256 hashes for 28,941 easyMail mailboxes and a legacy file of 6,413 SMTP
+    passwords, and easyDNS is forcing password resets and telling customers to rotate stored
+    AWS keys.
+  why: >-
+    Anyone who gave easyDNS AWS credentials for Route 53 integration should rotate them and
+    check CloudTrail for use since 2026-11-25.
+  background: >-
+    Bring-your-own-key integrations let a DNS provider manage records in a customer's own
+    cloud account using credentials the customer hands over. This makes the provider a holder
+    of live cloud keys. Unsalted fast hashes such as single-round SHA-256 can be cracked at
+    scale with precomputed tables or GPUs, which is why password storage uses salted, slow
+    functions.
+  event: easydns-aws-breach-2026-11
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/easydns-data-breach-exposes-customer-personal-info-aws-keys/
+- title: >-
+    Hirundo measures China bias inherited from Qwen in 17 decision models and releases patched
+    versions
+  section: AI
+  category: AI
+  blurb: >-
+    Perplexity's pplx-decider-v1.2 rates China-related requests 16 points more restrict-worthy,
+    and a LoRA on the Qwen base cuts gaps 46 to 82%.
+  summary: >-
+    Hirundo tested 17 Qwen-based decision models from Perplexity, Cloudflare, vLLM Semantic
+    Router and others on 496 matched request pairs and found China-related requests scored
+    10 to 23 points more restrict-worthy on a 0 to 100 scale, against -0.2 for OpenAI's GPT-6
+    Luna Decisions. A LoRA adapter per Qwen base cut the gap 46% to 82% while Decision Index
+    accuracy moved by at most about half a point and StrongREJECT and XSTest results stayed
+    within 2 points. The patched models are in a gated Hugging Face collection, and the pairs
+    and scoring code are published.
+  why: >-
+    Teams that gate retrieval, moderation or agent tool calls with an open decision model
+    built on Qwen should test it for inherited topic bias before trusting its restrictions.
+  background: >-
+    Decision models are small models that answer a fixed yes or no or multiple-choice question
+    and return a calibrated probability, used as cheap gates in front of larger LLMs. Many
+    are fine-tunes of Alibaba's open Qwen models, so behavior learned in the base can carry
+    through vendor fine-tuning.
+  comments: The Hacker News thread drew 109 points and 97 comments.
+  event: hirundo-decision-models-china-bias
+  sources:
+  - label: primary
+    url: https://www.hirundo.io/blog/perplexity-and-cloudflare-decision-models-carry-china-bias
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50688934
+- title: >-
+    Dmitry Kudryavtsev builds a self-hosted agent factory on Proxmox VMs driven by Forgejo
+    issue labels
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code sessions run in per-project VMs on a segmented VLAN, never hold API keys,
+    and scheduled jobs act only through a safe-outputs gate.
+  summary: >-
+    Kudryavtsev runs one Proxmox VM per project, provisioned by cloud-init, Ansible and a
+    CLI called kamino, with dev machines, services and the Forgejo CI runner on separate VLANs
+    and API keys held by an Infisical agent-vault proxy. A harness called tipoca listens to
+    Forgejo webhooks and starts a Claude Code session in a worktree when an issue gets labels
+    such as status/ready and stage/plan, resuming it by issue ID after reboots. Cron jobs
+    defined in .agents/jobs run as a separate user with no Forgejo access and can only ask
+    tipoca to open issues or PRs within declared limits, while deploys moved to Semaphore
+    UI so CI secrets no longer hold production SSH keys.
+  why: >-
+    It shows a reproducible pattern for running unattended agents at home: network isolation,
+    credential proxies, and a privilege split between human-written issues and untrusted scheduled
+    inputs.
+  background: >-
+    Safe outputs, borrowed from GitHub Agentic Workflows, means the agent cannot write to
+    the forge itself. It emits a request, such as one PR or up to three issues, and a trusted
+    component checks the request against the job's declared limits before acting. This contains
+    prompt injection from inputs the agent reads.
+  comments: The Hacker News thread drew 189 points and 77 comments.
+  event: kudmitry-self-hosted-agent-factory
+  sources:
+  - label: primary
+    url: https://kudmitry.com/articles/self-hosted-software-development-factory/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50693617
+- title: PocketRL trains a 7B model with RLVR on one RTX 5090 in under 8 hours for $4.71
+  section: ML research
+  category: Paper
+  blurb: >-
+    Activation-fitted gradient projections and 16-bit weights with a rounding-error half byte
+    cut RLVR training memory for a 7B model by 84%.
+  summary: >-
+    PocketRL projects each layer's gradient and optimizer state onto a basis fitted to the
+    layer's input activations by QR factorization, called ActGRA, which the authors show keeps
+    more of the gradient than random projections. It trains 16-bit weights plus half a byte
+    per weight that carries rounding error, and reuses those weights for inference. The open-source
+    code base trains a 7B model on one RTX 5090 and a 27B model on four without CPU offloading,
+    and cuts the cost of a 27B step by over 77% against similar code bases.
+  why: >-
+    RL post-training of 7B to 27B open-weight models moves within reach of a single workstation
+    GPU, which changes who can run RLVR experiments.
+  background: >-
+    RLVR, reinforcement learning with verifiable rewards, post-trains a model by sampling
+    answers and rewarding those a checker marks correct, such as passing tests. It needs memory
+    for the policy, rollouts and optimizer state at once. Low-rank gradient projection, as
+    in GaLore, stores optimizer state in a smaller subspace to cut that memory.
+  event: pocketrl-single-gpu-rlvr
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2611.37942v1
+- title: >-
+    Floodgates drafts several tokens from shallow loops of looped models, reaching up to 7.5x
+    lossless decoding speedup
+  section: ML research
+  category: Paper
+  blurb: >-
+    A LoRA-trained block of mask tokens lets a looped transformer's shallow loops draft future
+    tokens in parallel while deep loops verify them.
+  summary: >-
+    The paper shows that shallow loops of a looped language model can predict several future
+    tokens, and presents Floodgates, which appends mask tokens as a suffix and trains a low-rank
+    adapter to draft them in parallel. Across seven models, five benchmarks, several batch
+    sizes and both greedy and sampled decoding, it is the fastest lossless method in most
+    cases, up to 7.5x. The authors attribute the gain to all-depth training and to the drafter
+    conditioning on the deep prefix cache computed during verification.
+  why: >-
+    Serving looped models such as recent open releases may get large speedups from self-speculation
+    without a separate draft model.
+  background: >-
+    A looped transformer runs the same block of layers several times, so it can spend more
+    compute per token without more parameters. Self-speculative decoding uses a cheaper pass
+    of the same model as the drafter and a full pass as the verifier, keeping output identical
+    to normal decoding.
+  comments: The Hacker News thread drew 101 points and 15 comments.
+  event: floodgates-looped-model-speculative-decoding
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2611.33896
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50694426
+- title: >-
+    SeaweedFS 4.56 adds path-scoped filer gRPC tokens, S3 upload back-pressure and TLS reload
+    on SIGHUP
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    SeaweedFS's filer can now enforce per-path gRPC tokens, and its S3 gateway answers 503
+    SlowDown when upload memory runs short.
+  summary: >-
+    SeaweedFS 4.56 adds path- and method-scoped filer gRPC tokens that fail closed, grpc_require_token
+    for filer-to-filer calls, a master whitelist on management RPCs, and TLS credential reload
+    on SIGHUP in the Go and Rust servers. The S3 gateway bounds upload memory with size-based
+    admission and 503 SlowDown back-pressure, and webhook notifications no longer carry chunk
+    cipher keys. FUSE mount gains an NFS re-export mode and ID-mapped bind mounts and refuses
+    SSE-KMS and SSE-C objects it cannot decrypt, and the Helm chart can reload S3 identities
+    with a SIGHUP sidecar.
+  why: >-
+    Operators can now restrict filer clients to paths, rotate certificates without restarts,
+    and expect 503 SlowDown under upload pressure, which S3 clients must retry.
+  event: seaweedfs-4-56-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.56
+- title: >-
+    A €1 EU email inbox for Ghost sites stalls on NIS2's per-country telecom rule, drawing
+    842 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Under NIS2, a public email provider of any size is an important entity, and Article 26
+    puts it under every EU country it serves.
+  summary: >-
+    Magic Pages founder Jannis Fedoruk-Betschki built €1 inboxes on Stalwart at Hetzner but
+    will not sell them, because email counts as an electronic communications service under
+    the EECC and so falls under NIS2 regardless of company size. Article 26(1)(a) places telecom
+    providers under each member state where they serve customers, which for his 25 customer
+    countries would mean 25 registrations and incident reports, and the Commission's January
+    2026 amendments keep that exception. The post drew 842 points and 371 comments on Hacker
+    News, the day's top thread.
+  why: >-
+    Small EU providers adding email or messaging to a hosting product should check whether
+    it makes the whole company a NIS2 entity in every country served.
+  background: >-
+    NIS2 is the EU's 2022 cybersecurity directive, transposed into national laws, that sets
+    risk management and incident reporting duties. Most sectors fall under the country of
+    establishment, but telecom providers stayed under each country where they provide service.
+    Email became an electronic communications service when the 2018 European Electronic Communications
+    Code took effect in December 2020.
+  event: nis2-email-provider-registration-magic-pages
+  sources:
+  - label: primary
+    url: https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50690685
+- title: >-
+    Google account bans tied to Gemini promotions draw two Hacker News threads with over 1,100
+    points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    One banned user says inactivity plus a redeemed trial gift tripped fraud signals, and
+    commenters report whole accounts lost over promo checks.
+  summary: >-
+    A thread on a Google account ban blamed on Gemini use drew 580 points and 368 comments,
+    and the bannedfromgoogle.com migration guide drew 571 points and 291 comments the same
+    day. The top comment relays the user's update that an unused account plus a redeemed trial
+    gift tripped fraud signals, unrelated to Antigravity, and others describe bans after student
+    promotions and reinstatement only after appeals or public attention. The guide covers
+    moving off Google Authenticator, Sign in with Google, Gmail, Chrome passwords and Google
+    Voice.
+  why: >-
+    Engineers who use a personal Google account as identity provider, 2FA store or recovery
+    address for work accounts carry a single point of failure that an automated fraud flag
+    can trigger.
+  comments: >-
+    Commenters argue that a disputed discount should cost the discount, not the whole identity,
+    and recommend mail on an owned domain so the provider can be swapped. Others warn that
+    a second Google account is often linked to the first and does not isolate bans.
+  event: google-account-bans-gemini-promotions
+  sources:
+  - label: primary
+    url: https://bannedfromgoogle.com/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50687973
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50693315
