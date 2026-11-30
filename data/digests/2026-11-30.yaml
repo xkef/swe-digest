@@ -1,5 +1,5 @@
 date: '2026-11-30'
-updated: 2026-11-30T10:07Z
+updated: 2026-11-30T17:18Z
 stories:
 - title: >-
     Canva serves a fine-tuned 4B vision model on its own GPUs, cutting LLM costs 85% and p50
@@ -33,6 +33,47 @@ stories:
   - label: primary
     url: https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/
 - title: >-
+    Amodei proposes five rules for frontier AI law, and Anthropic delays its next pretraining
+    run to January
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic's CEO asks Congress for risk assessments, audits, embedded evaluators and a
+    waiting period that limits AI improving its successors.
+  summary: >-
+    Dario Amodei's essay We Must Pace the Frontier, Part 2 proposes five elements for frontier
+    AI legislation: risk assessments that cover internal training and deployment, mandatory
+    testing by government or licensed third parties, embedded evaluators with employee-like
+    access, a 60 to 90 day waiting period before a much more capable model may be used to
+    improve future models, and capability thresholds that can block training or deployment.
+    Anthropic says it now runs risk assessments for internal training and deployment, gated
+    by its Responsible Scaling Officer. Reuters, CNBC and Bloomberg report that the essay
+    also says pretraining of Anthropic's next model is delayed by at least six weeks to January,
+    and TechCrunch reports Amodei wants to replace as many third-party dependencies as possible
+    with internal software.
+  why: >-
+    Teams building on Claude should plan for a slower frontier model cadence from Anthropic
+    and for possible federal rules that gate frontier training and releases.
+  background: >-
+    Recursive self-improvement, or RSI, means using AI models to do the research that produces
+    the next model. Amodei describes it as a spectrum, from mundane uses such as kernel tuning
+    and data filtering to full RSI, where models build their successors without human understanding.
+    His first Pace the Frontier essay earlier this fall proposed embedded evaluators, government
+    and industry governance of AI's pace, and coordination with China, and Anthropic says
+    it has since started working with embedded evaluators.
+  comments: >-
+    The Hacker News thread drew 93 points and 100 comments. Commenters on the Techmeme roundup
+    split between reading the delay as real restraint and reading it as a missed schedule
+    recast as policy.
+  event: amodei-pace-the-frontier-part-2
+  sources:
+  - label: primary
+    url: https://darioamodei.com/post/we-must-pace-the-frontier-part-2
+  - label: discussion
+    url: https://www.techmeme.com/261130/p21#a261130p21
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50699609
+- title: >-
     easyDNS breach: an attacker used an internal monitoring system to steal customer data
     and stored AWS keys
   section: Security
@@ -62,6 +103,58 @@ stories:
   sources:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/easydns-data-breach-exposes-customer-personal-info-aws-keys/
+- title: >-
+    OpenTofu 1.13.11 fixes SSH provisioners checking the bastion host against host_key instead
+    of bastion_host_key
+  section: Security
+  category: Security
+  blurb: >-
+    OpenTofu now verifies a bastion host with its own bastion_host_key, which breaks configs
+    that relied on host_key matching the bastion.
+  summary: >-
+    OpenTofu 1.13.11, released 2026-11-30, lists as a security advisory that SSH connections
+    for provisioners now use bastion_host_key for the bastion instead of host_key. The release
+    notes call this a breaking change: configurations that set host_key with a bastion must
+    add bastion_host_key pointing at the same value. The release also bounds provider metadata
+    downloads from network mirrors by the Content-Length header.
+  why: >-
+    Anyone running OpenTofu provisioners through a bastion should add bastion_host_key before
+    upgrading, or SSH host verification will start failing.
+  background: >-
+    OpenTofu provisioners can reach a target machine over SSH through a jump host, the bastion.
+    host_key pins the target's public key and bastion_host_key pins the bastion's, so using
+    the wrong one means the bastion was checked against a key meant for another machine.
+  event: opentofu-1-13-11-bastion-host-key-fix
+  sources:
+  - label: primary
+    url: https://github.com/opentofu/opentofu/releases/tag/v1.13.11
+- title: >-
+    GitHub: researchers filed 85,520 private vulnerability reports from January to August
+    2026, 8.4 times all of 2025
+  section: Security
+  category: Security
+  blurb: >-
+    Report volume outran maintainers: 40,440 private vulnerability reports, 37.6% of intake,
+    were waiting for triage at the end of August.
+  summary: >-
+    GitHub's Security Lab reports that researchers submitted 85,520 private vulnerability
+    reports from January through August 2026, 8.4 times the full-year 2025 total. Triage decisions
+    covered 59.9% of that intake, against an average of 73.4% across 2024 and 2025, and the
+    untriaged backlog rose from 6,256 reports at the end of 2025 to 40,440. More than 1.89
+    million eligible public repositories have private vulnerability reporting enabled, including
+    36.8% of repositories with at least 10,000 stars.
+  why: >-
+    Maintainers who enable private reporting should budget triage time or tooling, because
+    report volume is growing far faster than response capacity.
+  background: >-
+    Private vulnerability reporting lets a researcher open a confidential report on a public
+    repository, where maintainers can discuss it, fix it in a private fork and publish a security
+    advisory. GitHub launched it in public beta in 2022 and made it generally available in
+    2023.
+  event: github-private-vulnerability-reporting-2026-data
+  sources:
+  - label: primary
+    url: https://github.blog/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/
 - title: >-
     Hirundo measures China bias inherited from Qwen in 17 decision models and releases patched
     versions
@@ -93,6 +186,34 @@ stories:
     url: https://www.hirundo.io/blog/perplexity-and-cloudflare-decision-models-carry-china-bias
   - label: discussion
     url: https://news.ycombinator.com/item?id=50688934
+- title: >-
+    Ai2 releases Olmicro, five fully open hybrid base models from 275M to 2.7B with 1,707
+    checkpoints
+  section: AI
+  category: AI
+  blurb: >-
+    Ai2's small models mix four Gated DeltaNet layers per attention layer, drop positional
+    encodings and reach 64K context on little memory.
+  summary: >-
+    Ai2 released Olmicro, five base models from 275M to 2.7B parameters, with training data,
+    code and 1,707 intermediate checkpoints. Olmicro 2.7B averages 56.5 on OlmoBaseEval against
+    56.7 for SmolLM3 3B while training on 5.27 trillion tokens instead of 11.2 trillion, and
+    needs an estimated 1.55 GiB of context memory at 65,536 tokens. RL directly on the base
+    model lifted Olmicro 2.7B on MATH-500 from 37.4% to 77.3% in 400 steps, and runs up to
+    1.4B finished in under seven hours on one GPU node.
+  why: >-
+    Teams studying post-training or long-context behavior get a controlled, fully open model
+    ladder they can train and RL-tune on a single node.
+  background: >-
+    Gated DeltaNet is a linear recurrent layer that keeps a fixed-size state instead of a
+    key-value cache that grows with input length. Hybrid models interleave such layers with
+    a few full-attention layers, so only those layers pay the growing memory cost. Model suites
+    such as Pythia train several sizes on one recipe so researchers can compare how capabilities
+    emerge with scale.
+  event: ai2-olmicro-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/allenai/olmicro
 - title: >-
     Dmitry Kudryavtsev builds a self-hosted agent factory on Proxmox VMs driven by Forgejo
     issue labels
@@ -182,6 +303,83 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50694426
 - title: >-
+    mise 2026.11.16 adds signed pull mode and rolling applies to bootstrap, plus hardware-backed
+    age keys
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise bootstrap can now manage fleets such as CI runners, and three security changes limit
+    what an untrusted project config can make mise do.
+  summary: >-
+    mise 2026.11.16 adds mise bootstrap pull, which runs bootstrap from new commits only after
+    checking their SSH signatures against pinned signers, and rolling, parallel remote applies
+    with health checks, drift reports and remote exec. Age-encrypted env values can now be
+    decrypted through age plugins for the Secure Enclave, TPM and YubiKey. Security changes
+    stop global writes from trusting the home directory, block writes through symlinks out
+    of untrusted projects, and stop completion, task hooks and safe mode from installing or
+    reading untrusted project files, with several listed breaking changes.
+  why: >-
+    Shared and CI machines may need mise trust on fresh clones after upgrading, and teams
+    can now keep env secrets behind hardware keys.
+  event: mise-2026-11-16-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.11.16
+- title: >-
+    nvdriver, a reverse-engineered Rust kernel driver for Nvidia GPUs, runs unmodified CUDA
+    and removes closed-driver locks
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The Rust driver claims drop-in support for CUDA and PyTorch, tested on eight Tesla V100s,
+    while newer GPUs are verified only offline.
+  summary: >-
+    nvdriver builds nvidia_rs.ko, a no_std Rust core behind a small C shim, that aims to replace
+    Nvidia's kernel driver under unmodified userspace including CUDA, PyTorch, NCCL and nvidia-smi.
+    It enables features the project says the closed driver gates, such as PCIe P2P on consumer
+    cards, resizable BAR1 and unlocked NVENC sessions, and raises V100 HBM2 clocks to 1107
+    MHz by default. The README reports physical testing only on Tesla V100, with Maxwell,
+    Pascal and Turing through Rubin support verified offline.
+  why: >-
+    GPU operators get a possible alternative kernel driver, but its legal provenance and its
+    testing outside Volta are both unsettled.
+  background: >-
+    Clean-room reverse engineering traditionally splits the work: one team studies the original
+    and writes a specification, and a separate team that never saw the original writes the
+    new code. Modern Nvidia GPUs move much of the driver logic into GSP firmware, a closed
+    blob that open drivers still load.
+  comments: >-
+    The Hacker News thread drew 351 points and 223 comments. Most argue that the clean-room
+    label is wrong, since the repository's AGENTS.md tells agents to decompile the proprietary
+    driver and the author says he reimplements from decompiled code. A former GPU driver engineer
+    doubts that undocumented hardware workarounds can be recovered this way.
+  event: nvdriver-rust-nvidia-kernel-driver
+  sources:
+  - label: primary
+    url: https://github.com/QuixiAI/nvdriver
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50698903
+- title: >-
+    Raspberry Pi OS images now rebuild daily and ship without a browser because of LLM-found
+    vulnerabilities
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Raspberry Pi drops its every-few-months image cadence, and first boot now offers to install
+    Chromium or Firefox instead of shipping one.
+  summary: >-
+    Raspberry Pi announced that the images on its downloads page will be updated every day
+    instead of every few months, citing the influx of security vulnerabilities found with
+    LLMs. The images no longer include Chromium or Firefox, and the first-boot wizard now
+    offers to install one of them.
+  why: >-
+    Anyone flashing Pi images in provisioning pipelines gets a moving daily image and must
+    install a browser explicitly where one is needed.
+  event: raspberry-pi-os-daily-images
+  sources:
+  - label: primary
+    url: https://lwn.net/Articles/1110588/
+- title: >-
     SeaweedFS 4.56 adds path-scoped filer gRPC tokens, S3 upload back-pressure and TLS reload
     on SIGHUP
   section: Infrastructure
@@ -204,6 +402,61 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.56
+- title: >-
+    CDN77 traces nginx throughput collapses to cgroup memory pressure that throttles every
+    socket in the cgroup
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A per-cgroup flag set after poor page reclaim shrank TCP windows on every nginx connection
+    while the TCP pressure counters read zero.
+  summary: >-
+    CDN77 found with bpftrace that rcv_ssthresh on nginx sockets was pinned at four times
+    the advertised MSS because tcp_under_memory_pressure() returned true for the socket's
+    memory cgroup. vmpressure() marks a non-root cgroup under socket pressure for one second
+    whenever reclaim frees under about 40% of the pages it scanned in a 2 MB window, regardless
+    of free RAM. The team moved nginx into the root cgroup as a workaround and contributed
+    a sock_throttled counter to memory.events, available since Linux 6.19.
+  why: >-
+    Services in systemd cgroups on cache-heavy hosts can lose throughput with no global signal,
+    so check memory.events sock_throttled when downloads stall.
+  background: >-
+    systemd places each service in its own cgroup, and the memory controller is enabled by
+    default on most distributions even when no memory limits are set. TCP's receive window
+    growth, governed by rcv_ssthresh, stops when the kernel believes socket memory is scarce.
+  event: cdn77-cgroup-socket-pressure-tcp-throttling
+  sources:
+  - label: primary
+    url: https://www.cdn77.com/blog/debugging-nginx-linux-contribution
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50699391
+- title: >-
+    Datadog distributes Apache DataFusion plans across workers to run terabyte-scale metrics
+    queries
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Datadog splits DataFusion plans into stages at network boundaries and streams Arrow batches
+    between workers to serve high-cardinality queries.
+  summary: >-
+    Datadog's existing planner emits Substrait logical plans that a DataFusion engine executes,
+    and its Distributed DataFusion layer inserts network boundaries where data must be repartitioned
+    and schedules the resulting stages on a worker pool. Data is partitioned by time block
+    and series_id range so work scales with cores. In a local benchmark, a representative
+    query fell from about 420 ms on four cores to 42.2 ms on 16 cores, which Datadog describes
+    as 2.5 times better per core.
+  why: >-
+    Teams building Rust analytics engines get a worked design for scaling DataFusion beyond
+    one machine without materializing intermediate results.
+  background: >-
+    Apache DataFusion is an extensible query engine in Rust that streams Apache Arrow record
+    batches through a physical plan and parallelizes across cores on one node. Substrait is
+    a cross-engine format for relational query plans, letting a planner hand work to a different
+    execution engine.
+  event: datadog-distributed-datafusion-metrics
+  sources:
+  - label: primary
+    url: https://www.datadoghq.com/blog/engineering/distributed-datafusion-metrics-queries/
 - title: >-
     A €1 EU email inbox for Ghost sites stalls on NIS2's per-country telecom rule, drawing
     842 points
@@ -267,3 +520,27 @@ stories:
     url: https://news.ycombinator.com/item?id=50687973
   - label: discussion
     url: https://news.ycombinator.com/item?id=50693315
+- title: >-
+    Benjamin Cane's case for exercising failover on every release draws 505 points on Hacker
+    News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Idle standbys hide stale connections, changed firewall rules and expired credentials,
+    so Cane moves traffic away and back on each deploy.
+  summary: >-
+    Benjamin Cane, who writes from experience running payment systems, argues that warm standby
+    environments pass health checks while their connections, firewall paths and credentials
+    quietly rot, and that active-active setups often cannot absorb full load when one site
+    drops out. He proposes shifting traffic away from an environment for each deploy and back
+    afterwards, while still testing automatic failure detection separately. The post drew
+    505 points and 134 comments on Hacker News.
+  why: >-
+    Teams with standby regions get a low-cost way to prove failover works before an outage
+    forces it.
+  event: bencane-failover-often-essay
+  sources:
+  - label: primary
+    url: https://bencane.com/posts/2026-11-25-failover-often/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50689816
