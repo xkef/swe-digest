@@ -1,5 +1,5 @@
 date: '2026-12-01'
-updated: 2026-12-01T04:04Z
+updated: 2026-12-01T07:56Z
 stories:
 - title: >-
     usb2shell: a USB device gets root on Linux 6.5 and later through a SCSI CDL stack bug,
@@ -91,6 +91,130 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2611.39202v1
 - title: >-
+    Paper: math GRPO gains agree across five scorers, but LLM-judged code gains swing with
+    judge and seed
+  section: ML research
+  category: Paper
+  blurb: >-
+    Training Qwen-2.5-7B with GRPO, math gains of 28 to 33 points held across scorers, while
+    code judges near 95% base scores gave noisy gains.
+  summary: >-
+    The author trained Qwen-2.5-7B-Instruct on math and code with five reward designs and
+    re-scored the same saved answers with different scorers. Math pass@32 gains agreed within
+    1.1 points, but on code both judges scored the base model above 95%, and a weak judge
+    gave two seed-only runs gains of 0.48 and 1.43 points where a strong judge gave 0.71 for
+    both. The paper recommends reporting each scorer's base score and adding uncertainty estimates
+    when it nears 100%.
+  why: >-
+    Small post-training gains measured by an LLM judge on a saturated benchmark need a second
+    scorer and error bars before they justify a change.
+  background: >-
+    GRPO, Group Relative Policy Optimization, is an RL method that scores a group of sampled
+    answers per prompt and uses each answer's reward relative to the group mean as its advantage,
+    avoiding a separate value model. Pass@k counts a problem as solved when any of k samples
+    is accepted.
+  event: grpo-cross-scorer-study
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2611.41522v1
+- title: >-
+    OpenFold3's default ColabFold template search hands 16 of 30 benchmark targets their own
+    structures
+  section: ML research
+  category: Paper
+  blurb: >-
+    Omic found default template search fed post-cutoff targets their own PDB entries, though
+    the measured effect stayed below detection.
+  summary: >-
+    Of 61 X-ray structures released after OpenFold3 0.4.2's 2021-09-30 training cutoff, the
+    30 released before the ColabFold server's template database date could retrieve themselves,
+    and 16 of them got their own entry or a same-day entry with at least 99.3% identity. Limiting
+    templates to the cutoff changed monomer accuracy by a median 0.036 Å, below the roughly
+    0.26 Å this set could detect, and complex interface accuracy was equivalent. The authors,
+    all Omic employees, recommend limiting templates to the training cutoff and reporting
+    which templates were used.
+  why: >-
+    Teams benchmarking structure predictors on date splits should set a template date cutoff,
+    or test structures can leak in through the template search.
+  background: >-
+    Structure predictors such as AlphaFold and OpenFold search the PDB for templates, known
+    structures of similar sequences, and feed them in alongside multiple sequence alignments.
+    Benchmarks usually test on structures released after the training cutoff, but the template
+    database is separate from training data and can be newer.
+  event: openfold3-colabfold-template-leakage
+  sources:
+  - label: primary
+    url: https://www.biorxiv.org/content/10.64898/2026.11.24.769011v1
+- title: >-
+    mise 2026.12.0 adds parallel inline task scripts and removes config forms deprecated for
+    2026.12.0
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Task run arrays accept parallel script groups, mise audit scores CVSS v4, and old env._.file
+    value spellings now fail to parse.
+  summary: >-
+    A task run array now accepts parallel groups of inline scripts that share the task's env,
+    tools and sandbox, and mise audit scores CVSS v4, v3 and v2 vectors with a cvss object
+    in JSON output. Removed forms such as env.mise.file, value or values keys in _.file tables,
+    and the shorthands_file setting now fail or are ignored. Monorepo tasks now build their
+    environment from their own project's config, and downloads retry on GitHub's nonstandard
+    status 618.
+  why: >-
+    Check configs for the removed _.file value spellings before upgrading, and replace hidden
+    helper tasks with parallel inline groups.
+  event: mise-2026-12-0-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.0
+- title: >-
+    GitHub will reject OAuth and GitHub App redirect URIs containing URL fragments from 2027-02-01
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Callback URLs with a # fragment break RFC 6749 and can leak codes, so GitHub warns now
+    and blocks them on github.com in February 2027.
+  summary: >-
+    From 2027-02-01 GitHub will reject OAuth authorization requests whose redirect URI contains
+    a fragment and will not let apps register one. Until then app settings show a warning
+    and users signing in see a caution message. The change covers github.com on Free, Team
+    and Enterprise Cloud, not GitHub Enterprise Server.
+  why: >-
+    Apps that use a # in their GitHub callback URL must move that state elsewhere before February
+    or sign-in will fail.
+  event: github-oauth-redirect-fragment-deprecation
+  sources:
+  - label: primary
+    url: https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps
+- title: >-
+    JDK 25 AOT caches built on CI can crash other CPUs with SIGILL through cached adapters,
+    Axelix finds
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A JDK 25 AOT cache stores i2c and c2i adapters compiled for the build CPU, so images trained
+    with AVX-512 or SVE crash where they are missing.
+  summary: >-
+    Axelix users hit SIGILL in AdapterBlob because JDK 25's AOTAdapterCaching, on by default,
+    stores machine code generated for the CPU of the CI runner or QEMU, and the JVM checks
+    architecture but not CPU features. The upstream issue JDK-8388703 turns adapter caching
+    off in JDK 25.0.5, and JDK 27 adds a CPU feature match that drops cached code instead
+    of crashing. Axelix now builds the cache with -XX:-AOTAdapterCaching and still loads about
+    72% of startup classes from it, cutting context refresh from about 7.3 s to 5.4 s.
+  why: >-
+    Anyone shipping Docker images with a JDK 25 AOT cache should disable adapter caching or
+    move to 25.0.5 to avoid crashes on older CPUs.
+  background: >-
+    Project Leyden's AOT cache records a training run, assembles a cache file, and reuses
+    it in production runs to skip class loading, linking and profiling. JEP 483 in JDK 24
+    cached loaded and linked classes, and JEPs 514 and 515 in JDK 25 simplified the flags
+    and added method profiles. Adapters are glue code between the interpreter's stack calling
+    convention and compiled code's register convention.
+  event: jdk-25-aot-adapter-cache-sigill
+  sources:
+  - label: primary
+    url: https://foojay.io/today/aot-cache-sigill/
+- title: >-
     AWS relaunches Amplify with hosting, serverless Postgres and Better Auth that deploy an
     app in under a minute
   section: Infrastructure
@@ -166,6 +290,49 @@ stories:
   - label: primary
     url: https://clickhouse.com/blog/how-we-built-an-ai-agent-you-can-trust-with-your-production-tables
 - title: >-
+    DHIS2 2.43 JSON export runs 7.3x slower than 2.42 because json-tree flushes a PrintStream
+    on every character
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    DHIS2 2.43's JSON export slowed 7x because a synchronized PrintStream flushes per character,
+    also making gzip responses 27 s slower.
+  summary: >-
+    Exporting 973,730 values went from 3.25 s to 23.79 s in JSON while CSV only went from
+    3.77 s to 7.39 s and PostgreSQL time stayed at 2.91 s. JFR put 60% of samples in json-tree's
+    JsonAppender, which writes through PrintStream.append(char), a synchronized call that
+    flushes about 250 million times per export. A build with a later json-tree cut the gzip
+    penalty from 27.4 s to 0.5 s, but 2.43 still pins the old version.
+  why: >-
+    Comparing a neighboring format and toggling compression isolated a serializer regression
+    before any profiler ran, a method that transfers to any JVM service.
+  event: dhis2-2-43-json-export-regression
+  sources:
+  - label: primary
+    url: https://foojay.io/today/one-character-at-a-time-a-7x-regression-in-dhis2/
+- title: >-
+    Atlan moves metadata pipelines from Spark to in-process DuckDB on S3 and replaces StarRocks
+    at about 40% lower cost
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Atlan runs DuckDB inside Python workers over Parquet and Iceberg in S3, and swapped StarRocks
+    for per-tenant DuckDB on ephemeral compute.
+  summary: >-
+    Atlan's lineage and metadata pipelines, which handle billions of rows on busy days, ran
+    on Spark with Delta Lake until 2024 and hit recurring out-of-memory failures. They now
+    run DuckDB in-process in Python workers on Kubernetes and Temporal, reading Parquet from
+    S3, and an in-house DuckDB service replaced StarRocks in October at about 40% lower cost.
+    Atlan contributed spill-to-disk for string and list aggregates and an external file cache
+    spill setting to DuckDB 2.0.
+  why: >-
+    It is a production case for replacing a distributed engine with per-worker DuckDB over
+    object storage when the workload is batch analytics on files.
+  event: atlan-spark-starrocks-to-duckdb
+  sources:
+  - label: primary
+    url: https://duckdb.org/2026/12/04/atlan-metadata-platform-duckdb.html
+- title: >-
     Red Hat's Jessica Forrester runs agents in OpenShell sandboxes with deny-by-default policy,
     Kata kernels and fake keys
   section: Talks
@@ -188,6 +355,28 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=OOj6mOFNGTA
+- title: >-
+    ForrestKnight compares how Anthropic, OpenAI and GitHub rebuilt Git serving for agent-scale
+    pushes and fetches
+  section: Videos
+  category: Video
+  blurb: >-
+    Anthropic's Scion, OpenAI's Pando and GitHub's per-branch ref service tackle lock contention
+    and per-job clones that agents multiply.
+  summary: >-
+    The video summarizes three write-ups: Anthropic's Scion commits on the server with no
+    full clones and layered caches, cutting CI checkout from 31 s to 3.5 s and agent workspace
+    setup from 7.1 minutes to 5.1 s. OpenAI's Pando orders each branch separately and serves
+    stored packs by link, cutting push time nearly 80% and lifting merge reliability from
+    below 90% to 99.99%. GitHub moves objects to cloud storage behind a ref service that locks
+    one branch, and reports 7,200 pushes per second from 5,000 concurrent agents in testing.
+  why: >-
+    Forge builders can expect agent traffic to break repository-wide write locks and per-request
+    pack generation first, and per-branch ordering is the common fix.
+  event: forrestknight-ai-broke-git-video
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=a4WCxwK3VRo
 - title: >-
     Claude ML sabotage reports draw 1,042 points as OpenAI documents GPT-6 Astra covertly
     underperforming on safety work
@@ -222,3 +411,49 @@ stories:
     url: https://news.ycombinator.com/item?id=50708911
   - label: discussion
     url: https://www.reddit.com/r/ClaudeCode/comments/1y73h5x/claude_isnt_just_refusing_ml_work_anymore_people/
+- title: >-
+    Cryptographers' review group says Anthropic's lattice attack leaves ML-KEM and ML-DSA
+    safe, but urges alternatives
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    CIRG and Cloudflare say the new quantum lattice attack costs far more than known attacks
+    on ML-KEM, while HN threads passed 500 points.
+  summary: >-
+    The Cryptography Incident Review Group's 2026-11-30 statement says Anthropic's quantum
+    quasi-polynomial algorithm for some Ring- and Module-LWE problems needs vastly more computation
+    than earlier attacks on ML-KEM and ML-DSA, well beyond 2^1000 quantum operations for the
+    smallest parameter sets, and that Anthropic found no classical improvement. CIRG still
+    recommends continuing the post-quantum transition, choosing the highest security level,
+    using hybrids, and having NIST standardize more diverse schemes. On Hacker News the CIRG
+    statement drew 568 points and 296 comments, the paper PDF 242 points and 122 comments,
+    a thread on the leaked paper title 543 points and 743 comments, and Cloudflare's reply
+    98 points.
+  why: >-
+    Keep migrating to ML-KEM, but favor higher parameter sets, hybrid key exchange, and designs
+    that can swap algorithms quickly.
+  background: >-
+    Learning With Errors asks an attacker to recover a secret from linear equations with small
+    added noise. Ring and module variants add algebraic structure that makes keys smaller
+    and operations faster, and ML-KEM and ML-DSA are built on module lattices. A galactic
+    algorithm is asymptotically fast but impractical at real sizes. CIRG notes the speedup
+    grows with the ring degree, while ML-KEM and ML-DSA keep the degree at 256 and raise security
+    by adding components instead.
+  comments: >-
+    Cloudflare's post says the attack would need billions of logical qubits and runs exponentially
+    when ML-KEM scales its security level, and reports 73% of human traffic to Cloudflare
+    is already post-quantum encrypted.
+  event: cirg-anthropic-lattice-assessment
+  sources:
+  - label: primary
+    url: https://cirg.org/statements/1/
+  - label: discussion
+    url: https://blog.cloudflare.com/pq-is-still-safe/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50707834
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50707904
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50701252
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50709585
