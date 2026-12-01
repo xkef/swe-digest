@@ -1,5 +1,5 @@
 date: '2026-12-01'
-updated: 2026-12-01T07:56Z
+updated: 2026-12-01T17:40Z
 stories:
 - title: >-
     usb2shell: a USB device gets root on Linux 6.5 and later through a SCSI CDL stack bug,
@@ -61,6 +61,71 @@ stories:
   sources:
   - label: primary
     url: https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks
+- title: >-
+    Hetzner launches an EU-hosted, OpenAI-compatible inference API for open-weight models
+    with per-token spend caps
+  section: AI
+  category: AI
+  blurb: >-
+    Hetzner sells EU-hosted, OpenAI- and Anthropic-compatible inference for GLM 5.3, Kolibri
+    1 and BGE M3 with per-token spending caps.
+  summary: >-
+    Hetzner's Inference API serves GLM 5.3, GLM 5.3 Flash, Aleph Alpha's Kolibri 1 and the
+    BGE M3 embedding model from its own data centers, at prices from 0.07 to 0.63 euro per
+    million input tokens, with cheaper cached input. It exposes /v1/chat/completions, /v1/responses,
+    /v1/embeddings and Anthropic's /v1/messages, keeps no prompts or responses, and gives
+    each token a spending cap, 10 euro by default, after which requests get HTTP 429. Each
+    token is limited to 100 requests per minute per model unless raised in the Console.
+  why: >-
+    Teams already on Hetzner can point existing OpenAI or Anthropic SDK code at an EU endpoint
+    with hard per-key spend limits by changing the base URL.
+  background: >-
+    OpenAI-compatible APIs copy the request and response shapes of OpenAI's endpoints, so
+    client libraries and agent tools work against another provider with only a new base URL
+    and key. Hetzner first ran the service as a free prototype before turning it into a paid
+    product. Prompt caching bills repeated prompt prefixes at a lower rate because the server
+    reuses the attention state it computed earlier.
+  comments: >-
+    The Hacker News thread reached 460 points and 152 comments. Commenters compared it with
+    Scaleway, Infomaniak, Privatemode and OpenRouter's EU routing, and several reported OpenRouter
+    rate limits and failed requests. Others warned about Hetzner Object Storage outages and
+    Google blocking some Hetzner IP ranges from the Kubernetes image registry.
+  event: hetzner-inference-api-launch
+  sources:
+  - label: primary
+    url: https://www.hetzner.com/ai/inference-api/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50712416
+- title: >-
+    Google DeepMind releases CellGemma, an open model that predicts how human cells respond
+    to drugs and gene edits
+  section: AI
+  category: AI
+  blurb: >-
+    DeepMind's Apache 2.0 CellGemma, built on Gemma 4 E4B, predicts gene expression shifts
+    from drugs, cytokines and CRISPR edits on one GPU.
+  summary: >-
+    CellGemma is trained on more than 564 million cell states and gives each of nearly 20,000
+    human genes its own token, so a cell becomes an ordered list of active genes. It outputs
+    only the genes that move up or down relative to the average response, and DeepMind says
+    it is the only model in its study to beat the population average on all 32 benchmark evaluations.
+    Partners used its genome-wide and 15,000-drug virtual screens to pick drugs that raised
+    GPNMB on resistant thyroid cancer cells so that GPNMB CAR T cells could kill them in the
+    lab.
+  why: >-
+    Computational biology teams get open weights for virtual perturbation screens that run
+    on a single workstation GPU rather than a cluster.
+  background: >-
+    Perturbation response models predict how a cell's gene expression changes after a drug,
+    signaling protein or genetic knockout, so labs can rank candidates before running wet
+    experiments. A known weakness of the field is that many models fail to beat the simple
+    baseline of predicting the average response across cells. The 'cell sentence' approach,
+    which writes a cell's expression profile as a sequence of gene names for a language model,
+    follows DeepMind's earlier 27B model of this kind.
+  event: deepmind-cellgemma-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/
 - title: >-
     CFA paper: random-token anchors stop RL post-training from silently erasing held-out skills
     in Qwen3-VL
@@ -215,6 +280,59 @@ stories:
   - label: primary
     url: https://foojay.io/today/aot-cache-sigill/
 - title: >-
+    ty 1.0 ships as Astral's production-ready Python type checker, now the default checker
+    at OpenAI
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Astral's Rust-based Python type checker leaves beta, now OpenAI's default checker with
+    a median 24x speedup and 73% less peak memory there.
+  summary: >-
+    Astral released ty 1.0 on 2026-12-01 and recommends it for production use. It now records
+    14 false positives and 13 false negatives on the Python typing conformance suite, down
+    from 224 and 405 at the beta. The release adds built-in Pydantic, Django, pytest and attrs
+    support, opt-in return type inference, ty check --fix, --add-ignore and diagnostic baselines
+    for migration, and preview type checking of PEP 723 scripts through uv.
+  why: >-
+    Teams on mypy or Pyright can now move to ty incrementally, using a committed baseline
+    file so CI fails only on new errors.
+  background: >-
+    Python type checkers such as mypy and Pyright read type annotations and report errors
+    without running the code, and they differ in how they infer types where annotations are
+    missing. ty comes from Astral, the company behind the uv package manager and the Ruff
+    linter, and is written in Rust around fine-grained incremental computation so editor updates
+    stay fast. Pyrefly and Zuban are other recent Rust-based checkers that ty compares itself
+    against.
+  event: astral-ty-1-0-release
+  sources:
+  - label: primary
+    url: https://astral.sh/blog/ty-1.0
+- title: >-
+    Linux 5.10 and 5.15 reach end of life with 5.10.276 and 5.15.227, each carrying over 2,200
+    unfixed CVEs
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Greg Kroah-Hartman ships the last 5.15 and 5.10 stable releases and counts over 2,200
+    unfixed CVEs left in each tree.
+  summary: >-
+    Greg Kroah-Hartman released 5.15.227 and 5.10.276 as the final kernels in both series
+    and strongly advised users to move to a newer series. He counted 2,366 vulnerable CVEs
+    in 5.10.276 and 2,264 in 5.15.227, numbers that will only grow.
+  why: >-
+    Any node image, appliance or container host still on an upstream 5.10 or 5.15 kernel now
+    gets no stable fixes and needs a move to a newer LTS series or a vendor kernel.
+  background: >-
+    The stable kernel team picks one release a year as a long-term support series and backports
+    fixes to it for several years. Since the kernel became its own CVE numbering authority
+    in 2024, it assigns a CVE to most backported bug fixes, which is why counts of unfixed
+    CVEs in old trees run into the thousands. Enterprise distributions maintain their own
+    older kernels separately from these upstream branches.
+  event: linux-5-10-5-15-end-of-life
+  sources:
+  - label: primary
+    url: https://lwn.net/Articles/1110634/
+- title: >-
     AWS relaunches Amplify with hosting, serverless Postgres and Better Auth that deploy an
     app in under a minute
   section: Infrastructure
@@ -266,6 +384,50 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9EL
+- title: >-
+    ClickHouse 26.11 ships a fully static binary, Vortex file support, INSERT RETURNING and
+    a new default JOIN optimizer
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    ClickHouse 26.11 ships as a fully static binary, adds Vortex files and INSERT ... RETURNING,
+    and turns on a new default JOIN optimizer.
+  summary: >-
+    ClickHouse 26.11 contains 95 new features, 364 performance optimizations and 932 bug fixes.
+    It reads and writes Vortex files, speeds GROUP BY through the adaptive aggregator, extends
+    the experimental columns cache to Parquet, cuts requests when reading Iceberg tables,
+    and adds quotas over profile events.
+  why: >-
+    Upgrades change join plans by default, so teams should compare plans and latency on heavy
+    join queries before rolling 26.11 out.
+  event: clickhouse-26-11-release
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/clickhouse-release-26-11
+- title: >-
+    AWS previews Amazon Athena powered by DuckDB, and DuckLabs announces DuckDB Scales for
+    workloads past 100 TB
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    AWS previews Amazon Athena powered by DuckDB, and DuckLabs adds DuckDB Scales, an extension
+    that spreads queries across nodes past 100 TB.
+  summary: >-
+    DuckDB is available as a managed service in Amazon Athena in preview, with general availability
+    planned for 2027. DuckDB Scales, an extension that scales DuckDB out horizontally, ships
+    first inside Athena, with an open-source release planned for the first half of 2027. DuckDB
+    and AWS also published Athena and Redshift extensions in the AWS service repository.
+  why: >-
+    DuckDB SQL now runs serverless over S3 without self-managed compute, and a multi-node
+    path may later reach the open-source engine.
+  background: >-
+    DuckDB is an in-process analytical database that has run on a single machine, which made
+    it popular for embedded analytics over Parquet and Iceberg files. Amazon Athena is AWS's
+    serverless query service billed per scan, previously built on Trino and Presto engines.
+  event: duckdb-athena-duckdb-scales
+  sources:
+  - label: primary
+    url: https://duckdb.org/2026/12/01/duckdb-scales.html
 - title: >-
     ClickHouse's Schema Advisor lets an LLM plan schema changes but runs every SQL step through
     Temporal workflows
@@ -332,6 +494,34 @@ stories:
   sources:
   - label: primary
     url: https://duckdb.org/2026/12/04/atlan-metadata-platform-duckdb.html
+- title: >-
+    Datadog details OpenTelemetry protocols that let eBPF profilers read service and trace
+    context from applications
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Datadog and OpenTelemetry define how SDKs publish service and trace context so an out-of-process
+    eBPF profiler can tag each sample.
+  summary: >-
+    Two accepted OpenTelemetry Enhancement Proposals split the problem into rarely changing
+    process context and per-thread trace context. Under OTEP 4719 the SDK writes a protobuf
+    resource payload into a memory mapping named OTEL_CTX, created with memfd_create and marked
+    MADV_DONTFORK so forked workers do not inherit it, and the profiler finds it in /proc/pid/maps
+    and reads it with process_vm_readv. Nine Datadog tracing SDKs now publish process context
+    by default.
+  why: >-
+    Host-wide eBPF profiles can be filtered by service, trace and endpoint without an in-process
+    profiler in each language runtime.
+  background: >-
+    An eBPF profiler samples stacks for every process on a host from inside the kernel, so
+    it covers native code and uninstrumented services, but it sees only process IDs, thread
+    IDs and frames. In-process profilers such as Java Flight Recorder know the active request
+    but need a separate integration per runtime. The protocols build on earlier work from
+    Elastic's Universal Profiling and Polar Signals' custom labels.
+  event: otel-profiler-process-thread-context-sharing
+  sources:
+  - label: primary
+    url: https://www.datadoghq.com/blog/engineering/ebpf-profiling-application-context/
 - title: >-
     Red Hat's Jessica Forrester runs agents in OpenShell sandboxes with deny-by-default policy,
     Kata kernels and fake keys
