@@ -1,5 +1,8 @@
 date: '2026-12-02'
-updated: 2026-12-02T14:37Z
+updated: 2026-12-02T22:59Z
+lede: >-
+  Post-quantum cryptography defines the day: the NSA urges an immediate migration, and age
+  and WireGuard move to post-quantum defaults and protocol plans.
 stories:
 - title: >-
     Amazon releases Ergo, an open-weights agentic coding model served on Trainium3 at $1 and
@@ -65,6 +68,89 @@ stories:
   - label: primary
     url: https://age-encryption.org/pq-warning
 - title: >-
+    NSA urges an immediate post-quantum migration after AI labs disclose crypto results, and
+    WireGuard starts work on v2
+  section: Top stories
+  category: Security
+  blurb: >-
+    NSA tells national security system owners to move to ML-KEM and ML-DSA now, citing undisclosed
+    AI lab results, and WireGuard starts a v2.
+  summary: >-
+    An NSA advisory dated 2026-12-02, quoted by Filippo Valsorda, tells National Security
+    Systems owners and vendors to immediately accelerate the move to post-quantum cryptography.
+    It says frontier AI companies disclosed discoveries that impact some cryptosystems in
+    use, and it asks for inventories that flag DSA, EdDSA, elliptic curves other than P-384
+    or P-521, and pairing-based cryptography. A joint NSA, CISA and ONCD statement says the
+    advances do not pose an immediate and widespread threat. The same day, WireGuard's Jason
+    Donenfeld recommended its 256-bit pre-shared key option and said work on a WireGuard v2
+    protocol has begun.
+  why: >-
+    Key exchange that still uses only X25519 or P-256 becomes the first thing to replace,
+    starting with hybrid ML-KEM in TLS, SSH and VPN tunnels.
+  background: >-
+    Harvest now, decrypt later means an adversary records encrypted traffic today and decrypts
+    it once the key exchange can be broken, so confidentiality has to move first. ML-KEM and
+    ML-DSA are NIST's lattice-based key encapsulation and signature standards, and NSA's CNSA
+    2.0 suite allows only those two as general-purpose public-key algorithms. The digest reported
+    on 2026-11-30 that Anthropic would publish a quantum algorithm for Ring-LWE and Module-LWE,
+    and a cryptographers' review group then judged ML-KEM and ML-DSA safe. Valsorda reads
+    the inventory list, which names Ed25519 and leaves out RSA and P-384, as a sign that 256-bit
+    elliptic curves are the weak point.
+  comments: >-
+    The Hacker News thread drew 1,415 points and 797 comments. Commenters argued over whether
+    'significant threat' and 'not immediate and widespread' contradict each other. Several
+    readers took the AI company disclosures to mean a classical cryptanalysis result, not
+    new quantum hardware. Donenfeld's WireGuard post drew a second thread with 210 points.
+  event: nsa-immediate-pqc-transition-advisory
+  sources:
+  - label: primary
+    url: https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html
+  - label: discussion
+    url: https://words.filippo.io/nsa-advisory/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50730738
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50736464
+  - label: discussion
+    url: https://www.techmeme.com/261202/p33#a261202p33
+- title: >-
+    Anthropic posts a Lean-formalized counterexample to the invariant subspace problem on
+    ℓ², not yet independently checked
+  section: Top stories
+  category: Paper
+  blurb: >-
+    Anthropic claims an operator on ℓ² with no nontrivial closed invariant subspace, backed
+    by a Lean proof, ahead of any peer review.
+  summary: >-
+    A paper posted on 2026-12-02 under Anthropic's formal-math repository constructs a bounded
+    operator on ℓ² whose only closed invariant subspaces are {0} and ℓ². The operator is a
+    norm limit of extensions of nilpotent operators on a tower of finite-dimensional spaces,
+    and the proof works by contradiction. The paper reports a Lean 4 formalization that uses
+    a strong-limit construction and a modified estimate rather than the exact norm-limit argument,
+    and it notes that 2023 preprints by Enflo and Neville claimed the opposite answer.
+  why: >-
+    If it holds, AI-assisted, Lean-checked mathematics has settled another decades-old open
+    problem, though the formal proof does not check every step of the paper's argument.
+  background: >-
+    The invariant subspace problem asks whether every bounded linear operator on a separable
+    infinite-dimensional complex Hilbert space has a closed invariant subspace other than
+    zero and the whole space. Counterexamples were known on some Banach spaces, from work
+    by Per Enflo and Charles Read in the 1970s and 1980s, but the Hilbert space case stayed
+    open. Lean is a proof assistant that machine-checks proofs against a small trusted kernel.
+  comments: >-
+    Two Hacker News submissions had drawn only 22 and 31 points at publication time, with
+    little discussion so far.
+  event: anthropic-invariant-subspace-counterexample
+  sources:
+  - label: primary
+    url: https://www.alphaxiv.org/abs/2612.invariant-subspace-problem-counterexample
+  - label: primary
+    url: https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50734752
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50733470
+- title: >-
     Docker Sandboxes 0.55.0 fixes CVE-2026-136998, where an updated agent kit could receive
     a stored API key
   section: Security
@@ -95,27 +181,6 @@ stories:
     url: https://docs.docker.com/ai/sandboxes/release-notes/
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/
-- title: >-
-    Node.js schedules security releases for 26.x, 24.x and 22.x on 2026-12-09, with HIGH as
-    top severity
-  section: Security
-  category: Security
-  blurb: >-
-    Node.js will ship fixes for the 26.x, 24.x and 22.x lines on or after 2026-12-09, and
-    says end-of-life versions are always affected too.
-  summary: >-
-    The Node.js project announced security releases for the 26.x, 24.x and 22.x release lines
-    on or shortly after 2026-12-09. The highest severity issue in each line is rated HIGH.
-    The notice gives no CVE IDs or details yet.
-  why: >-
-    Teams running Node.js services, build tooling or CLIs such as wrangler should plan a runtime
-    update for the week of 2026-12-09.
-  followup: Release of patched Node.js versions and CVE details on or after 2026-12-09.
-  event: nodejs-december-2026-security-releases
-  sources:
-  - label: primary
-    url: https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
-  thread: f-0252
 - title: >-
     Requesty data: Claude's 5-minute prompt cache costs coding agents 23.1% of their bill,
     against 9.3% on GPT
@@ -167,6 +232,55 @@ stories:
   sources:
   - label: primary
     url: https://github.com/anthropics/claude-code/releases/tag/v2.1.334
+- title: >-
+    Figma binds agent tokens to one sandbox with AEAD and limits each agent's token to the
+    file it works in
+  section: Agentic coding
+  category: Engineering post
+  blurb: >-
+    Figma encrypts agent tokens so only its egress proxy can read them, binding each to one
+    sandbox, which stopped reuse of copied inference tokens.
+  summary: >-
+    Figma gives every editor's agent its own sandbox per file and issues a signed FigJWT per
+    prompt with a token profile that the AI gateway and backend enforce through YAML policies.
+    File scope from the token passes into Figma's central permissions DSL, so shared helpers
+    cannot reach other files the user owns. Sandboxes can send request bodies only to allowlisted
+    hosts, and an external egress proxy decrypts tokens bound to each sandbox with AEAD, which
+    ended a pattern of new accounts copying tokens out of Make sandboxes to use the gateway.
+  why: >-
+    It is a worked design for keeping agent credentials outside the sandbox: scoped tokens,
+    enforcement in trusted services, body-less egress by default, and proxy-side token injection.
+  background: >-
+    AEAD, authenticated encryption with associated data, encrypts a payload and also authenticates
+    extra data that is not encrypted. If the associated data at decryption differs from the
+    data used at encryption, decryption fails. Figma uses a per-sandbox binding value as that
+    associated data, so a token copied to another sandbox cannot be decrypted there.
+  event: figma-agent-sandbox-security
+  sources:
+  - label: primary
+    url: https://www.figma.com/blog/how-we-secure-figmas-multiplayer-agent-platform/
+- title: >-
+    Grafana open-sources agento11y, a local CLI that records and guards Claude Code, Cursor
+    and Codex sessions
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A local CLI wraps coding agents to record sessions, cost and MCP use, and blocks risky
+    calls such as reading .env or git reset --hard.
+  summary: >-
+    Grafana Labs released agento11y on 2026-12-02 as an open source CLI that launches coding
+    agents such as Claude Code, Cursor and Codex and records their sessions in a local store,
+    with a 90-day importer. Guard packs redact detected secrets and block tool calls such
+    as reading .env, force pushes, git reset --hard and rm -rf, with custom rules in one guards.toml
+    shared across agents. A local app shows which MCP tools and skills were called, cost by
+    workspace and language, and the merge status of branches agents touched.
+  why: >-
+    One policy file and one session record now cover several agents, though Grafana warns
+    that guards see only the command, not what a script runs.
+  event: grafana-agento11y-release
+  sources:
+  - label: primary
+    url: https://grafana.com/blog/agento11y-open-source-safety-and-observability-for-local-coding-agents-by-grafana-labs/
 - title: >-
     Ai2's DR Tulu 2 trains a 4B deep research agent with RL in offline simulated search, with
     no sim-to-real gap
@@ -658,6 +772,29 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=su1Yx2Mj6tY
+- title: >-
+    Kent C. Dodds runs a 1.5M-line solo codebase where agents merge low and medium risk PRs
+    once CI passes
+  section: Talks
+  category: Video
+  blurb: >-
+    Kent C. Dodds lets agents merge low and medium risk PRs once CI passes, caps AGENTS.md
+    at 21 lines, and makes agents file friction reports.
+  summary: >-
+    In an AI Engineer talk, Dodds says he has built a 1.5 million line product alone since
+    March, using about $20,000 to $25,000 in donated tokens. Agents use a YAML catalog of
+    primitives and about 100 ADRs, fill a PR template that marks each change as a one-way
+    or two-way door, and step through a deterministic ship-PR script that merges low and medium
+    risk changes after green CI but holds auth, billing and migration changes for him. A static
+    test fails the build when AGENTS.md exceeds 21 lines, and after each deploy agents write
+    friction reports that become overnight fix PRs.
+  why: >-
+    It shows concrete gates for unattended merging: a risk policy, a script-driven merge process
+    instead of a long skill, and a feedback loop that turns agent complaints into fixes.
+  event: kent-c-dodds-closing-agentic-loop-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=Zo4hSRXD1Ww
 - title: >-
     Theo: Google's updated Antigravity terms let other harnesses call it and limit violations
     to Antigravity access
