@@ -1,5 +1,5 @@
 date: '2026-12-02'
-updated: 2026-12-02T11:57Z
+updated: 2026-12-02T14:37Z
 stories:
 - title: >-
     Amazon releases Ergo, an open-weights agentic coding model served on Trainium3 at $1 and
@@ -306,6 +306,35 @@ stories:
   sources:
   - label: primary
     url: https://foojay.io/today/quarkus-4-whats-new-and-migration-guide/
+- title: >-
+    Kotlin 2.5.0 makes Kotlin/Wasm Stable, adds Java 28 support and moves Swift export to
+    Beta
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Kotlin/Wasm reaches Stable, Kotlin/JVM gains Java 28 support, and Swift export moves to
+    Beta with a new DSL in this language release.
+  summary: >-
+    JetBrains released Kotlin 2.5.0 on 2026-12-02 with Kotlin/Wasm declared Stable, Java 28
+    support on the JVM, stable name-based destructuring in only-syntax mode, an unused return
+    value checker and improved compile-time constants. It also brings Swift export to Beta
+    with a new DSL, a new publication format for multiplatform libraries and an es2020 target
+    for Kotlin/JS. A companion post introduces full value classes in Alpha.
+  why: >-
+    Kotlin and Gradle builds can move to 2.5.0 for Java 28 targets, and multiplatform library
+    authors should check the new publication format and the compatibility guide first.
+  background: >-
+    Kotlin ships language releases as 2.x.0 and tooling releases as 2.x.20, so 2.5.0 is the
+    one that carries language changes. Kotlin/Wasm compiles Kotlin to WebAssembly using the
+    Wasm garbage collection proposal, so it relies on the browser or runtime GC instead of
+    shipping its own. Value classes wrap data without object identity, which lets the JVM
+    flatten them once Project Valhalla lands.
+  event: kotlin-2-5-0-release
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/
+  - label: Value classes in Kotlin 2.5.0
+    url: https://blog.jetbrains.com/kotlin/2026/12/value-classes-in-kotlin-2-5-0-and-beyond/
 - title: Linux 7.5 will add an in-kernel QUIC implementation, now queued in net-next
   section: Linux and kernel
   category: Linux/Kernel
@@ -512,34 +541,6 @@ stories:
   - label: primary
     url: https://blog.sentry.io/sentry-tunnel-ad-blockers/
 - title: >-
-    Percona's Jobin Augustine pitches PostgreSQL 19's WAIT FOR LSN as a per-transaction alternative
-    to sync replication
-  section: Engineering posts
-  category: Engineering post
-  blurb: >-
-    Commit on the primary, then wait on a standby for that LSN with a timeout, though he advises
-    waiting for 19.1 for a critical fix.
-  summary: >-
-    WAIT FOR LSN takes MODE standby_replay, standby_flush, standby_write or primary_flush,
-    a TIMEOUT and NO_THROW, and must run as a top-level statement outside transactions holding
-    snapshots or locks. Paired with synchronous_commit = off and pg_current_wal_insert_lsn()
-    read on the same connection, a standby_flush success means the commit is on disk on both
-    servers, because walsenders only send flushed WAL. He shows that a synchronous replication
-    wait ignores statement_timeout, and says 19.0 lacks a fix he covers in part 3.
-  why: >-
-    Applications can get read-your-writes on replicas and per-transaction durability without
-    a dead standby hanging every commit.
-  background: >-
-    A log sequence number is a position in PostgreSQL's write-ahead log, and every committed
-    change has one. Synchronous replication makes every commit wait for a standby set in server
-    config, so a lost standby stalls all writes. Read-your-writes means a client that reads
-    from a replica sees its own just-committed change.
-  thread: f-0241
-  event: postgresql-19-wait-for-lsn-percona-series
-  sources:
-  - label: primary
-    url: https://postgr.es/p/9EU
-- title: >-
     PostgreSQL 19's planner reads NOT NULL constraints to turn NOT IN into anti joins, Dimitri
     Fontaine finds
   section: Engineering posts
@@ -570,6 +571,38 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9EV
+- title: >-
+    STCLab measures OpenTelemetry eBPF Instrumentation at 25% more CPU per request and fixes
+    inflated service graph rates
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    STCLab found OpenTelemetry eBPF Instrumentation added 25% CPU per request to a C daemon,
+    and fixed service graph rates inflated by replicas.
+  summary: >-
+    STCLab's SRE team found its service graph showed 6,801 requests per second for an API
+    the SDK put at 26.2, because several Collector replicas wrote the same cumulative series
+    and rate() read the interleaving as resets. It split the gateway into a trace-ID load-balancing
+    stage and a stage that builds metrics before tail sampling, added a writer label, and
+    now matches received spans within 1%. Measured in the daemon's cgroup, OBI raised CPU
+    time per request from 41.6 to 51.8 µs at about 2,400 req/s, mostly from traceparent header
+    tracking, and both OBI and the access log missed a 13-second stall in the kernel accept
+    queue.
+  why: >-
+    Teams running several OTel Collectors should give every multi-writer counter a stable
+    writer label, build RED metrics before sampling, and measure eBPF probe cost inside the
+    application's cgroup.
+  background: >-
+    Tail sampling decides whether to keep a trace after all its spans arrive, so every span
+    of a trace must reach the same Collector, which is why a trace-ID load-balancing exporter
+    sits in front. eBPF instrumentation attaches kernel probes to an unmodified process, and
+    the probes run on the application's own threads, so their cost shows up in the application's
+    CPU rather than the agent's. Prometheus rate() treats any drop in a counter as a reset,
+    so two writers on one series produce large false rates.
+  event: stclab-otel-ebpf-overhead
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/02/lessons-from-production-scaling-opentelemetry-and-measuring-ebpf-overhead/
 - title: >-
     ECB's first digital euro progress report plans a staff pilot with 36 payment providers
     in the second half of 2027
