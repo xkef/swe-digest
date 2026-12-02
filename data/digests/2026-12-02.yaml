@@ -1,5 +1,5 @@
 date: '2026-12-02'
-updated: 2026-12-02T07:10Z
+updated: 2026-12-02T11:57Z
 stories:
 - title: >-
     Amazon releases Ergo, an open-weights agentic coding model served on Trainium3 at $1 and
@@ -95,6 +95,27 @@ stories:
     url: https://docs.docker.com/ai/sandboxes/release-notes/
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/
+- title: >-
+    Node.js schedules security releases for 26.x, 24.x and 22.x on 2026-12-09, with HIGH as
+    top severity
+  section: Security
+  category: Security
+  blurb: >-
+    Node.js will ship fixes for the 26.x, 24.x and 22.x lines on or after 2026-12-09, and
+    says end-of-life versions are always affected too.
+  summary: >-
+    The Node.js project announced security releases for the 26.x, 24.x and 22.x release lines
+    on or shortly after 2026-12-09. The highest severity issue in each line is rated HIGH.
+    The notice gives no CVE IDs or details yet.
+  why: >-
+    Teams running Node.js services, build tooling or CLIs such as wrangler should plan a runtime
+    update for the week of 2026-12-09.
+  followup: Release of patched Node.js versions and CVE details on or after 2026-12-09.
+  event: nodejs-december-2026-security-releases
+  sources:
+  - label: primary
+    url: https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
+  thread: f-0252
 - title: >-
     Requesty data: Claude's 5-minute prompt cache costs coding agents 23.1% of their bill,
     against 9.3% on GPT
@@ -206,6 +227,33 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50721160
 - title: >-
+    mise 2026.12.1 attributes Cargo.lock and uv.lock changes to the projects they affect in
+    run --affected
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise run --affected now maps lockfile, workspace manifest and included-config changes
+    to the projects they touch, and adds affected_ignore.
+  summary: >-
+    mise 2026.12.1 makes uv.lock and Cargo.lock changes select only the workspace members
+    that depend on a bumped package, plus their dependents, and falls back to all projects
+    of that ecosystem when it cannot attribute a change. It adds a [monorepo].affected_ignore
+    glob list, infers Go workspace edges from go.mod require lines, adds a transitive dependencies
+    array to --affected-json output, and runs container daemons on Windows through Docker,
+    Podman or wslc. Building mise from source now needs Rust 1.97.
+  why: >-
+    Monorepo CI driven by mise selects fewer projects per change and can plan task graphs
+    from JSON without parsing --dry-run output.
+  background: >-
+    In a monorepo, affected-project selection decides which projects CI builds and tests for
+    a given diff by mapping changed files to owning projects and walking the dependency graph.
+    Shared files such as lockfiles are the hard case, because a naive tool must treat any
+    lockfile edit as touching every project.
+  event: mise-2026-12-1-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.1
+- title: >-
     tsrs ports the TypeScript 7 type checker to Rust as a drop-in compiler and language server,
     aiming at TS 7.1
   section: Languages and runtimes
@@ -231,6 +279,33 @@ stories:
   sources:
   - label: primary
     url: https://github.com/oxc-project/tsrs
+- title: >-
+    Quarkus 4 requires Java 21, moves gRPC onto the HTTP port and renames Hibernate schema
+    settings
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Hands-on tests of Quarkus 4.0.1 find gRPC off port 9000, a silently ignored database.generation
+    property and Hibernate ORM 8 still at CR2.
+  summary: >-
+    Loïc Magnette tested Quarkus 4.0, released 2026-11-25, from beta through 4.0.1: Java 21
+    is the minimum, Vert.x 5 and Netty 4.2 replace the I/O layer, gRPC runs on the main HTTP
+    server, and HTTP/3 arrives as an experimental extension. He found that quarkus.hibernate-orm.database.generation
+    now only logs a warning, so schemas are not created unless the setting moves to schema-management.strategy,
+    and that 4.0.1 ships Hibernate ORM 8.0.0.CR2 on Jakarta Persistence 4.0 milestones. The
+    first Quarkus 4 LTS is proposed as 4.3 in March 2027.
+  why: >-
+    Quarkus users planning the upgrade get a concrete list of silent breakages, from gRPC
+    client ports to schema settings, before the first 4.x LTS.
+  background: >-
+    Quarkus is a Java framework from Red Hat that does much of its dependency injection and
+    configuration work at build time to cut startup time and memory, and it can compile to
+    native executables with GraalVM. Quarkus 3 shipped in April 2023 and its last feature
+    release, 3.40 LTS, came on 2026-09-30.
+  event: quarkus-4-0-release
+  sources:
+  - label: primary
+    url: https://foojay.io/today/quarkus-4-whats-new-and-migration-guide/
 - title: Linux 7.5 will add an in-kernel QUIC implementation, now queued in net-next
   section: Linux and kernel
   category: Linux/Kernel
@@ -360,6 +435,33 @@ stories:
   - label: primary
     url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.4
 - title: >-
+    PostgreSQL 19 enables logical decoding when the first logical slot is created, with no
+    wal_level restart
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    With wal_level set to replica, PostgreSQL 19 switches to logical WAL when a logical slot
+    is created and back after the last one is dropped.
+  summary: >-
+    Hubert Lubaczewski walks through a PostgreSQL 19 commit by Masahiko Sawada that raises
+    the effective WAL level to logical synchronously when the first logical replication slot
+    is created, and lowers it asynchronously through the checkpointer after the last slot
+    is dropped or invalidated. A new read-only GUC, effective_wal_level, shows the level in
+    force, and pg_control_checkpoint() gains a logical_decoding column. His tests show test_decoding
+    and publication and subscription replication working without a config change or restart.
+  why: >-
+    Clusters can stop running wal_level=logical just in case, but a forgotten logical slot
+    now keeps the extra WAL volume switched on.
+  background: >-
+    wal_level controls how much information PostgreSQL writes to its write-ahead log. The
+    logical level adds the data that logical decoding needs, which powers logical replication
+    and change data capture tools, at the cost of more WAL. Through PostgreSQL 18 it could
+    only be changed with a server restart.
+  event: postgresql-19-dynamic-logical-decoding
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Fd
+- title: >-
     Shopify ships WebMCP tools on storefronts and Checkout, finding tool shape steers agents
     better than descriptions
   section: Engineering posts
@@ -468,6 +570,61 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9EV
+- title: >-
+    ECB's first digital euro progress report plans a staff pilot with 36 payment providers
+    in the second half of 2027
+  section: Markets and companies
+  category: Markets
+  blurb: >-
+    A beta digital euro without legal tender status will be piloted by Eurosystem staff from
+    late 2027, while EU lawmakers negotiate the law.
+  summary: >-
+    The ECB's progress report covering 2025-11-01 to 2026-10-31 says a pilot starting in the
+    second half of 2027 will have Eurosystem staff at the ECB and 19 national central banks
+    use a beta digital euro with 36 payment service providers and in-store, online and mobile
+    merchants. The Council and Parliament have adopted positions and started trilogue negotiations.
+    The ECB also updated the Interim Rulebook after more than 4,000 comments, selected connectivity
+    network providers, and signed agreements to use existing open standards for payment processing.
+  why: >-
+    Payment providers and merchants integrating with the digital euro now have a pilot window
+    and a revised rulebook to build against.
+  background: >-
+    The digital euro is a proposed central bank digital currency that the ECB would issue
+    for retail payments, distributed through banks and payment providers. Its legal basis,
+    including holding limits, privacy and offline payments, depends on an EU regulation still
+    in negotiation, and the ECB's current project phase began in November 2025.
+  event: ecb-digital-euro-progress-report-2026
+  sources:
+  - label: primary
+    url: https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261202~8d3afd2a05.en.html
+- title: >-
+    Kubernetes SRC has 355 reports awaiting triage and proposes routing them to SIG leads
+    in a private repo
+  section: Talks
+  category: Video
+  blurb: >-
+    Kubernetes security reports rose from 200 to 300 a year to about 3,000 in 2026, so the
+    SRC plans to auto-label them for SIG leads to triage.
+  summary: >-
+    Microsoft's Mo Khan and Stanislav Láznička say the roughly 10-person Kubernetes Security
+    Response Committee has 355 HackerOne-triaged reports waiting, 200 to 250 of them from
+    the last four weeks, mostly AI-assisted and about 90% low severity or not an issue. They
+    propose automation that copies reports into a private GitHub repo with SIG and severity
+    labels so SIG leads triage directly, with a public tracking issue in kubernetes/kubernetes.
+    Low and medium reports would be disclosed automatically after four weeks unless rated
+    high or critical.
+  why: >-
+    Kubernetes low and medium security issues may soon become public after four weeks, and
+    other projects facing AI report floods get a working triage model.
+  background: >-
+    The SRC receives Kubernetes vulnerability reports through a HackerOne bounty program funded
+    by the CNCF, coordinates embargoes with distributors, and issues CVEs. Projects such as
+    curl have publicly struggled with floods of low-quality AI-generated reports since early
+    2026.
+  event: kubernetes-src-triage-overhaul-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=su1Yx2Mj6tY
 - title: >-
     Theo: Google's updated Antigravity terms let other harnesses call it and limit violations
     to Antigravity access
