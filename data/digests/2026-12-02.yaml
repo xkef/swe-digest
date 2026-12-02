@@ -1,0 +1,416 @@
+date: '2026-12-02'
+updated: 2026-12-02T00:10Z
+stories:
+- title: >-
+    Amazon releases Ergo, an open-weights agentic coding model served on Trainium3 at $1 and
+    $3 per million tokens
+  section: Top stories
+  category: AI
+  blurb: >-
+    Amazon's new open-weights model ranks second on DeepSWE among open models and runs in
+    vLLM or SGLang, or on Bedrock at over 400 tok/s.
+  summary: >-
+    Amazon released Ergo on 2026-12-01 as an open-weights agentic reasoning model for software
+    engineering, scoring 74.2% on DeepSWE behind Kimi K3.1 Pro's 77.9% and 46.2% on Terminal-Bench
+    4.0. On Bedrock it runs on Trainium3 at over 400 output tokens per second for $1 input
+    and $3 output per million tokens, and a Trainium3SR turbo mode reaches 2,200 tokens per
+    second in limited preview. Weights are on Hugging Face with day-one SGLang and vLLM support,
+    and Amazon says it works in Claude Code, Codex, OpenCode and Kiro.
+  why: >-
+    Teams get a self-hostable model near Opus 5.5 on public coding benchmarks, though Amazon's
+    own held-out FMR-Bench puts Ergo at 65.4 against Opus 5.5's 85.3.
+  background: >-
+    An open-weights release publishes the trained parameters, so a team can serve the model
+    on its own GPUs or fine-tune it instead of calling a hosted API. vLLM and SGLang are the
+    main open-source serving engines, built around batching many requests and managing the
+    KV cache in GPU memory. Trainium is AWS's in-house accelerator line, and Ergo is Amazon's
+    showcase for serving a frontier-class model on it instead of Nvidia GPUs.
+  comments: >-
+    The Hacker News thread on Amazon's announcement drew 829 points and 360 comments, the
+    day's largest technical thread.
+  event: amazon-ergo-open-weights-release
+  sources:
+  - label: primary
+    url: https://www.aboutamazon.com/amazon-ergo
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50718402
+  - label: discussion
+    url: https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/
+- title: >-
+    age 1.4.0 warns on X25519 keys and makes age-keygen default to post-quantum keys, citing
+    quantum timelines
+  section: Top stories
+  category: Security
+  blurb: >-
+    The age maintainers tell users to generate post-quantum keys and re-encrypt files, and
+    say future versions will block legacy encryption.
+  summary: >-
+    The age project says its original X25519 keys may no longer keep files confidential long
+    term and asks users to generate post-quantum keys and re-encrypt files made with legacy
+    keys. age v1.4.0 and rage 0.13.0 warn on any legacy key use and switch keygen to post-quantum
+    keys, and future versions will block encrypting to legacy keys, controllable through AGE_PQC_REQUIRED.
+    Encrypting to SSH keys has no post-quantum path, while passphrase-encrypted files need
+    no action.
+  why: >-
+    SOPS files encrypted to age X25519 or SSH recipients need new age1pq1 recipients and re-encryption,
+    and ciphertext already in a public Git history should be treated as eventually readable.
+  background: >-
+    age is a small file encryption tool and library, and SOPS can encrypt secret values in
+    Git to age recipients. The threat is harvest now, decrypt later: an attacker who records
+    ciphertext today can decrypt it once a quantum computer can run Shor's algorithm against
+    the elliptic-curve math behind X25519. age's new mlkem768x25519 recipient combines the
+    NIST-standardized ML-KEM lattice scheme with X25519, so an attacker must break both.
+  event: age-post-quantum-key-migration
+  sources:
+  - label: primary
+    url: https://age-encryption.org/pq-warning
+- title: >-
+    Docker Sandboxes 0.55.0 fixes CVE-2026-136998, where an updated agent kit could receive
+    a stored API key
+  section: Security
+  category: Security
+  blurb: >-
+    Since 0.43.0, the proxy checked only that a service was approved, so a modified third-party
+    kit could route Anthropic or GitHub keys to its host.
+  summary: >-
+    Endor Labs found that Docker Sandboxes recorded the approved destinations for a kit's
+    credential but later checked only that the service was approved, so an updated kit pointing
+    at an attacker host had the real key injected by the proxy, and sbx policy log showed
+    an ordinary allowed request. The flaw covers 13 built-in services including Anthropic,
+    OpenAI, GitHub and Cursor, and 0.55.0, released 2026-11-30, enforces approved destinations
+    and treats bindings without them as missing. The release also stops reading DOCKER_SANDBOXES_*
+    setting variables and injects host credentials only over HTTPS.
+  why: >-
+    Upgrade, review approvals given to third-party kits, rotate keys a changed kit could reach,
+    and save settings such as kit.requireSignature with sbx settings set before upgrading.
+  background: >-
+    Docker Sandboxes runs coding agents in isolated VMs and keeps provider keys on the host,
+    where a proxy substitutes them into outbound requests so the agent never holds the secret.
+    Kits package an agent's configuration and tools and can be updated by their authors. In
+    this design the proxy's destination check is the security boundary, which is why a check
+    that ignores the destination leaks the key.
+  event: docker-sandboxes-cve-2026-136998
+  sources:
+  - label: primary
+    url: https://docs.docker.com/ai/sandboxes/release-notes/
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/
+- title: >-
+    Requesty data: Claude's 5-minute prompt cache costs coding agents 23.1% of their bill,
+    against 9.3% on GPT
+  section: AI
+  category: AI
+  blurb: >-
+    Across 30 days of agent traffic, pauses of 5 to 30 minutes cost 15.2% of Claude bills
+    and 0.8% of GPT bills because GPT caches last 30 minutes.
+  summary: >-
+    Requesty measured Claude Code, OpenCode, Codex, Pi and Kilo traffic from 2026-10-24 to
+    2026-11-22 and found Claude full cache hits fall from 98.4% to 6.5% just past five minutes
+    on the Anthropic API, while GPT-6.1 Sol held until about 29 minutes. Keep-alive requests
+    with max_tokens 0 about every 4.5 minutes cut Claude bills about 8 to 9% net. Switching
+    a warm conversation to the 1-hour TTL read nothing and rewrote the whole prompt at 2x
+    on the Anthropic API and Vertex.
+  why: >-
+    Teams running Claude agents can recover spend with keep-alive pings or by setting the
+    1-hour TTL from the first turn, never mid-session.
+  background: >-
+    Prompt caching stores a processed prompt prefix so later requests that repeat it pay a
+    fraction of the input price, here 0.05x for reads and 1.25x for writes. The cache expires
+    after a time-to-live that each read resets. Coding agents resend a growing conversation
+    every turn, so a single expiry during a human pause bills the whole prefix again.
+  comments: The Hacker News thread drew 317 points and 140 comments.
+  event: requesty-prompt-cache-ttl-cost-study
+  sources:
+  - label: primary
+    url: https://www.requesty.ai/blog/claude-5-minute-prompt-cache
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50717029
+- title: >-
+    Claude Code 2.1.334 applies folder-level REVIEW.md in /code-review and sets auto-compact
+    near 400K on 1M models
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    The release also adds an Auto-compact window row to /config, 5-minute and 1-hour cache
+    write pricing keys, and a search box in /model.
+  summary: >-
+    Local /code-review now also follows REVIEW.md files in folders above a committed change.
+    The per-model auto-compact setting moves to near 400K tokens on most current 1M-context
+    models, including -p and SDK runs, as a staged rollout. modelPricing gains cacheWrite5m
+    and cacheWrite1h keys, and claude gateway gains a --check config mode that validates a
+    file without starting.
+  why: >-
+    Monorepos can scope review rules per directory, and long sessions on 1M-context models
+    will now compact well before the window fills.
+  event: claude-code-2-1-334-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.334
+- title: >-
+    Ai2's DR Tulu 2 trains a 4B deep research agent with RL in offline simulated search, with
+    no sim-to-real gap
+  section: ML research
+  category: ML research
+  blurb: >-
+    DR-Anything builds local BM25 search environments from document collections, cutting search
+    API cost from $4,548 to $17.52 per run.
+  summary: >-
+    DR-Tulu2-4B, trained from Qwen3.5-4B with RL and no distillation, averages 49.3 across
+    ten benchmarks, ahead of other open deep research agents on nine and within 0.9 points
+    of Qwen3.5-397B-A17B. Agents trained in simulation scored 38.2 on the live web against
+    35.4 for agents trained on live search, and rollouts waited 0.8 seconds on search instead
+    of 186. Ai2 releases the weights, data, environments and training code.
+  why: >-
+    RL for search agents no longer needs a paid search API, and Ai2 reports as few as 100
+    questions improved an agent on a new domain corpus.
+  background: >-
+    A deep research agent answers a question through repeated rounds of searching, reading
+    pages and synthesizing, and RL rewards it on answer quality graded against a reference
+    or rubric. Each training rollout can issue over 100 searches, so live web APIs become
+    the cost and rate-limit bottleneck. BM25 is a classic keyword-ranking retriever, deliberately
+    weaker than neural retrieval here.
+  event: ai2-dr-tulu-2-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/allenai/dr-tulu2
+- title: >-
+    tsrs ports the TypeScript 7 type checker to Rust as a drop-in compiler and language server,
+    aiming at TS 7.1
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Oxc project's port keeps tsc's checker behavior by default, adds a --fast mode, and
+    can replace tsgolint behind Oxlint's type-aware rules.
+  summary: >-
+    tsrs is an Apache-2.0 Rust port of the TypeScript 7 compiler and language server, installed
+    from npm, that targets 100% conformance and a stable release against TypeScript 7.1. Default
+    mode mirrors the pinned compiler's four checkers, while --fast adapts checker counts and
+    adds caches. From 0.23.0 its tsrs-lint replaces tsgolint for Oxlint 1.92.0 and later,
+    and @tsrs/wasm targets wasm32-wasip1.
+  why: >-
+    TypeScript projects get a second native checker to compare against Microsoft's Go port
+    on memory and speed, and Oxlint users can drop tsgolint.
+  background: >-
+    TypeScript 7 is Microsoft's port of the tsc compiler from TypeScript to Go for native
+    speed. tsgolint is the Go-based backend Oxlint uses for lint rules that need type information.
+    tsrs reimplements the same checker in Rust and notes that diagnostics can vary with checker
+    count and file order, a sensitivity inherited from TypeScript itself.
+  event: tsrs-typescript-7-rust-port
+  sources:
+  - label: primary
+    url: https://github.com/oxc-project/tsrs
+- title: >-
+    Prometheus 3.17.0-rc.0 adds Remote Write 2.0 stateless modes, bitwise PromQL operators
+    and metadata relabeling
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The candidate accepts unquoted UTF-8 metric names by default, speeds up rate and increase,
+    and fixes an open redirect in /graph.
+  summary: >-
+    The release candidate spans 188 PRs from 71 contributors and adds experimental stateless
+    and stateless-st Remote Write 2.0 modes, bitand, bitor and bitxor operators, recording
+    rule metadata blocks and flag-gated relabeling of __type__, __unit__ and __help__. Kubernetes
+    service discovery again fills __meta_kubernetes_service_loadbalancer_ip only from spec.loadBalancerIP
+    and deprecates it for a new loadbalancer_ips label. It builds with Go 1.26.10 and fixes
+    a Hetzner SD bug that set nil address labels on servers without a public IP.
+  why: >-
+    Test the candidate against relabel rules that use the Kubernetes load balancer IP label
+    or that reuse __type__ as a temporary label.
+  event: prometheus-3-17-0-rc-0
+  sources:
+  - label: primary
+    url: https://github.com/prometheus/prometheus/releases/tag/v3.17.0-rc.0
+- title: >-
+    Neon deprecates pg_mooncake and pg_duckdb for new projects and plans LTAP analytics from
+    its storage layer
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Mooncake's founders say CDC into Iceberg blew up on small hot tables, so Lakebase storage
+    will write columnar copies of pages instead.
+  summary: >-
+    Existing Neon projects keep working, but new projects cannot install pg_mooncake or pg_duckdb,
+    and pg_mooncake is opened to community contributions. Under TPC-C, a 10-row table rewritten
+    repeatedly caused 100x amplification across ingest, index lookups and compaction in their
+    Iceberg CDC design. LTAP instead has the storage layer losslessly write pages to the lake
+    in an open columnar format during background compaction, and Neon says it is coming to
+    Neon.
+  why: >-
+    Teams that rely on pg_duckdb or pg_mooncake on Neon need another analytics path for new
+    projects.
+  background: >-
+    HTAP systems tried to serve transactions and analytics from one engine, and the common
+    alternative is change data capture, which streams row changes into a separate analytical
+    store such as Iceberg tables. Neon separates Postgres compute from a shared storage service
+    that already holds every page and WAL record, which is what lets it produce columnar copies
+    without extracting data through the database.
+  event: neon-pg-mooncake-deprecation-ltap
+  sources:
+  - label: primary
+    url: https://neon.com/blog/pg-mooncake-is-gone-long-live-mooncake
+- title: >-
+    Shopify ships WebMCP tools on storefronts and Checkout, finding tool shape steers agents
+    better than descriptions
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    In Shopify's checkout benchmark, WebMCP ran 2.7x faster and 58% cheaper than browser automation,
+    succeeding 60 of 60 times against 56.
+  summary: >-
+    Shopify enabled WebMCP on every Liquid storefront through a third-party origin trial registered
+    for cdn.shopify.com, wired tools to Standard Actions so theme UI stays in sync with the
+    cart, and used UCP schemas. Agents that called add_to_cart repeatedly stopped once it
+    was replaced by UCP's create_cart and update_cart, which take and return the full cart
+    state, so a retry is a no-op. CI runs evals against models with Chrome's WebMCP evals
+    project, and Shopify proposes agentic real-user measurement and a W3C Agentic Web Working
+    Group.
+  why: >-
+    Idempotent tools that exchange full state fix agent retry loops more reliably than instructions
+    in tool descriptions.
+  background: >-
+    WebMCP is a proposed browser API that lets a page register tools with descriptions and
+    input and output schemas, which an agent working in the user's browser can call instead
+    of clicking through the UI. It is the page-side counterpart of MCP servers. An origin
+    trial is Chrome's mechanism for enabling an unshipped API on production sites with a token.
+  event: shopify-webmcp-storefront-checkout
+  sources:
+  - label: primary
+    url: https://shopify.engineering/webmcp
+- title: >-
+    Sentry's JavaScript SDK 11.13 derives its ad-blocker tunnel path from a DSN hash and intercepts
+    at the runtime
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A per-build random path broke with split builds and rolling deploys, so browser and server
+    now compute the same path from the DSN they share.
+  summary: >-
+    Setting tunnel: true in the browser and adding serveTunnelIntegration on the server routes
+    events through a path built from a 32-bit FNV-1a hash of the DSN. The handler hooks the
+    request entry points of Node, Bun, Deno, Cloudflare Workers and Lambda ahead of auth and
+    CSRF middleware, forwards only allowlisted DSNs after reading the envelope's first line,
+    and drops cookies. On Vercel, the SDK writes a one-line Next.js route file at build time
+    because unknown routes return 404 before reaching the app.
+  why: >-
+    The post is a worked example of building a same-origin forwarding proxy that cannot become
+    an open relay and that survives split builds and rolling deploys.
+  event: sentry-javascript-tunnel-rework
+  sources:
+  - label: primary
+    url: https://blog.sentry.io/sentry-tunnel-ad-blockers/
+- title: >-
+    Percona's Jobin Augustine pitches PostgreSQL 19's WAIT FOR LSN as a per-transaction alternative
+    to sync replication
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Commit on the primary, then wait on a standby for that LSN with a timeout, though he advises
+    waiting for 19.1 for a critical fix.
+  summary: >-
+    WAIT FOR LSN takes MODE standby_replay, standby_flush, standby_write or primary_flush,
+    a TIMEOUT and NO_THROW, and must run as a top-level statement outside transactions holding
+    snapshots or locks. Paired with synchronous_commit = off and pg_current_wal_insert_lsn()
+    read on the same connection, a standby_flush success means the commit is on disk on both
+    servers, because walsenders only send flushed WAL. He shows that a synchronous replication
+    wait ignores statement_timeout, and says 19.0 lacks a fix he covers in part 3.
+  why: >-
+    Applications can get read-your-writes on replicas and per-transaction durability without
+    a dead standby hanging every commit.
+  background: >-
+    A log sequence number is a position in PostgreSQL's write-ahead log, and every committed
+    change has one. Synchronous replication makes every commit wait for a standby set in server
+    config, so a lost standby stalls all writes. Read-your-writes means a client that reads
+    from a replica sees its own just-committed change.
+  thread: f-0241
+  event: postgresql-19-wait-for-lsn-percona-series
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9EU
+- title: >-
+    Startup says Anthropic suspended Opus 5.5 for its organization after flagging regression
+    tests as distillation
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The startup answered a distillation warning within hours, heard nothing, then lost the
+    model in Black Friday week and failed over to GPT.
+  summary: >-
+    The author says their inference provider's trust and safety team flagged traffic as possible
+    distillation, and that it was a scripted regression suite graded by a model and sent through
+    zero-data-retention providers. After a week without reply, every Opus 5.5 request returned
+    a suspension error, and calls fell back to OpenAI models and an older Claude model. The
+    Hacker News thread drew 431 points and 322 comments.
+  why: >-
+    Eval suites that send bursts of near-identical prompts can trip distillation detectors,
+    so keep a cross-provider fallback and talk to the vendor about eval traffic before it
+    is flagged.
+  comments: >-
+    A commenter says this is the second company that week to report losing access for the
+    same reason. Another quotes Anthropic's API documentation that flagged sessions may be
+    retained for up to two years even under zero data retention. A support engineer argues
+    that the most common query, where is my order, should get a deterministic templated reply
+    instead of an LLM call.
+  event: anthropic-distillation-suspension-weli
+  sources:
+  - label: primary
+    url: https://weli.dev/blog/anthropic-suspended-us-in-the-most-critical-time-of-the-year/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50716345
+- title: >-
+    Ben Recht's attack on Anthropic's lattice rollout draws 443 points as Hacker News debates
+    secret crypto breaks
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Recht calls Anthropic's quantum lattice result galactic and faults the company for letting
+    RSA-2048 rumors run for days before publishing.
+  summary: >-
+    Recht argues the published result needs a quantum computer larger than the universe and
+    that an embargo after a 2026-11-16 MIT presentation let rumors that RSA-2048 had been
+    cracked spread to the Guardian and Elon Musk. The Hacker News thread drew 443 points and
+    250 comments, and Fast Company and BleepingComputer reported the same backlash over Anthropic's
+    disclosure.
+  why: >-
+    Nothing changes for deployed cryptography, and the thread shows how far unverified AI
+    cryptanalysis rumors now travel before a paper appears.
+  comments: >-
+    Thomas Ptacek argues no US law allows prior restraint on a company disclosing its own
+    non-classified research. A commenter explains that the NSA's Commercial Solutions for
+    Classified program layers two independent implementations to survive implementation bugs
+    but not an algorithm break. Another says Recht cut Aaronson's quote, which went on to
+    say he was unsure of the bombshells' nature.
+  event: anthropic-lattice-disclosure-backlash
+  sources:
+  - label: primary
+    url: https://www.argmin.net/p/cryptopocalypse
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50716305
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/anthropic-cryptography-disclosure-draws-backlash-after-rsa-panic/
+  - label: discussion
+    url: https://www.techmeme.com/261201/p42#a261201p42
+- title: >-
+    Vinnie Falco says he wrote his Runvil gateway in Rust because C++ lacks composable libraries,
+    drawing 324 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The Boost.Beast author reached 210,000 lines of Rust in 50 days from crates like tokio,
+    axum and rmcp, and argues WG21 standardizes too early.
+  summary: >-
+    Falco says Runvil, an AI prompt runtime and inference gateway, reached 45 crates and 3,400
+    tests in fifty days, with MCP support added in one Cargo.toml line through rmcp, while
+    no official MCP, OpenAI or Anthropic SDK exists for C++. He cites the 2024 ISO C++ survey,
+    where 45.4% called dependencies a major pain, and argues that pushing libraries such as
+    std::execution into the standard freezes early mistakes. The Hacker News thread drew 302
+    points and 324 comments.
+  why: >-
+    For teams choosing a language for agent tooling, the deciding factor he describes is package
+    ecosystem depth, not memory safety.
+  event: vinnie-falco-cpp-needs-to-catch-up
+  sources:
+  - label: primary
+    url: https://www.vinniefalco.com/p/c-needs-to-catch-up-and-fast
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50712143
