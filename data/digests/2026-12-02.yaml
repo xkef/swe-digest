@@ -1,5 +1,5 @@
 date: '2026-12-02'
-updated: 2026-12-02T00:10Z
+updated: 2026-12-02T07:10Z
 stories:
 - title: >-
     Amazon releases Ergo, an open-weights agentic coding model served on Trainium3 at $1 and
@@ -174,6 +174,38 @@ stories:
   - label: primary
     url: https://huggingface.co/blog/allenai/dr-tulu2
 - title: >-
+    Caveman's Caveling-2-Mini post-trains only Inkling-2-Mini's attention, cutting reasoning
+    tokens 43%
+  section: ML research
+  category: ML research
+  blurb: >-
+    An open-weights fine-tune updates 168 BF16 attention tensors, leaving NVFP4 experts untouched,
+    and keeps base accuracy with shorter thinking.
+  summary: >-
+    Caveman post-trained Thinking Machines' Inkling-2-Mini by updating only its 168 BF16 attention
+    projection tensors, leaving 1,130 tensors including the NVFP4/MXFP8 experts byte-identical,
+    and reports 100.5% of base accuracy with 43.1% fewer reasoning tokens at xhigh effort
+    across nine benchmarks. Training used on-policy self-distillation with a reverse-KL anchor
+    to a base model prompted for concise reasoning on easy and medium problems, then 534 verified
+    preference pairs that prefer the shorter correct answer. Weights are Apache-2.0, and the
+    measurements are the company's own on RTX PRO 6000 GPUs with the speculative drafter off.
+  why: >-
+    It shows a way to fine-tune a natively low-precision MoE without dequantizing its experts,
+    and to cut reasoning cost without losing accuracy.
+  background: >-
+    Inkling-2-Mini is a looped mixture-of-experts model in which layers 6 to 17 run three
+    times per token with shared weights, so a small change to those layers acts on every pass.
+    On-policy self-distillation trains a model on its own sampled outputs while a KL penalty
+    keeps its token distribution near a teacher, here the base model under different instructions.
+    Preference optimization then trains on pairs of answers labeled better and worse.
+  comments: The Hacker News thread drew 117 points and 15 comments.
+  event: caveling-2-mini-release
+  sources:
+  - label: primary
+    url: https://caveman.so/news/introducing-caveling-2-mini
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50721160
+- title: >-
     tsrs ports the TypeScript 7 type checker to Rust as a drop-in compiler and language server,
     aiming at TS 7.1
   section: Languages and runtimes
@@ -199,6 +231,58 @@ stories:
   sources:
   - label: primary
     url: https://github.com/oxc-project/tsrs
+- title: Linux 7.5 will add an in-kernel QUIC implementation, now queued in net-next
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Kernel QUIC gives SMB, NFS and applications a socket API for the encrypted UDP transport,
+    with Samba and cURL integrations in progress.
+  summary: >-
+    The QUIC infrastructure and core components were queued into the networking subsystem's
+    net-next tree ahead of the Linux 7.5 merge window in late December. The implementation
+    exposes QUIC through standard socket semantics with ALPN-based connection dispatch, lets
+    kernel users such as SMB and NFS use it, and is being integrated into Samba and into cURL
+    for HTTP/3.
+  why: >-
+    QUIC could become a kernel transport that file sharing and applications use without bundling
+    a userspace QUIC library, once 7.5 ships around the end of February.
+  background: >-
+    QUIC is a transport protocol that runs over UDP, encrypts with TLS 1.3 by default and
+    multiplexes streams without TCP's head-of-line blocking. It underpins HTTP/3 and has so
+    far lived in userspace libraries. A kernel implementation can cut system call overhead,
+    use zero-copy paths and later offload crypto to hardware.
+  followup: The Linux 7.5 merge window opens in late December.
+  comments: >-
+    On Hacker News a commenter points out that the benchmark linked from the merge shows the
+    implementation under 5 Gb/s with encryption disabled on a 100 Gb/s NIC, while untuned
+    TCP reached about 23 Gb/s, and others debate whether packet steering or copies are the
+    bottleneck.
+  event: linux-7-5-in-kernel-quic
+  sources:
+  - label: primary
+    url: https://www.phoronix.com/news/Linux-7.5-Networking-QUIC
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50717649
+- title: >-
+    macOS 27's App Store updater no longer relaunches apps that had no visible window, quitting
+    menu bar tools
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    appstoreagentd now relaunches an updated app only if it had a visible window, so menu
+    bar and background utilities stay quit after updates.
+  summary: >-
+    Developer Matthias Gansrigler-Hrad reports that since macOS 27, appstoreagentd records
+    whether an app is visible before quitting it for a Mac App Store update and relaunches
+    it only if it was. An NSStatusItem in the menu bar does not count as visible, so background
+    and menu bar apps appear to quit at random after updates.
+  why: >-
+    Developers of LSUIElement and menu bar apps on the Mac App Store need a relaunch strategy,
+    such as a login item or helper, and should expect user bug reports.
+  event: macos-27-app-store-no-relaunch-background-apps
+  sources:
+  - label: primary
+    url: https://mjtsai.com/blog/2026/12/01/mac-app-store-no-longer-relaunches-background-apps/
 - title: >-
     Prometheus 3.17.0-rc.0 adds Remote Write 2.0 stateless modes, bitwise PromQL operators
     and metadata relabeling
@@ -249,6 +333,32 @@ stories:
   sources:
   - label: primary
     url: https://neon.com/blog/pg-mooncake-is-gone-long-live-mooncake
+- title: >-
+    Argo CD 3.6.4 patch release carries a breaking change: resources filtered out by resource.selectors
+    are excluded
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A patch release of the GitOps controller changes which target resources it manages and
+    switches FIPS mode to HKDF and AES-GCM crypto.
+  summary: >-
+    Argo CD 3.6.4, released 2026-12-02, lists one breaking change: the controller now excludes
+    target resources that resource.selectors filters out (PR 31038, cherry-picked to 3.6).
+    The release also derives the server encryption key with HKDF and uses AES-GCM with a random
+    nonce and FIPS-compatible SSH ciphers when FIPS 140 enforcement is on, and stops cancelling
+    git commands with the request context.
+  why: >-
+    Teams that rely on resource.selectors should check which resources their Applications
+    still track before taking this patch, since a minor bump can change sync scope.
+  background: >-
+    Argo CD is a GitOps controller that compares Kubernetes manifests rendered from Git, the
+    target state, with what runs in the cluster and syncs the difference. Resource selectors
+    limit which objects the controller considers. Excluding filtered target resources means
+    objects that were previously diffed or pruned may drop out of an Application's view.
+  event: argo-cd-3-6-4-release
+  sources:
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.4
 - title: >-
     Shopify ships WebMCP tools on storefronts and Checkout, finding tool shape steers agents
     better than descriptions
@@ -327,6 +437,60 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9EU
+- title: >-
+    PostgreSQL 19's planner reads NOT NULL constraints to turn NOT IN into anti joins, Dimitri
+    Fontaine finds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Running a book's queries on 19.0 and 18.6 shows changed plans, a built-in random() that
+    shadows user helpers, and stemmer changes.
+  summary: >-
+    Fontaine ran The Art of PostgreSQL's queries on 19.0 and 18.6: NOT IN and LEFT JOIN with
+    IS NULL now plan as Hash Right Anti Join when columns are declared NOT NULL, but not when
+    the guarantee is only a CHECK constraint, and eager aggregation now pushes partial aggregates
+    below joins by default. A new built-in random(timestamptz, timestamptz) silently replaces
+    same-named helpers in public, and updated Snowball stemmers mean stored tsvector values
+    and to_tsvector expression indexes can miss matches until rebuilt. Seven headline features,
+    including GROUP BY ALL, FOR PORTION OF and SQL/PGQ, were withdrawn before 19.0.
+  why: >-
+    Before upgrading, declare real NOT NULL constraints instead of CHECK constraints, run
+    the post's query for shadowed functions, and plan full-text reindexing.
+  background: >-
+    An anti join returns rows from one side that have no match on the other, and hash anti
+    joins are much cheaper than evaluating a subplan per row. NOT IN was long avoided because
+    a single NULL in the subquery makes it return nothing, which also kept the planner from
+    rewriting it. PostgreSQL resolves unqualified function names through search_path, where
+    pg_catalog comes first by default, so a new built-in with a matching signature wins over
+    a user function.
+  thread: f-0241
+  event: fontaine-postgresql-19-sql-changes
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9EV
+- title: >-
+    Theo: Google's updated Antigravity terms let other harnesses call it and limit violations
+    to Antigravity access
+  section: Videos
+  category: Video
+  blurb: >-
+    Google now allows tools to call the Antigravity harness, and says terms violations no
+    longer touch the wider Google account, Theo reports.
+  summary: >-
+    Theo reports that Google updated the Antigravity terms to allow developers to call the
+    Antigravity harness from other harnesses, and that violations now affect only Antigravity
+    access with an appeal path, not the broader Google account. He says the viral account
+    lockout that started the scare came from an automated security signal on a reactivated
+    account, that Google is expanding SMS verification for such lockouts, and that Google
+    asked T3 Code to stop calling a usage-limit API that the Antigravity CLI and ACP do not
+    expose.
+  why: >-
+    Developers using a Gemini subscription through third-party front ends that invoke the
+    official Antigravity binary now have explicit permission and less account risk.
+  event: google-antigravity-terms-update-2026-12
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=jI25v3pp5aY
 - title: >-
     Startup says Anthropic suspended Opus 5.5 for its organization after flagging regression
     tests as distillation
@@ -414,3 +578,26 @@ stories:
     url: https://www.vinniefalco.com/p/c-needs-to-catch-up-and-fast
   - label: discussion
     url: https://news.ycombinator.com/item?id=50712143
+- title: >-
+    Armin Ronacher's parable of a founder who fires engineers for vibe coding draws 492 points
+    on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Ronacher's short essay describes an owner who cuts 16 engineers to three reviewers of
+    his agent's PRs as the same tools erode his niche.
+  summary: >-
+    Ronacher's essay describes a small software company owner who fires all but three of 16
+    engineers and has the rest review pull requests his agent writes from weekend dictation.
+    He argues the same models that make this feel possible also let competitors enter the
+    niche, since they already know much of what took years to learn. The Hacker News thread
+    reached 492 points and 284 comments.
+  why: >-
+    It frames a failure mode practitioners report: agent output shifting engineers into review
+    while the domain moat that justified the business shrinks.
+  event: ronacher-bobs-company-essay
+  sources:
+  - label: primary
+    url: https://lucumr.pocoo.org/2026/11/28/bob/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50712373
