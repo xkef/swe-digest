@@ -45,15 +45,26 @@ def test_readable_keeps_title_and_text_and_drops_scripts():
         "<script>steal()</script><style>p{}</style></head>"
         "<body><p>Version 1.0 ships.</p></body></html>"
     )
-    text = http.readable(page)
+    text = http.readable(page, "https://example.com/")
     assert text.startswith("Release 1.0")
     assert "datePublished" in text
     assert "Version 1.0 ships." in text
     assert "steal" not in text
 
 
+def test_readable_keeps_links_to_other_sites():
+    page = (
+        '<!doctype html><html><body><p>Read <a href="https://cloudsek.com/report">the report</a>'
+        ' or <a href="/news">more news</a> and <a href="https://news.site/tag">tags</a>.</p></body></html>'
+    )
+    text = http.readable(page, "https://news.site/story")
+    assert "the report (https://cloudsek.com/report)" in text
+    assert "/news" not in text
+    assert "news.site/tag" not in text
+
+
 def test_readable_passes_non_html_through():
-    assert http.readable('{"a": 1}') == '{"a": 1}'
+    assert http.readable('{"a": 1}', "https://example.com/") == '{"a": 1}'
 
 
 PROXY = "http://user-rotate:secret@proxy.example:80"

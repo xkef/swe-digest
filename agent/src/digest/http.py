@@ -228,7 +228,7 @@ class Fetcher:
             except RuntimeError as error:
                 note = f"{error}. The page follows.\n"
         body = self._get(url, entry)
-        return note + readable(body.decode("utf-8", errors="replace")), self.max_chars
+        return note + readable(body.decode("utf-8", errors="replace"), url), self.max_chars
 
     def _get(self, url: str, entry: dict[str, Any]) -> bytes:
         try:
@@ -258,20 +258,34 @@ _LD_JSON = re.compile(
 _DROPPED = re.compile(r"<(script|style|template|svg|noscript)\b.*?</\1\s*>|<!--.*?-->", re.I | re.S)
 _BLOCK_END = re.compile(r"</\s*(p|div|section|article|li|h[1-6]|tr|br)\s*/?>", re.I)
 _TAG = re.compile(r"<[^>]*>")
+_LINK = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']?(https://[^"'\s>]+)[^>]*>(.*?)</a\s*>""", re.I | re.S)
 
 
-def readable(body: str) -> str:
-    """Reduces an HTML page to its text, keeping the title and JSON-LD.
+def readable(body: str, url: str) -> str:
+    """Reduces an HTML page to its text, keeping the title, JSON-LD, and links to other sites.
 
     The title and JSON-LD hold the publication date a citation needs. A page's
     first twenty thousand characters are often markup, so stripping it is what
     lets the model read the article inside its budget.
+
+    A report that only retells a story usually links the original, and the
+    model can only fetch that original if it sees the address. Links on the
+    page's own site are mostly navigation, so they stay dropped to save the
+    budget.
     """
     if not _IS_HTML.search(body[:2048]):
         return body
 
+    host = urlparse(url).hostname
+
+    def link(match: re.Match[str]) -> str:
+        if urlparse(match[1]).hostname == host:
+            return match[2]
+        return f"{match[2]} ({html.unescape(match[1])})"
+
     head = [html.unescape(title).strip() for title in _TITLE.findall(body)[:1]]
     head += ["ld+json: " + " ".join(block.split()) for block in _LD_JSON.findall(body)]
-    text = html.unescape(_TAG.sub(" ", _BLOCK_END.sub("\n", _DROPPED.sub(" ", body))))
+    body = _LINK.sub(link, _DROPPED.sub(" ", body))
+    text = html.unescape(_TAG.sub(" ", _BLOCK_END.sub("\n", body)))
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join([*head, *(line for line in lines if line)])

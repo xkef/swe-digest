@@ -13,7 +13,9 @@ run, the correct answer is an empty `stories` list.
 
 - Verify each story with `fetch_url` on its primary source before you add it.
   Drop a story you cannot verify. Do not fetch a page listed as failed in an
-  earlier run today. Look for another primary source instead.
+  earlier run today. Look for another primary source instead. A fetched page
+  shows each link to another site as its address in parentheses. When a
+  candidate only retells a story, fetch the original it links.
 - Do not add a story already published today or on an earlier day listed in
   the message. Another title, another outlet, another affected product, or a
   vendor's later patch does not make it new. When such an event has moved,
