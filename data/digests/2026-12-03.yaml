@@ -1,5 +1,5 @@
 date: '2026-12-03'
-updated: 2026-12-03T11:53Z
+updated: 2026-12-03T16:00Z
 stories:
 - title: >-
     Amazon, Apple, Google, Microsoft, OpenAI and three others back the US call to move to
@@ -40,6 +40,39 @@ stories:
     url: https://www.openssh.org/pq.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50740295
+- title: >-
+    Cloudflare moves its fully post-quantum deadline from 2029 to 2027, citing AI-accelerated
+    cryptanalysis
+  section: Top stories
+  category: Security
+  blurb: >-
+    Cloudflare moves its full post-quantum deadline from 2029 to 2027 and plans to issue Merkle
+    Tree Certificates in early 2027.
+  summary: >-
+    Cloudflare says it will make all products and internal infrastructure fully post-quantum
+    during 2027, two years earlier than planned, citing AI-accelerated research and the 2026-12-02
+    NSA, CISA and ONCD statement. Its timeline puts post-quantum support in key internal systems
+    by end of 2026, post-quantum Merkle Tree Certificates in Q1 2027, and post-quantum JWTs,
+    TLS authentication and SSH on all interfaces by Q2 2027. It says 73% of browser connections
+    to Cloudflare already use post-quantum encryption, but still with classical certificates.
+  why: >-
+    Teams behind Cloudflare get post-quantum authentication at the edge before their own stacks
+    support it, and Cloudflare will require critical vendors to use post-quantum cryptography.
+  background: >-
+    Post-quantum key agreement, such as hybrid ML-KEM in TLS 1.3, protects against traffic
+    being recorded now and decrypted later, which is why it shipped first. Authentication,
+    meaning certificates and signatures, was considered less urgent because breaking it later
+    does not expose past sessions. Merkle Tree Certificates batch many certificates under
+    one signed tree head so that large post-quantum signatures do not bloat every TLS handshake.
+  followup: First Cloudflare-issued Merkle Tree Certificates, planned for Q1 2027.
+  comments: The Hacker News thread reached 373 points and 189 comments.
+  event: cloudflare-post-quantum-2027
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/project-quantum-leap/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50744609
+  thread: f-0253
 - title: >-
     rustls 0.23.47 rejects TLS 1.3 early-data and QUIC handshake messages that cross encryption
     levels
@@ -96,6 +129,27 @@ stories:
   sources:
   - label: primary
     url: https://eprint.iacr.org/2026/2913
+- title: >-
+    Ai2 releases Molmo 3, open 4B and 8B vision-language models with 3D grounding, depth and
+    segmentation
+  section: AI
+  category: AI
+  blurb: >-
+    Ai2's Molmo 3 adds depth, surface normals, 3D boxes and native segmentation to an open
+    4B and 8B vision-language model, with data and code.
+  summary: >-
+    Molmo 3 extends MolmoPoint's attention-based pointing with a mask token for native segmentation,
+    accepts depth maps, and returns a confidence that a queried object is present. Ai2 reports
+    83.0 on its Depth-Eval against 62.0 for Gemini 4 Argon, and 2D multi-view pointing at
+    83.0 against 68.2 for GPT-6 Astra. It releases the weights, 11 new datasets, 11 benchmarks,
+    training code and a vLLM implementation of the pointing and segmentation heads.
+  why: >-
+    Teams building robotics, AR or document tools get an open model that points, segments
+    and estimates geometry, servable in vLLM.
+  event: ai2-molmo-3-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/allenai/molmo3
 - title: >-
     Claude Code 2.1.335 adds mcp add --web, an Interrupt hook and a harness audit, and enforces
     admin MCP policy
@@ -180,6 +234,29 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50740535
 - title: >-
+    pi 1.8.0 adds stateless MCP 2026-07-28 support and an mcp.json schema, with breaking extension
+    API changes
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    pi 1.8.0 speaks the stateless MCP 2026-07-28 revision, publishes an mcp.json schema and
+    changes Windows shell and session directory APIs.
+  summary: >-
+    pi 1.8.0 falls back to the stateless MCP 2026-07-28 revision when a server rejects initialize,
+    or uses it when mcp.json sets protocol to 2026-07-28, and follows tool list changes through
+    subscriptions/listen. It publishes a JSON schema for mcp.json, adds pi.appendUsage() so
+    extensions can count subagent usage in session cost, and lists unloaded llama.cpp models
+    in /model. Breaking changes move the Windows Git Bash command into an environment variable,
+    change where SessionManager.open creates new sessions, and rename the OpenRouter chat
+    image API.
+  why: >-
+    Extension authors who spawn shells or open sessions need code changes, and MCP servers
+    that drop initialize now work with pi.
+  event: pi-1-8-0-release
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/releases/tag/v1.8.0
+- title: >-
     Atuin 18.26.0 adds sync.mode, JSON history output and agent harness integration, and removes
     the clipboard feature
   section: Developer tools
@@ -251,6 +328,27 @@ stories:
   sources:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.2
+- title: >-
+    nono 0.83.0 adds Linux mount namespace isolation and enforces signed policy at agent session
+    start
+  section: Developer tools
+  category: Agentic coding
+  blurb: >-
+    nono 0.83.0 adds Linux mount namespace isolation, signed policy enforcement at session
+    start and opt-in authentication on internal sockets.
+  summary: >-
+    The nono 0.83.0 agent sandbox implements mount namespace isolation and host IPC masking
+    on Linux, and runs proxied commands in the session's network namespace. It verifies signed
+    file bundles and enforces signed platform policy at session startup, adds opt-in session
+    authentication for its internal sockets, and resolves file-open approvals concurrently
+    on Linux. A breaking proxy change stores endpoint rule paths in normalized form.
+  why: >-
+    Agent sessions under nono on Linux get filesystem and IPC isolation closer to a container,
+    and teams can push signed policy that a local profile cannot silently override.
+  event: nono-0-83-0-release
+  sources:
+  - label: primary
+    url: https://github.com/nolabs-ai/nono/releases/tag/v0.83.0
 - title: >-
     Zig merges a new float formatter and parser based on Russ Cox's algorithm, twice as fast
     for f64
@@ -336,6 +434,35 @@ stories:
   - label: discussion
     url: https://blog.jetbrains.com/kotlin/2026/12/spring-ai-agent-for-java-and-kotlin-the-next-step-in-the-jetbrains-spring-partnership/
 - title: >-
+    Node splitting lets HotSpot C2 optimize irreducible loops, with speedups up to 7,900x
+    in a KTH thesis
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A KTH thesis with Oracle's JVM team splits nodes in irreducible loops so C2 can run loop
+    optimizations it skips today, with large speedups.
+  summary: >-
+    Oskar Grönman's thesis, done with Oracle's Stockholm JVM compiler team, implemented node
+    splitting and dispatching in C2 to make irreducible control flow reducible during bytecode
+    parsing. On 23 synthetic benchmarks, node splitting improved runtime in every case, gave
+    at least 5x in about 60% of them and up to about 7,900x when a loop was folded away, while
+    compile time compared favorably in most cases. Dispatching enabled little beyond one extra
+    loop optimization.
+  why: >-
+    Methods with irreducible loops, which OSR entry points and some Kotlin constructs can
+    create, currently get no C2 loop optimizations, so this work points at a real gap in JVM
+    performance.
+  background: >-
+    A loop is reducible when one header node dominates it, which is what loop unrolling and
+    similar passes assume. On-stack replacement adds an entry into a running loop, giving
+    it a second entry and making the graph irreducible. Node splitting duplicates blocks to
+    restore a single entry at the cost of code size, while dispatching adds a switch block
+    that funnels every entry through one header.
+  event: c2-irreducible-loop-node-splitting-thesis
+  sources:
+  - label: primary
+    url: https://inside.java/2026/12/03/irreducibility-in-jit/
+- title: >-
     OS patching upgraded pgBackRest on a Postgres primary but not its backup host, and backups
     stopped
   section: Infrastructure
@@ -357,6 +484,57 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9Fe
+- title: >-
+    PostgreSQL 19 runs simple SELECT expr INTO var on the assignment fast path, ending an
+    8x PL/pgSQL penalty
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgreSQL 19 routes SELECT expr INTO var through the same fast path as :=, removing a
+    penalty that made converted PL/pgSQL up to 8x slower.
+  summary: >-
+    Deepak Mahto measures a million-iteration loop on PostgreSQL 18 at 202 ms with := and
+    1,640 ms with SELECT ... INTO. Tom Lane's commit ce8d5fe0e for PostgreSQL 19 sends a simple
+    scalar SELECT into one variable through the expression fast path instead of SPI, so the
+    two forms now cost about the same. Statements that read a table, including FROM dual,
+    still take the slow path, and the nested statements vanish from pg_stat_statements with
+    track = all.
+  why: >-
+    Code migrated from Oracle or SQL Server speeds up on upgrade without changes, but dashboards
+    that track nested statements will lose those rows.
+  background: >-
+    PL/pgSQL evaluates expressions through the SQL engine. A simple expression can be cached
+    and run by the expression evaluator directly, while anything else goes through SPI with
+    executor start-up and shut-down on every call.
+  event: postgresql-19-plpgsql-select-into-fast-path
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Fj
+- title: >-
+    Circleback moves 1.7 TB of pgvector embeddings to Orion, a Rust search engine that keeps
+    its index in blob storage
+  section: Infrastructure
+  category: Engineering post
+  blurb: >-
+    Circleback moved 1.7 TB of unindexed pgvector data into Orion, a Rust search engine on
+    blob storage, and expects search to cost a tenth.
+  summary: >-
+    Circleback stored 1.7 TB of transcript embeddings in Postgres with no vector index, so
+    each search scanned every readable meeting, evicted app data from memory and took up to
+    40 seconds on large accounts. Orion writes immutable index files to blob storage, publishes
+    them with a compare-and-swap on a manifest file, caches hot parts in memory and on local
+    disk, and shards each meeting to a fixed shard so a query opens only the shards it may
+    read. Nearest-chunk lookups fell from about 700 ms to under 100 ms, and switching to jemalloc
+    fixed memory retention in the Rust service.
+  why: >-
+    It shows how a pgvector table without an index degrades the whole database once agents
+    drive search volume, and a blob-storage design that avoids keeping cold data on warm disks.
+  event: circleback-orion-pgvector-migration
+  sources:
+  - label: primary
+    url: https://circleback.ai/blog/moving-meeting-search-off-postgres-and-pgvector
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50731995
 - title: >-
     Shopify open-sources TreeWalker, scoring its delivery model 3.96x faster by sharing tree
     decisions across rows
@@ -495,6 +673,29 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=-fpvmk-9hYE
+- title: >-
+    Docker proposes a sandbox kit spec of OCI annotations that declare an agent image's network
+    and credential rights
+  section: Talks
+  category: Video
+  blurb: >-
+    Docker's Per Krogslund proposes OCI annotations that declare an agent image's network,
+    credential and device rights, enforced in a microVM.
+  summary: >-
+    At a CNCF session, Docker's Per Krogslund argues containers are not a security boundary
+    for coding agents, which can reach the host through the Docker socket. Docker's open sandbox
+    kit spec adds a YAML file next to the Dockerfile that becomes registry annotations listing
+    about 22 capability types, such as per-phase network allow and deny rules, named credentials,
+    SSH agent and USB access. Its SBX runtime runs each agent in a microVM with a private
+    Docker engine, and a proxy swaps sentinel credentials for real ones on outbound requests.
+    Docker says it will hand the spec to the CNCF and has about 300 kits on Docker Hub.
+  why: >-
+    Platform teams could distribute agent harnesses through existing registries and scanners,
+    with the agent's permitted access declared and checkable before it runs.
+  event: docker-sandbox-kit-spec-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=bGJ5NSg1Z5A
 - title: >-
     Ramp's CTO details agent code review that debates and stamps PRs, narrated UI videos and
     post-deploy monitors
