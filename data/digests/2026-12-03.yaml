@@ -1,5 +1,5 @@
 date: '2026-12-03'
-updated: 2026-12-03T05:27Z
+updated: 2026-12-03T11:53Z
 stories:
 - title: >-
     Amazon, Apple, Google, Microsoft, OpenAI and three others back the US call to move to
@@ -71,6 +71,32 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Rustls-0.23.47
 - title: >-
+    First collision for 38-step SHA-256 from the standard IV takes 2^54.8 compression calls
+  section: Security
+  category: Paper
+  blurb: >-
+    A two-block differential attack yields the first collision for SHA-256 cut to 38 of its
+    64 steps, found with 53 GPU-hours of search.
+  summary: >-
+    Omer Goldzweig's ePrint paper 2026/2913 gives a collision for 38-step SHA-256 from the
+    standard initial value, which the author believes is the first. The two-block attack reuses
+    message difference positions from Mendel, Nad and Schläffer's 38-step semi-free-start
+    collision, with an expected cost of 2^54.8 compression calls plus 2^57.5 table accesses
+    and 7.4 GB of tables. Precomputing fixed state words took 52,300 vCPU-hours, and a 53
+    GPU-hour search found the collision after about 10% of the expected work.
+  why: >-
+    Full 64-step SHA-256 is unaffected, but the margin between practical attacks and the full
+    function narrows.
+  background: >-
+    SHA-256 runs 64 steps of its compression function per message block, and cryptanalysts
+    measure progress by attacking reduced-step versions. A semi-free-start collision lets
+    the attacker choose the starting chaining value, while a real collision must start from
+    the standard IV, which is much harder.
+  event: sha-256-38-step-collision
+  sources:
+  - label: primary
+    url: https://eprint.iacr.org/2026/2913
+- title: >-
     Claude Code 2.1.335 adds mcp add --web, an Interrupt hook and a harness audit, and enforces
     admin MCP policy
   section: Agentic coding
@@ -120,6 +146,39 @@ stories:
   sources:
   - label: primary
     url: https://neon.com/blog/building-a-software-factory-on-neon
+- title: >-
+    UT Austin's ext harness has agents write their own execution policies and proves each
+    one with Z3 before loading
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A UT Austin harness lets agents write their own compaction and budget policies, and a
+    Z3 verifier proves each one safe before it loads.
+  summary: >-
+    Researchers at the University of Texas at Austin describe ext, a harness where agents
+    write compaction, retention and reasoning-effort policies through typed hooks in a restricted
+    language, and an SMT verifier checks each policy against built-in and operator rules before
+    it loads. They report zero rule violations across over 550 runs, a $0.30 budget held in
+    all six runs of a 1.2M-token log QA task, and Opus 5.5 solving 22 of 27 coding tasks against
+    14 of 27 with Claude Code's defaults at the same cost. In tests of the Exo self-editing
+    harness, all seven agent-written spending guards passed its guardian but failed enforcement
+    tests, and code is not yet released.
+  why: >-
+    It gives evidence that self-improving harnesses need verified policy hooks, since agent
+    edits to harness code silently broke budget and context invariants.
+  background: >-
+    eBPF lets user code run inside the Linux kernel only after a verifier proves it terminates
+    and touches memory safely. ext applies that model to agent harnesses: the harness keeps
+    the mechanisms, such as calling the model and compacting context, and agents may only
+    supply policies that pass the check. Compaction is the step where a harness replaces old
+    conversation with a summary to stay within the context window.
+  comments: The Hacker News thread reached 182 points and 43 comments.
+  event: ut-austin-ext-verified-agent-harness
+  sources:
+  - label: primary
+    url: https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50740535
 - title: >-
     Atuin 18.26.0 adds sync.mode, JSON history output and agent harness integration, and removes
     the clipboard feature
@@ -172,6 +231,27 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50730725
 - title: >-
+    mise 2026.12.2 writes SARIF from mise audit and lets shims skip untrusted project configs
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise audit now writes SARIF for GitHub code scanning, and shims can skip untrusted project
+    configs when an agent starts a tool.
+  summary: >-
+    mise audit gains --format sarif, pointing each advisory at the mise.toml, .tool-versions
+    or go.mod line that pins the tool, and refusing partial reports when a version does not
+    resolve. A new shims.untrusted_config = skip setting lets shims run with the rest of the
+    config when a coding agent or editor starts a tool in an untrusted clone. The release
+    also supports age 1.4 post-quantum keys in env values and encrypted files, and bootstrap
+    pull install now keeps existing pins, a breaking change.
+  why: >-
+    Vulnerability findings for pinned tools can land in GitHub code scanning, and agents no
+    longer fail on shims in fresh clones.
+  event: mise-2026-12-2-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.2
+- title: >-
     Zig merges a new float formatter and parser based on Russ Cox's algorithm, twice as fast
     for f64
   section: Languages and runtimes
@@ -223,6 +303,60 @@ stories:
   sources:
   - label: primary
     url: https://trifectatech.org/blog/implementing-128-bit-atomics-in-cranelift/
+- title: >-
+    Spring AI Agent 0.8.0 brings type-safe agent graphs, checkpointing and A2A to Java and
+    Kotlin, built with JetBrains
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Spring and JetBrains release an incubating JVM agent framework with type-safe graphs,
+    checkpointing and A2A, headed for Spring AI 3.0.
+  summary: >-
+    The Spring AI team released Spring AI Agent 0.8.0 on 2026-12-03, built on Spring AI 2.1
+    and designed with JetBrains from ideas in its Koog framework. It adds a generic Agent
+    abstraction with typed inputs and outputs, ModelGraphAgent and GraphAgent for composing
+    model calls, tools, guardrails, human interrupts and parallel subagents as type-checked
+    graphs, a CheckpointFeature that saves state after every node and tool round, and A2A
+    client and server support. It streams through a new stream-source library that blocks
+    on virtual threads instead of requiring Reactor, and the project will merge into Spring
+    AI 3.0, planned for May 2027.
+  why: >-
+    JVM teams get a Spring-native agent framework with crash-resumable runs and per-subagent
+    least privilege, and Koog users have a migration target.
+  background: >-
+    An agent harness is the loop around a model that calls tools, keeps memory and decides
+    what runs next. Graph-based orchestration makes that control flow explicit, so the order
+    of agents is decided by code rather than by the model. A2A is an agent-to-agent protocol
+    for calling remote agents over HTTP.
+  followup: Spring AI 3.0 in May 2027, when Spring AI Agent merges into Spring AI.
+  event: spring-ai-agent-0-8-0-release
+  sources:
+  - label: primary
+    url: https://spring.io/blog/2026/12/03/spring-ai-agent-announcement
+  - label: discussion
+    url: https://blog.jetbrains.com/kotlin/2026/12/spring-ai-agent-for-java-and-kotlin-the-next-step-in-the-jetbrains-spring-partnership/
+- title: >-
+    OS patching upgraded pgBackRest on a Postgres primary but not its backup host, and backups
+    stopped
+  section: Infrastructure
+  category: Engineering post
+  blurb: >-
+    OS patching upgraded pgBackRest on a Postgres primary but not its backup host, and the
+    exact-version handshake stopped every backup.
+  summary: >-
+    Stormatics describes a customer whose production server could still see the PGDG repository
+    after a minor upgrade, so routine dnf patching moved pgBackRest from 2.55.1 to 2.59.3
+    while the backup server stayed on 2.55.1. pgBackRest requires the exact same version on
+    both hosts, so the next backup failed with a greeting version error followed by a misleading
+    unable to find primary cluster error, while PostgreSQL stayed healthy. Upgrading the backup
+    host fixed it, and Stormatics recommends version locks and a post-patch version check.
+  why: >-
+    Anyone running pgBackRest with a repository host should pin its version and check both
+    hosts after OS patching.
+  event: stormatics-pgbackrest-version-mismatch-os-patch
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Fe
 - title: >-
     Shopify open-sources TreeWalker, scoring its delivery model 3.96x faster by sharing tree
     decisions across rows
@@ -304,6 +438,36 @@ stories:
   sources:
   - label: primary
     url: https://kyle.cascade.family/posts/solving-the-1-billion-concurrent-connections-c1b-problem-on-my-laptop/
+- title: >-
+    PostgreSQL 19's WAIT FOR LSN gives read-your-writes under load, but 19.0 stalls when an
+    LSN lands past a WAL page header
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Load tests of PostgreSQL 19's WAIT FOR LSN find zero stale standby reads, but about 1
+    in 2000 waits stalls on a WAL page boundary in 19.0.
+  summary: >-
+    Percona's Jobin Augustine ran several hundred thousand waits with a Rust load generator
+    against PostgreSQL 19.0. Reading a standby without waiting missed 95% of just-committed
+    rows, and synchronous replication with synchronous_commit = on missed 6, while async commit
+    plus WAIT FOR standby_replay missed none at throughput similar to synchronous replication
+    once the WAL writer was tuned, and fell to 108 TPS with default WAL writer settings. About
+    1 in 2000 waits ran to timeout because pg_current_wal_insert_lsn() can return a position
+    past a page header that replicas never report, a bug fixed in REL_19_STABLE and expected
+    in 19.1.
+  why: >-
+    Teams adopting WAIT FOR LSN should wait for 19.1 or round the target LSN down to the page
+    boundary, and must tune wal_writer_delay.
+  background: >-
+    An LSN is a byte position in PostgreSQL's write-ahead log, and a standby is caught up
+    to a commit once it has replayed WAL past that position. WAIT FOR LSN lets a session on
+    a standby block until a given LSN is replayed, so an application can read its own writes
+    from a replica without making every commit wait as synchronous replication does.
+  thread: f-0241
+  event: postgresql-19-wait-for-lsn-page-boundary-stall
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Fm
 - title: >-
     Teradata's Silnik forks Ballista to replan DataFusion queries at every stage over Iceberg
     tables
