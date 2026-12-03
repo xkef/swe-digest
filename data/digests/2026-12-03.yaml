@@ -1,0 +1,413 @@
+date: '2026-12-03'
+updated: 2026-12-03T05:27Z
+stories:
+- title: >-
+    Amazon, Apple, Google, Microsoft, OpenAI and three others back the US call to move to
+    NIST post-quantum cryptography now
+  section: Top stories
+  category: Security
+  blurb: >-
+    Eight large tech firms jointly endorse US guidance to adopt NIST post-quantum standards
+    now, and Cloudflare's CEO says they were briefed.
+  summary: >-
+    On 2026-12-02, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle
+    issued a joint statement. It supports the US government's guidance to move to the algorithms
+    in NIST's post-quantum cryptography standards and to speed up the migration as much as
+    possible. Cloudflare CEO Matthew Prince wrote that the companies were briefed on something,
+    that it is a big deal, and that they cannot yet share the details.
+  why: >-
+    The largest cloud, OS and AI vendors now publicly treat PQC migration as urgent, so expect
+    hybrid key exchange defaults and deprecation of classical-only TLS and SSH configurations
+    to speed up.
+  background: >-
+    NIST's post-quantum standards include ML-KEM for key agreement and ML-DSA for signatures,
+    both based on lattice problems. Key agreement is the urgent part because of store-now-decrypt-later
+    attacks: traffic recorded today can be decrypted once the classical key exchange breaks.
+    OpenSSH has used hybrid post-quantum key agreement by default since 9.0, has made mlkem768x25519-sha256
+    the default since 10.0, and warns about non-PQ key exchange in 10.1. The statement follows
+    the NSA's 2026-12-02 advisory urging an immediate transition.
+  comments: >-
+    On Hacker News the Anthropic copy of the statement drew 44 points and 5 comments in its
+    first hours. Commenters read it as corporate vagueposting, or as a sign that the internet's
+    classical crypto is in trouble, and linked the NSA advisory thread, which drew 1,840 points.
+  event: big-tech-joint-pqc-statement-2026-12
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/news/joint-statement-post-quantum-cryptography
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/3/matthew-prince/
+  - label: discussion
+    url: https://www.openssh.org/pq.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50740295
+- title: >-
+    rustls 0.23.47 rejects TLS 1.3 early-data and QUIC handshake messages that cross encryption
+    levels
+  section: Security
+  category: Security
+  blurb: >-
+    rustls 0.23.47 rejects handshake messages that cross TLS 1.3 early-data and QUIC encryption
+    levels, and deprecates quic read_hs.
+  summary: >-
+    A TLS 1.3 server that accepted early data did not check that the client's EndOfEarlyData
+    message ended its record, so a following Finished message was accepted at the wrong encryption
+    level. The release notes call this another case of GHSA-2mjx-qc3c-rqvc. QUIC clients now
+    reject NewSessionTicket messages with max_early_data_size 0, and quic::Connection::read_hs()
+    is deprecated in favour of read_hs_in_space(), which takes the packet number space so
+    rustls can enforce key epochs.
+  why: >-
+    Services built on rustls with 0-RTT, and QUIC stacks built on rustls such as quinn, should
+    update and move to read_hs_in_space.
+  background: >-
+    TLS 1.3 early data, also called 0-RTT, lets a resuming client send application data before
+    the handshake completes, under keys derived from an earlier session. EndOfEarlyData marks
+    the switch to handshake keys, and messages after it must arrive under the new keys. QUIC
+    carries TLS handshake bytes in separate Initial, Handshake and Application packet spaces,
+    so the TLS library has to know which space each message came from.
+  event: rustls-0-23-47-release
+  sources:
+  - label: primary
+    url: https://github.com/rustls/rustls/releases/tag/v%2F0.23.47
+  - label: discussion
+    url: https://www.phoronix.com/news/Rustls-0.23.47
+- title: >-
+    Claude Code 2.1.335 adds mcp add --web, an Interrupt hook and a harness audit, and enforces
+    admin MCP policy
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code 2.1.335 adds mcp add --web, an Interrupt hook, a harness-audit command, and
+    stops local MCP servers when admins disable them.
+  summary: >-
+    claude mcp add --web registers a remote MCP server as a claude.ai connector from the terminal
+    on paid plans. A new Interrupt hook event says whether a person, another session or the
+    system stopped a turn, and /claude-api harness-audit finds harness code written for older
+    models and proposes fixes as a diff. In Enterprise Admin Console organizations, local
+    MCP servers now stop when Allow local MCP servers is off unless an allowlist names them,
+    and computer use approvals now expire after 2 hours of no use.
+  why: >-
+    Hook authors get a reliable interrupt signal, and admins who disabled local MCP servers
+    should check allowlists before users update.
+  event: claude-code-2-1-335-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.335
+- title: >-
+    Neon details software factories that give each agent request its own expiring copy-on-write
+    branch of production
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Neon runs agent pipelines that give each request a seven-day copy-on-write branch of production,
+    checkpoints, and a schema diff for review.
+  summary: >-
+    Neon runs agent pipelines for its docs, CLI, SDKs, MCP server and UI changes. Each request
+    moves through intake, plan, build, verify, ship and measure, and people approve the plan
+    and the PR. A plain-code orchestrator claims work from a Postgres work_items table with
+    FOR UPDATE SKIP LOCKED and logs every decision to an append-only events table. Build agents
+    get only their request's database branch, which expires after seven days. The orchestrator
+    restores the branch to a recorded checkpoint when a risky step fails and posts a schema
+    diff beside the code diff.
+  why: >-
+    It gives a concrete pattern for sandboxing agents' database changes: per-request branches,
+    time-based rollback and caps that code enforces rather than the prompt.
+  background: >-
+    A software factory is a pipeline in which coding agents take tickets through fixed stages
+    to a reviewable PR, with people at a few gates. Git branches already isolate code changes.
+    Database branching, where a copy-on-write clone shares storage with its parent until written,
+    gives each agent a realistic data copy without duplicating the database.
+  event: neon-software-factory-branch-per-request
+  sources:
+  - label: primary
+    url: https://neon.com/blog/building-a-software-factory-on-neon
+- title: >-
+    Atuin 18.26.0 adds sync.mode, JSON history output and agent harness integration, and removes
+    the clipboard feature
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Atuin 18.26.0 adds sync.mode, JSON history output, Antigravity CLI threads and agent harness
+    integration, and drops the clipboard feature.
+  summary: >-
+    The release adds a sync.mode config and setup flag, and --style json and ndjson for history
+    list, last and search. It adds Google Antigravity CLI support for threads, an optional
+    experimental agent harness integration with a /atuin pane, and enables ctrl-t by default
+    after standardizing keybinding config. It removes the clipboard build feature as a breaking
+    change, redacts more credential patterns, and ships a native Windows ARM64 build.
+  why: >-
+    Scripts can now consume shell history as JSON, and packagers who built with the clipboard
+    feature must drop it.
+  event: atuin-18-26-0-release
+  sources:
+  - label: primary
+    url: https://github.com/atuinsh/atuin/releases/tag/v18.26.0
+- title: >-
+    warpspec checks TLA+ models on a GPU and runs PaxosCommit's 1.36 billion states 4,600
+    times faster than TLC
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    warpspec compiles TLA+ specs to bit-packed Rust state machines and checks PaxosCommit's
+    1.36 billion states in 3.65 s on an RTX 5090.
+  summary: >-
+    warpspec infers a fixed type for each variable from TypeOK and packs every state into
+    a few u64 words. It generates no_std Rust that runs on all CPU cores or, through cuda-oxide,
+    as a CUDA kernel with an atomic compare-and-swap hash table in VRAM. PaxosCommit with
+    three resource managers took 4 h 40 min in TLC and 3.65 s on an RTX 5090, with identical
+    state counts and depth. It compiles 152 of 191 exhaustive configs in tlaplus/Examples,
+    and GPU mode is limited to safety properties.
+  why: >-
+    Distributed protocol specs too slow to check often in TLC can now run in CI-scale time
+    on one workstation GPU, with TLC-format counterexample traces.
+  background: >-
+    TLA+ is a specification language for concurrent and distributed systems, and TLC is its
+    explicit-state model checker. TLC does a breadth-first search over reachable states and
+    interprets values dynamically, which the author's profiling puts at 76% of runtime for
+    computing next states.
+  comments: The Show HN thread drew 92 points and 19 comments.
+  event: warpspec-gpu-tla-model-checker
+  sources:
+  - label: primary
+    url: https://praveenperera.com/blog/tla-model-checking-4600x-faster-on-a-gpu/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50730725
+- title: >-
+    Zig merges a new float formatter and parser based on Russ Cox's algorithm, twice as fast
+    for f64
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Zig's standard library swaps in Russ Cox's fp algorithm, formatting f64 about twice as
+    fast and parsing f128 thousands of times faster.
+  summary: >-
+    Pull request 37793, merged on 2026-12-02, replaces std.fmt.float with an implementation
+    of the algorithms from research.swtch.com/fp, extended to arbitrary float types. On a
+    Ryzen 5 5600X, shortest f64 formatting fell from 28.64 ns to 14.49 ns, and f128 parsing
+    fell from about 1.1 ms to 120 ns because larger floats no longer take the big-integer
+    fallback. The f64 engine's code shrinks from 30.4 KiB to 10.6 KiB in small builds, and
+    full-precision decimal output is now supported.
+  why: >-
+    Zig programs that print or parse floats get faster and smaller binaries, and some formatted
+    outputs change where the old code rounded incorrectly.
+  comments: The Hacker News thread drew 201 points and 49 comments.
+  event: zig-std-fmt-float-fp-algorithm
+  sources:
+  - label: primary
+    url: https://codeberg.org/ziglang/zig/pulls/37793
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50733624
+- title: >-
+    Cranelift's AArch64 backend gains 128-bit atomics, removing a blocker to compiling Rust
+    std with cg_clif
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Cranelift's AArch64 backend gains 128-bit atomics via exclusive load-store loops, removing
+    a blocker to building Rust std with cg_clif.
+  summary: >-
+    Trifecta Tech's Aelin Reidel added 128-bit atomic load, store, compare-and-swap and read-modify-write
+    to Cranelift's AArch64 backend, which until now needed two patches to build the Rust standard
+    library. Without LSE, the lowering uses ldaxp and stxp exclusive load-store loops, matching
+    LLVM's inline sequences, so loads stay sequentially consistent as WebAssembly requires.
+    The post walks through the ISLE lowering rule, the new LoadAcquire128 instruction, register
+    allocation operands and hand-written instruction encodings.
+  why: >-
+    It moves rustc_codegen_cranelift toward building std unpatched on AArch64, which matters
+    for fast debug builds on Apple Silicon and Arm servers.
+  background: >-
+    Cranelift is the code generator behind Wasmtime and an alternative rustc backend aimed
+    at faster debug compiles. Baseline ARMv8.0 has no single-instruction 128-bit compare-and-swap.
+    LSE in ARMv8.1 and LSE128 in ARMv9.3 add such instructions, but compilers for the baseline
+    target must fall back to exclusive monitor loops.
+  event: cranelift-aarch64-128-bit-atomics
+  sources:
+  - label: primary
+    url: https://trifectatech.org/blog/implementing-128-bit-atomics-in-cranelift/
+- title: >-
+    Shopify open-sources TreeWalker, scoring its delivery model 3.96x faster by sharing tree
+    decisions across rows
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Shopify open-sources TreeWalker, a Rust engine that shares tree decisions across related
+    rows and scores its delivery model 3.96x faster.
+  summary: >-
+    Shopify predicts delivery dates with a discrete-time hazard model that scores one row
+    per forecast day through the same gradient-boosted tree ensemble. TreeWalker evaluates
+    the group once on constant features, precomputes bitmask answers for repeated predicates
+    on varying features, and walks only the occupied branches. It works with LightGBM and
+    XGBoost models without retraining. Speedups reach 7.7x to 9.1x at 104 to 128 rows on public
+    survival data, but grouped traversal loses to a plain full walk in 33 of 712 Intel configurations,
+    mostly small groups.
+  why: >-
+    Search ranking, scenario analysis and other workloads that score many related rows through
+    one forest may cut model-scoring time without touching training.
+  background: >-
+    Gradient-boosted decision trees sum leaf scores from hundreds of shallow trees, and each
+    prediction walks every tree from root to leaf. Compiled engines such as lleaves and TL2cgen
+    cut per-node overhead. TreeWalker instead removes repeated work across inputs, a form
+    of partial evaluation.
+  event: shopify-treewalker-tree-inference
+  sources:
+  - label: primary
+    url: https://shopify.engineering/treewalker
+- title: >-
+    Moab holds median CI under one minute on a multi-million-line Python monorepo while running
+    every test
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Moab keeps median CI under one minute on a multi-million-line Python monorepo with forked
+    runners, persistent disks and no test selection.
+  summary: >-
+    Moab's ERP codebase timed out after 3 hours on its original pytest and xdist GitHub Actions
+    setup. It now initializes and freezes the app, forks it once per vCPU, and spreads tests
+    across 16 vCPU runners by past timings using the Longest Processing Time heuristic. Persistent
+    volumes hold a git mirror, the Docker data root and S3 database snapshots, and lazy imports,
+    deferred Pydantic compilation and skipped garbage collection cut startup. Moab chose to
+    run every unit test rather than predict affected ones.
+  why: >-
+    It gives a concrete checklist for teams whose agent-driven PR volume makes CI latency
+    the bottleneck.
+  comments: The Hacker News thread drew 146 points and 56 comments.
+  event: moab-subminute-ci
+  sources:
+  - label: primary
+    url: https://engineering.moab.com/posts/subminute-ci/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50732761
+- title: >-
+    Kyle Cascade holds over one billion TCP connections on a 16 GB laptop with a userspace
+    stack
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A hobbyist holds over one billion idle TCP connections in 12.5 GiB on a laptop with a
+    userspace stack, SYN cookies and 13-byte records.
+  summary: >-
+    Linux spends about 4 KB of kernel memory per idle connection, so a billion would need
+    about 4 TB. The server instead keeps a 101-bit record per connection in a cuckoo hash
+    table, storing only 23 bits of a keyed, reversibly scrambled address and port. It uses
+    SYN cookies for handshakes, a background sweep for keepalives and no per-connection buffers
+    or TLS. Over a real gigabit link it held 1,018,637,006 connections in 12.54 GiB for 17
+    hours and dropped 0.007% by mistake.
+  why: >-
+    It shows how far per-connection state can shrink for long-held push connections such as
+    server-sent events, and which TCP features that requires dropping.
+  background: >-
+    The C10k problem from 1999 asked how one server could hold ten thousand clients, and epoll
+    and kqueue answered it. Later milestones of a million and ten million connections pushed
+    networking out of the kernel. A SYN cookie encodes the half-open connection's state in
+    the server's initial sequence number, so the server stores nothing until the client's
+    ACK returns.
+  event: c1b-billion-connections-laptop
+  sources:
+  - label: primary
+    url: https://kyle.cascade.family/posts/solving-the-1-billion-concurrent-connections-c1b-problem-on-my-laptop/
+- title: >-
+    Teradata's Silnik forks Ballista to replan DataFusion queries at every stage over Iceberg
+    tables
+  section: Talks
+  category: Video
+  blurb: >-
+    Teradata's Silnik forks Ballista to replan DataFusion queries at every stage, running
+    TPC-H SF3000 in under 300 s on 16 ARM executors.
+  summary: >-
+    In a CMU database seminar, Artur Borycki describes Silnik, a hard fork of Apache DataFusion's
+    Ballista that treats external Iceberg tables as the only data source and does not trust
+    catalog statistics. The scheduler replans each remaining stage from the previous stage's
+    statistics, chooses shuffle or broadcast and hash or grace hash join per stage, and pushes
+    Bloom filters from build sides to prune Iceberg reads. Partitions stay local to executors
+    where possible. TPC-H at 3 TB ran in under 300 s on 16 ARM executors and about 500 s on
+    8. An open-source release is planned for 2027.
+  why: >-
+    Teams running DataFusion or Ballista on lakehouse data get a measured case for adaptive
+    per-stage planning when Iceberg statistics are wrong.
+  comments: >-
+    Borycki says coding agents built much of the engine but tended to patch executors before
+    the optimizer, so the team wrote hard rules such as no regex query rewriting and optimizer
+    first.
+  event: teradata-silnik-cmu-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=-fpvmk-9hYE
+- title: >-
+    Ramp's CTO details agent code review that debates and stamps PRs, narrated UI videos and
+    post-deploy monitors
+  section: Videos
+  category: Video
+  blurb: >-
+    Ramp's leaders describe agents that debate code review, approve low-risk PRs, record narrated
+    UI videos and watch deploys for reverts.
+  summary: >-
+    On The Pragmatic Engineer, CTO Rahul Sengottuvelu and Head of Applied AI Veeral Patel
+    say their Inspect agent runs in sandboxes on Laminar, an in-house managed agents platform.
+    When a human marks a PR ready, a reviewer session debates the authoring session for up
+    to several hours, and a third Stamp Buddy session decides whether low-risk changes merge
+    without another human stamp. Some code areas never allow this. A browser agent called
+    Testo attaches before-and-after screenshots or narrated videos to UI fixes, and a post-deploy
+    session watches logs and reverts bad changes. Ramp fine-tunes only high-volume features
+    and runs smaller models on SGLang and vLLM on managed GPUs.
+  why: >-
+    It is a first-party account of where a fintech lets agents approve PRs, where it still
+    requires humans, and how it fills idle inference capacity with maintenance tasks.
+  event: ramp-inspect-pragmatic-engineer-video
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=wFj0jbgSJmU
+  - label: discussion
+    url: https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai
+- title: >-
+    Hacker News argues whether better models make software factories obsolete, across two
+    threads with 491 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Two Hacker News threads with over 490 comments argue whether stronger models make software
+    factories and spec workflows obsolete.
+  summary: >-
+    Stanislav Zmiev's essay argues that each new frontier model makes prompt engineering,
+    spec-driven development and software factories obsolete, and that a plain prompt to Opus
+    5.5 beats a factory. It drew 357 points and 277 comments. Steve Yegge's post that his
+    factory now runs smoothly after a year drew 147 points and 214 comments, with commenters
+    quoting his view that factories are scaffolding for weak models.
+  why: >-
+    Teams building agent pipelines get practitioner evidence on which structure still pays:
+    specs for shared understanding and infrastructure as code, not role-play org charts.
+  comments: >-
+    Many commenters reject the claim that specs are obsolete and say specs align human and
+    agent understanding and serve as project memory. Several say Yegge's human-in-the-loop
+    chores should be infrastructure as code. Others report hitting the human-attention limit
+    with 3 to 5 agents, and one argues that multi-agent review still corrects model biases.
+  event: software-factory-obsolescence-debate
+  sources:
+  - label: primary
+    url: https://zmievsa.org/posts/the-bitter-lesson-ate-your-ai-factory/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50727922
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50736864
+- title: >-
+    Dwarkesh Patel's call to deploy models publicly for 90 days before using them for RSI
+    draws 636 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Dwarkesh Patel proposes that labs publicly deploy a model for 90 days before using it
+    to build its successor, drawing 636 points.
+  summary: >-
+    Responding to Dario Amodei's proposed waiting period before a lab uses a model to develop
+    its successor, Patel argues the model must also be publicly deployed during that period.
+    He argues that a model too dangerous for the public is too dangerous for recursive self-improvement,
+    and that real-world use is the only alignment test available. He cites a leaked letter's
+    estimate that about a third of Claude usage is Anthropic's own. The Hacker News thread
+    drew 636 points and 409 comments.
+  why: >-
+    It frames a policy fight over whether the frontier models engineers can use will lag further
+    behind the ones labs use internally.
+  event: dwarkesh-no-internal-external-gap-essay
+  sources:
+  - label: primary
+    url: https://www.dwarkesh.com/p/no-internal-external-gap
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50735572
