@@ -169,6 +169,17 @@ def test_merge_refuses_an_event_published_on_an_earlier_day(data):
     assert record["rejected"] == [{"title": again["title"], "reason": "event already published"}]
 
 
+def test_merge_keeps_the_lede_when_a_story_is_rejected(data):
+    stories.save({"date": DAY, "lede": "Old lede.", "stories": [STORY]})
+    replay = saved_reply(STORY)
+    replay["reply"]["answer"]["lede"] = "A new lede that names the rejected story."
+
+    record = daily.run(DAY, replay)
+
+    assert record["rejected"]
+    assert stories.load(DAY)["lede"] == "Old lede."
+
+
 def test_brief_lists_pages_that_failed_in_earlier_runs_today(data):
     failed = "https://openai.com/index/post/"
     runs.append(

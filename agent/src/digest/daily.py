@@ -126,7 +126,9 @@ def merge(
         published |= stories.source_urls([story]) | stories.events([story])
         added.append(story["title"])
 
-    if answer.get("lede") and not stories.text_issues(answer["lede"]):
+    # The model writes the lede before Python vets its stories, so a lede from
+    # a run with a rejected story may name a story the digest does not carry.
+    if answer.get("lede") and not rejected and not stories.text_issues(answer["lede"]):
         updated["lede"] = answer["lede"]
     updated["updated"] = runs.stamp(datetime.now(UTC))
     updated["stories"] = stories.ordered(updated["stories"])
