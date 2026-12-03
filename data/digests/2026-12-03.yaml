@@ -1,5 +1,9 @@
 date: '2026-12-03'
-updated: 2026-12-03T16:00Z
+updated: 2026-12-03T19:03Z
+lede: >-
+  Post-quantum migration dominates the day: industry and US agencies urge a move to NIST algorithms,
+  Cloudflare pulls its deadline to 2027, and Firefox and rustls reorder key exchange toward
+  P-384 and hybrid ML-KEM.
 stories:
 - title: >-
     Amazon, Apple, Google, Microsoft, OpenAI and three others back the US call to move to
@@ -73,6 +77,37 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50744609
   thread: f-0253
+- title: >-
+    GitHub opens a public preview of SHA-256 Git repositories, chosen at creation and fixed
+    for the repository's life
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    New github.com repositories can use SHA-256 object IDs, chosen at creation and fixed for
+    life, so tooling must accept 64-character hashes.
+  summary: >-
+    GitHub said on 2026-12-03 that github.com and GitHub Enterprise Cloud with data residency
+    can now create SHA-256 Git repositories in public preview, through the web interface or
+    the API. The hash algorithm cannot be changed after creation, existing repositories stay
+    on SHA-1, and clones automatically use the repository's algorithm. GitHub tells users
+    to run Git 2.30 or later, confirm that other implementations such as libgit2 support SHA-256,
+    and update tooling that reads object IDs from API responses and webhooks to handle both
+    40- and 64-character IDs, and it adds a REST endpoint that reports a repository's hash
+    algorithm.
+  why: >-
+    Any code that parses commit IDs from GitHub, including forges, CI tools and Git libraries,
+    must now handle 64-character SHA-256 IDs alongside SHA-1.
+  background: >-
+    Git names every blob, tree and commit by a hash of its content, so the hash function is
+    built into the repository format and cannot be swapped in place. SHA-1 has been weakened
+    by attacks such as SHAttered, and Git added SHA-256 repositories in Git 2.30 in December
+    2020, with SHA-256 planned as the default for new repositories in Git 3.0. Until a major
+    host supported the format, few projects could use it, because pushing to SHA-1 hosts was
+    impossible.
+  event: github-sha-256-repositories-preview
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-03-sha-256-git-repositories-are-now-in-public-preview/
 - title: >-
     rustls 0.23.47 rejects TLS 1.3 early-data and QUIC handshake messages that cross encryption
     levels
