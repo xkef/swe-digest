@@ -1,5 +1,5 @@
 date: '2026-12-04'
-updated: 2026-12-04T02:14Z
+updated: 2026-12-04T06:13Z
 stories:
 - title: >-
     Linux conntrack flaw CVE-2026-139281 lets crafted IPv6 fragments slip past stateful firewall
@@ -137,6 +137,91 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50749376
 - title: >-
+    MiniMax publishes the M4 technical report for a 2.74T-parameter open-weight multimodal
+    MoE, with weights still to come
+  section: AI
+  category: AI
+  blurb: >-
+    MiniMax's report describes a 2.74T-parameter multimodal MoE with 66B active, SSD-offloaded
+    KV caches and multi-teacher distillation.
+  summary: >-
+    MiniMax-M4 is a natively multimodal Mixture-of-Experts model with 2.74T total parameters,
+    66B active per token and a 1M-token context, and the repository says the weights will
+    be released soon. It introduces MiniMax Sparse Attention 2 with MFlashKV to offload runtime
+    KV caches to SSDs, and consolidates RL-trained domain specialists into one model through
+    multi-teacher on-policy distillation. MiniMax says M4 on the Ascend 950DT reaches higher
+    throughput and lower latency than many smaller open-weight models on GB300.
+  why: >-
+    If the weights ship as described, self-hosters get a frontier-scale open model whose KV
+    cache design targets HBM-limited hardware.
+  background: >-
+    A Mixture-of-Experts model routes each token through a few expert subnetworks, so the
+    active parameter count per token is far below the total. The KV cache stores attention
+    keys and values for every past token and usually lives in GPU HBM, which caps context
+    length and batch size. On-policy distillation trains a student on its own sampled outputs,
+    scored against one or more teacher models.
+  comments: The Hacker News thread drew 464 points and 154 comments.
+  event: minimax-m4-release
+  sources:
+  - label: primary
+    url: https://github.com/MiniMax-AI/MiniMax-M4
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50747624
+- title: >-
+    Axel Labs runs the unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090 and one EPYC socket
+    at 78.76 tok/s
+  section: AI
+  category: AI
+  blurb: >-
+    Axel Labs serves the 748B model at release precision from 468 GiB of host RAM and one
+    24 GB GPU, averaging 78.76 tokens per second.
+  summary: >-
+    Axel Labs served the official FP8 and MXFP4 DeepSeek-V4.1-Flash weights without re-quantization
+    on one RTX 4090 and one AMD EPYC 9534, using 468.1 GiB of resident host RAM and 22.7 GiB
+    of VRAM. A 6,862-token generation decoded at 78.76 tok/s with a 4.50 s time to first token,
+    while 18 short prompts averaged 42.81 tok/s. A 127,993-token retrieval prompt took 196.90
+    s to the first token.
+  why: >-
+    It gives a measured baseline for serving a frontier-size MoE from system RAM on one consumer
+    GPU, including the long-context prefill cost.
+  background: >-
+    Large MoE models touch only a fraction of their experts per token, so engines can keep
+    most expert weights in CPU memory and move or compute them as needed. Decode speed then
+    depends on memory bandwidth, while prefill of long prompts is compute bound, which is
+    why the 128K prompt waited minutes for its first token.
+  comments: The Hacker News thread drew 280 points and 58 comments.
+  event: deepseek-v4-1-flash-single-rtx-4090
+  sources:
+  - label: primary
+    url: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50751970
+- title: >-
+    Google releases MedGemma 2 on Gemma 4 with native medical tool calling, in 26B MoE and
+    E4B sizes
+  section: AI
+  category: AI
+  blurb: >-
+    Google's open health model, built on Gemma 4, adds native tool calling for FHIR and SQL
+    record queries and comes in 26B MoE and E4B sizes.
+  summary: >-
+    MedGemma 2 is generally available as a 26B Mixture-of-Experts model with 4B active parameters
+    and an E4B model, both multimodal in and text out. Google reports relative gains over
+    Gemma 4 on MedAgentBench, AgentEHR, MedCalc-Bench-Verified and an internal grounding benchmark,
+    including over 2.5x the AgentEHR F1 for E4B. The 26B model needs about 58 GB in bfloat16,
+    and a mixed 4-bit E4B build runs on phones through LiteRT-LM.
+  why: >-
+    Teams building clinical agents get an open model trained for EHR queries, code-based calculations
+    and cited answers that can run on their own hardware.
+  background: >-
+    FHIR is the HL7 standard API for exchanging electronic health records as typed resources.
+    MedGemma 1 shipped in 2025 as an open medical question-answering model, and Google says
+    it has been downloaded over 10 million times.
+  event: medgemma-2-release
+  sources:
+  - label: primary
+    url: https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/
+- title: >-
     Claude Code 2.1.336 applies admin console hooks and status lines, and adds BASH_DEFAULT_BACKGROUND_TIMEOUT_MS
   section: Agentic coding
   category: Agentic coding
@@ -203,6 +288,27 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50749139
 - title: >-
+    Sentry Python SDK 3.0 streams spans by default and replaces send_default_pii with data_collection
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Sentry's Python SDK 3.0 drops transactions for streamed spans and replaces send_default_pii
+    with per-category data_collection rules.
+  summary: >-
+    Sentry Python SDK 3.0 removes transactions and start_child, so start_span promotes parentless
+    spans to top-level spans, and sends each span when it finishes instead of with its transaction.
+    send_default_pii and the scrubber are removed in favor of a data_collection option with
+    per-category allowlists and denylists. The release also propagates traces from boto3 into
+    Lambda, SQS and SNS, and is a breaking upgrade with a migration guide.
+  why: >-
+    Python services upgrading to 3.x must rewrite custom tracing and PII settings, and gain
+    an end to dropped spans in large transactions.
+  comments: Version 2.66 and later can opt in early with trace_lifecycle set to stream.
+  event: sentry-python-sdk-3-0
+  sources:
+  - label: primary
+    url: https://blog.sentry.io/python-sdk-3/
+- title: >-
     rustls 0.23.48 always prefers X25519MLKEM768 on aws-lc-rs, prefers P-384 classically and
     deprecates ring
   section: Languages and runtimes
@@ -229,6 +335,60 @@ stories:
   sources:
   - label: primary
     url: https://github.com/rustls/rustls/releases/tag/v%2F0.23.48
+- title: >-
+    JetBrains ends new Koog features and names Spring AI Agent its successor for JVM agents
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    JetBrains stops new Koog features and points Spring users to Spring AI Agent, whose stable
+    release is planned for May 2027.
+  summary: >-
+    JetBrains says Koog will receive no new features, while Koog v1 stays Apache 2.0 on Maven
+    Central and keeps its promise of no breaking changes in stable modules for at least a
+    year from May 2026. Spring users are told to migrate once Spring AI Agent goes stable
+    in May 2027, helped by agent skills due in Q1 2027. Ktor, Android and Kotlin Multiplatform
+    users get no direct replacement and are pointed to LangChain4j, LangGraph4j, Google's
+    ADK for Kotlin and Llamatik.
+  why: >-
+    Kotlin teams with Koog agents need a migration plan, and multiplatform or Android users
+    must pick a different library.
+  background: >-
+    Koog was JetBrains' Kotlin framework for agents built as typed workflow graphs, launched
+    in May 2025. Spring AI Agent, released on 2026-12-03 by the Spring team with JetBrains,
+    brings type-safe agent graphs, checkpointing and A2A to Spring Boot.
+  followup: Migration agent skills in Q1 2027 and Spring AI Agent stable in May 2027.
+  event: koog-feature-freeze-spring-ai-agent
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/kotlin/2026/12/what-spring-ai-agent-means-for-koog-users/
+  thread: f-0254
+- title: >-
+    José Valim's Lynx proves laws about Erlang and Elixir code in Lean by translating the
+    real program
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    José Valim's Lynx translates Erlang and Elixir code into Lean so proofs about laws check
+    the real program, not a separate model.
+  summary: >-
+    Lynx lets developers state laws with requires and expects clauses in Erlang or Elixir,
+    translates the code into a Lean model of the Erlang runtime, and checks Lean proofs inside
+    ExUnit. It models processes as a transition system, explores interleavings with sleep
+    sets, rejects axioms beyond Lean's standard three, and can recheck proofs with independent
+    kernels. Dashbit used it to prove that Erlang's json roundtrips and that Elixir Task functions
+    leave no trailing messages.
+  why: >-
+    BEAM teams can have coding agents write machine-checked proofs about production functions
+    while humans review the laws.
+  background: >-
+    A proof assistant such as Lean checks every proof step with a small trusted kernel, unlike
+    property-based tests, which only sample inputs. Lynx uses a mixed embedding: functions
+    become Lean functions directly, while concurrency is modeled explicitly, so proofs must
+    be updated when the code changes.
+  event: lynx-erlang-elixir-lean-verification
+  sources:
+  - label: primary
+    url: https://dashbit.co/blog/formally-verifying-erlang-elixir-programs-with-lean
 - title: >-
     Tailscale 1.106 adds an ML-KEM-768 step to WireGuard handshakes between updated clients
   section: Infrastructure
@@ -329,6 +489,35 @@ stories:
   - label: primary
     url: https://postgr.es/p/9Fv
 - title: >-
+    JUring writes io_uring submissions from Java with FFM stores and beats fio at 412k random-read
+    IOPS
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    David Vlijmincx drives io_uring rings from Java with FFM stores instead of liburing calls
+    and reaches 412k IOPS against fio's 342k.
+  summary: >-
+    With four platform threads, FileChannel reached 43,080 random 4 KiB reads per second against
+    452,193 for an io_uring facade, because blocking file reads pin virtual thread carriers.
+    Calling liburing through Panama still cost several native transitions and allocations
+    per request, so JUring maps the rings and writes each submission entry with VarHandle
+    stores and a release store on the tail. At 128 in flight it reached 412k IOPS against
+    342k for fio and 391k for Seastar, using about 11,300 cycles per operation at depth 64
+    against 15,200 for fio, though its p99 is higher.
+  why: >-
+    JVM services doing heavy file I/O can avoid carrier pinning and match native engines,
+    but must own the ring's memory ordering.
+  background: >-
+    io_uring shares a submission ring and a completion ring between a process and the Linux
+    kernel, so one thread can keep hundreds of reads in flight with few syscalls. Virtual
+    threads unmount on socket waits but not on regular file reads, which block the carrier
+    OS thread. The FFM API from Project Panama gives Java typed access to native memory and
+    functions without JNI.
+  event: juring-java-io-uring
+  sources:
+  - label: primary
+    url: https://foojay.io/today/java-isnt-slow-three-versions-of-an-io-uring-read/
+- title: >-
     Qodo's Itamar Friedman scores merge risk by blast radius, complexity and damage to route
     PRs into approval lanes
   section: Talks
@@ -349,6 +538,28 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=u97zh6Rx8to
+- title: >-
+    IBM's Tejas Kumar builds a coding agent harness from an empty loop, and phases lift a
+    120-step task to 85%
+  section: Talks
+  category: Video
+  blurb: >-
+    IBM's Tejas Kumar grows a TypeScript loop into a coding harness with tools, step and token
+    budgets, permission gates and prompt caching.
+  summary: >-
+    In an AI Engineer workshop, Kumar adds a tool registry, a 25-step and 300k-token budget,
+    an ask-first gate for dangerous tools, result truncation and compaction at 90k tokens,
+    and shows caching cutting a Haiku session's cost by roughly 2 to 3x. He reports that splitting
+    a 120-step task into 10 phases run by fresh subagents raised success from about 29% to
+    85% in his own research. He then swaps in IBM Granite through Ollama offline and reuses
+    the harness for browser tools.
+  why: >-
+    It gives a concrete minimal design for teams building their own agents: tools, guard rails
+    and context policy are the parts to own.
+  event: tejas-kumar-harness-workshop-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=hUCn9ZnXujQ
 - title: >-
     Raschka measures open-weight models at about 3 months behind the frontier, drawing 434
     comments
