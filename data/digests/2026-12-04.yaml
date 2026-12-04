@@ -1,0 +1,374 @@
+date: '2026-12-04'
+updated: 2026-12-04T02:14Z
+stories:
+- title: >-
+    Linux conntrack flaw CVE-2026-139281 lets crafted IPv6 fragments slip past stateful firewall
+    rules
+  section: Top stories
+  category: Security
+  blurb: >-
+    A 21-year-old offset truncation in netfilter IPv6 reassembly makes conntrack record the
+    wrong port, so traffic can reach blocked services.
+  summary: >-
+    Red Hat rates CVE-2026-139281 Critical at CVSS 9.1. Crafted IPv6 fragments with long extension
+    headers overflow and truncate a byte offset during reassembly, and conntrack records the
+    wrong transport tuple. BleepingComputer reports the bug dates to Linux 2.6.15 and is fixed
+    in 5.10.275, 5.15.226, 6.1.193, 6.6.163, 6.12.119, 6.18.65, 7.3.6 and 7.4-rc1, while distributions
+    are still preparing packages.
+  why: >-
+    Any node that filters with nftables or iptables stateful rules and has IPv6 on, including
+    Kubernetes nodes, needs a fixed kernel or IPv6 off until one ships.
+  background: >-
+    Netfilter's connection tracking keeps a table of flows keyed by addresses, protocol and
+    ports, and stateful firewall rules match against that record instead of rereading each
+    packet. IPv6 lets a sender split a packet into fragments and chain optional extension
+    headers before the transport header, so the kernel must reassemble fragments and walk
+    the header chain to find the real port. If reassembly computes the wrong offset, the firewall
+    decides on one port while the socket layer delivers to another. Red Hat's only interim
+    mitigation is disabling IPv6.
+  event: linux-conntrack-ipv6-fragment-cve-2026-139281
+  sources:
+  - label: primary
+    url: https://access.redhat.com/security/cve/cve-2026-139281
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rules/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50751730
+- title: >-
+    Qwen4-35B-A3B ships under Apache 2.0 with sparse attention, a 1M context and day-0 llama.cpp
+    and vLLM support
+  section: Top stories
+  category: AI
+  blurb: >-
+    Alibaba's natively multimodal MoE activates about 3.8B parameters per token and runs locally
+    through GGUF, MLX, vLLM and SGLang builds.
+  summary: >-
+    Qwen4-35B-A3B has about 35B main parameters, 3.8B active per token, and a 20.5B-parameter
+    per-layer n-gram embedding table, with text, image and video input and a 1M-token context.
+    Its decoder repeats three Gated DeltaNet layers and one Qwen Sparse Attention layer that
+    reads up to 2,048 selected tokens. Hugging Face reports MTP speculative decoding with
+    3 draft tokens raised llama.cpp generation speed 22% on an Apple M5, and a GRPO LoRA run
+    on alert triage peaked at 6 of 12 held-out tasks at update 50 before falling to 3 at update
+    100.
+  why: >-
+    A permissively licensed mid-size multimodal model with a reasoning_effort switch now runs
+    locally on day 0 in the common serving stacks.
+  background: >-
+    A mixture-of-experts model routes each token through a few of many expert feed-forward
+    blocks, so compute per token tracks active rather than total parameters. Gated DeltaNet
+    is a linear-attention layer that updates a fixed-size memory as it reads, which keeps
+    cost flat over long contexts, and the sparse attention layer restores exact lookback to
+    selected earlier tokens. Multi-token prediction heads draft several next tokens that the
+    main model then verifies in one pass.
+  event: qwen4-35b-a3b-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/qwen4
+- title: >-
+    CVE-2026-85259: legacy Gemini CLI triage workflows let issue authors run code on GitHub
+    Actions runners
+  section: Security
+  category: Security
+  blurb: >-
+    A CVSS 10 flaw let crafted issue text steer an agent on a runner where actions/checkout
+    had left Git credentials readable in .git/config.
+  summary: >-
+    Google disclosed CVE-2026-85259 on 2026-12-01 for automated triage workflows in Gemini
+    CLI and run-gemini-cli before 2026-05-12, where crafted issue content leads to command
+    execution or file reads on the runner. StepSecurity shows the old workflow cleared GITHUB_TOKEN
+    but let checkout persist credentials in .git/config, which the agent's read_file tool
+    could read. The GitHub advisory maps no package version and raises no Dependabot alert,
+    and CISA's enrichment lists no exploitation.
+  why: >-
+    Copied Gemini triage workflows need persist-credentials: false, fewer agent tools and
+    rotated secrets, since a dependency scan will not flag them.
+  background: >-
+    actions/checkout saves the job's Git token on disk by default so later steps can push,
+    which means any step that can read files may read the token. Prompt injection differs
+    from shell injection: the issue text never runs as a command, but it can instruct the
+    agent that reads it to use the tools it was given.
+  event: gemini-cli-triage-cve-2026-85259
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions
+- title: >-
+    JupyterLab 4.6.7 and 4.7.0rc0 patch 12 high, 3 medium and 1 low severity security advisories
+  section: Security
+  category: Security
+  blurb: >-
+    The advisories go public within 24 hours of the release, so shared notebook servers should
+    upgrade before the fixed flaws are documented.
+  summary: >-
+    JupyterLab 4.6.7, released 2026-12-03, lists 16 GitHub security advisories: 12 high, 3
+    medium and 1 low, also carried in 4.7.0rc0. The notes say the advisories will be published
+    within 24 hours. The release also swaps some innerHTML calls for DOM APIs and stops CI
+    and release jobs from running unlocked npm packages.
+  why: >-
+    Teams running JupyterLab for shared or hosted notebooks should move to 4.6.7 now, before
+    advisory details reach attackers.
+  event: jupyterlab-4-6-7-security-release
+  sources:
+  - label: primary
+    url: https://github.com/jupyterlab/jupyterlab/releases/tag/v4.6.7
+  - label: discussion
+    url: https://github.com/jupyterlab/jupyterlab/releases/tag/v4.7.0rc0
+- title: >-
+    OpenEuroLLM releases Prelude 9B, a fully open base model trained on 10 trillion tokens
+    in 35 languages
+  section: AI
+  category: AI
+  blurb: >-
+    Weights, checkpoints, training data, code and W&B logs ship under Apache 2.0, and the
+    model was trained on 1,024 GPUs on Leonardo.
+  summary: >-
+    Prelude 9B is a dense text-only base model that closely follows the Qwen 3 architecture,
+    with a 256k SentencePiece tokenizer trained for European languages and context extended
+    from 4K to 256k. Its mix is 80% English, math and code and 20% other languages. It is
+    not instruction-tuned or safety-filtered, and a post-trained version is due in the next
+    few weeks.
+  why: >-
+    A fully reproducible European base model gives teams an auditable starting point for multilingual
+    fine-tuning and post-training research.
+  comments: The Hacker News thread drew 815 points and 203 comments.
+  event: openeurollm-prelude-9b-release
+  sources:
+  - label: primary
+    url: https://openeurollm.eu/blog/prelude-announcement
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50749376
+- title: >-
+    Claude Code 2.1.336 applies admin console hooks and status lines, and adds BASH_DEFAULT_BACKGROUND_TIMEOUT_MS
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Admin Console organizations can now push hooks, a status line and provider base URLs,
+    and Glob searches only the folder a pattern names.
+  summary: >-
+    Claude Code 2.1.336 applies hooks and a status line from Enterprise Admin Console settings,
+    supports base URLs for Bedrock, Mantle, Agent Platform and Foundry, and adds an allowedAdminConsoleOrgUUIDs
+    managed setting that still permits API keys. It adds BASH_DEFAULT_BACKGROUND_TIMEOUT_MS
+    for background shells and a retry watchdog limit for subagents. Auto mode now reviews
+    more Bash and PowerShell commands, and managed hooks no longer receive the org's ANTHROPIC_BASE_URL.
+  why: >-
+    Admins can now enforce hooks centrally without file-based managed settings, and unattended
+    SDK runs get separate background command timeouts.
+  event: claude-code-2-1-336-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.336
+- title: >-
+    jj 0.48.0 lets bookmarks move backwards, clones SHA-256 Git remotes and checks immutable
+    commits on push
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Jujutsu deprecates --allow-backwards, roots new workspaces on the nearest immutable ancestor
+    and adds colored graph lines.
+  summary: >-
+    jj bookmark set and move now move bookmarks backwards or sideways with a warning, and
+    jj git clone adopts the remote's SHA-1 or SHA-256 object format. jj git push now checks
+    commits in immutable() for empty descriptions, conflicts and private commits, and jj workspace
+    add bases the new working copy on heads(::@ & immutable()) unless revsets.workspace-add
+    says otherwise. New features include git.confirm-before-push, jj run --keep-changes and
+    a with() template function.
+  why: >-
+    Scripts that relied on bookmark moves failing or on workspace add using @- need the new
+    revsets.workspace-add setting or flags.
+  event: jj-0-48-0-release
+  sources:
+  - label: primary
+    url: https://github.com/jj-vcs/jj/releases/tag/v0.48.0
+- title: >-
+    Superlogical opens Rex, a terminal with a built-in multiplexer server, to everyone for
+    free
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Sessions live on a Rex server reached over SSH or Tailscale and survive reboots, and a
+    rex CLI lets agents run, wait on and read panes.
+  summary: >-
+    Rex left its waitlist on 2026-12-03 after a beta that sent invitations to just under 140,000
+    people. It ships a native macOS app, iPhone and iPad clients, and servers for Linux, Windows
+    and FreeBSD, with a custom multiplexing protocol and no telemetry. The rex CLI can start
+    commands in panes on any host, wait for them, capture scrollback and stream events, and
+    is scriptable from Lua via rex do.
+  why: >-
+    Rex offers a tmux alternative where agent sessions persist server-side and can be driven
+    through an API instead of screen scraping.
+  comments: The Hacker News thread drew 653 points and 235 comments.
+  event: superlogical-rex-general-availability
+  sources:
+  - label: primary
+    url: https://www.superlogical.com/updates/rex-available-to-everyone
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50749139
+- title: >-
+    rustls 0.23.48 always prefers X25519MLKEM768 on aws-lc-rs, prefers P-384 classically and
+    deprecates ring
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Post-quantum key exchange no longer depends on the prefer-post-quantum feature, which
+    default-features = false used to drop silently.
+  summary: >-
+    The aws-lc-rs provider now puts X25519MLKEM768 first regardless of crate features. Both
+    providers now rank P-384 above X25519 and P-256 for classical key exchange, citing Mozilla's
+    post-quantum post. rustls::crypto::ring::default_provider() is deprecated because ring
+    lacks post-quantum algorithms, and QUIC clients now fail to build without a QUIC-compatible
+    TLS13_AES_128_GCM_SHA256.
+  why: >-
+    Rust services on ring should plan a move to aws-lc-rs, and anyone pinning group order
+    needs a custom CryptoProvider.
+  background: >-
+    TLS key exchange negotiates a shared secret from groups both sides support, in the client's
+    preference order. A hybrid group such as X25519MLKEM768 combines a classical elliptic-curve
+    exchange with the NIST ML-KEM lattice scheme, so the session stays secret unless both
+    break. rustls separates protocol logic from cryptography through pluggable providers,
+    chiefly aws-lc-rs and ring.
+  event: rustls-0-23-48-release
+  sources:
+  - label: primary
+    url: https://github.com/rustls/rustls/releases/tag/v%2F0.23.48
+- title: >-
+    Tailscale 1.106 adds an ML-KEM-768 step to WireGuard handshakes between updated clients
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The hybrid handshake protects recorded tunnel traffic unless both WireGuard and ML-KEM-768
+    break, and falls back when a peer is older.
+  summary: >-
+    Two devices on Tailscale 1.106 or later automatically add an ephemeral ML-KEM-768 key
+    agreement to the standard WireGuard handshake. Cryptographer Deirdre Connolly reviewed
+    the protocol change. Tailscale calls it the first step of a post-quantum transition continuing
+    into 2027.
+  why: >-
+    Tailnet traffic gains harvest-now-decrypt-later protection once both ends update, with
+    no configuration change.
+  event: tailscale-1-106-pq-handshake
+  sources:
+  - label: primary
+    url: https://tailscale.com/blog/pqc-key-exchange
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50750276
+- title: >-
+    Datadog's Ephyra has agents write property-based test generators and finds 535 bugs across
+    26 systems
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Agents grew a SQLite generator from 35.9% to 74.1% coverage over 37 rounds, and 313 of
+    the reported bugs are already fixed upstream.
+  summary: >-
+    Ephyra is an open source Rust library where engineers write properties and coding agents
+    write and improve input generators from coverage feedback. Across systems including SQLite,
+    PostgreSQL, DataFusion, FoundationDB, OCaml and Lean it found 535 previously unknown bugs,
+    373 confirmed and 313 fixed. Finds include a 24-year-old OCaml memory-safety bug and a
+    21-year-old PostgreSQL exponential parsing bug.
+  why: >-
+    Agent-written generators make property-based testing cheap enough to aim at mature databases
+    and parsers.
+  background: >-
+    Property-based testing checks a rule that should hold for any input against many random
+    inputs, then shrinks a failing input to a minimal case. Ternary Logic Partitioning, used
+    here for SQL engines, splits a query into WHERE p, WHERE NOT p and WHERE p IS NULL parts
+    whose combined results must equal the original.
+  event: datadog-ephyra-agentic-pbt
+  sources:
+  - label: primary
+    url: https://www.datadoghq.com/blog/ai/agentic-property-based-testing-with-ephyra/
+- title: >-
+    Marc Brooker builds a verified Rust lock client with Lean, Veil and deterministic simulation,
+    never reading its code
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Aeneas translates the Rust core into Lean for proofs, Veil checks 10,198,126 states, and
+    turmoil simulations run a Lean monitor on every step.
+  summary: >-
+    Brooker's lease client, backed by Aurora DSQL or DynamoDB, splits a no-IO core from the
+    store client and proves no-panic and timing properties on the extracted Rust. A Lean refinement
+    links the Veil model to the code to prove fence monotonicity and ordering, and inductive
+    invariants cover mutual exclusion at any size. He says it took about three hours of his
+    time and a day of Kiro's, and that the liveness property P5 is only model checked.
+  why: >-
+    It is a concrete recipe for agents to build proof-backed systems code that engineers review
+    at the level of specs and assumptions.
+  background: >-
+    A lease is a lock that expires, so it only guarantees mutual exclusion if clock drift
+    and pauses stay within assumed bounds. A fencing token is a number that rises with each
+    acquisition, letting the store reject writes from a holder that lost the lease. Refinement
+    proves a concrete implementation only takes steps the abstract model allows.
+  event: brooker-verified-lease-client
+  sources:
+  - label: primary
+    url: https://brooker.co.za/blog/2026/11/30/correctness
+- title: >-
+    Christophe Pettus measures PostgreSQL's clock sweep: usage counts cap at 5 and big seq
+    scans use a ring
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    On 19.0, a table over a quarter of shared_buffers never enters the pool by seq scan, and
+    backends wrote 9 in 10 pages under pgbench.
+  summary: >-
+    Pettus shows a page reaching the usage count cap of 5 after four fetches and an idle page
+    surviving about 5,600 to 5,900 arrivals in a 2,048-buffer pool. A 337MB scan in a 128MB
+    pool passed through a 94-buffer ring without evicting anything, while pg_prewarm evicted
+    the hot table entirely. In five minutes of write-heavy pgbench, client backends wrote
+    2,297,440 pages against 145,493 by the background writer.
+  why: >-
+    Raising shared_buffers changes which tables seq scans can cache, and pg_stat_io shows
+    whether backends are doing their own writes.
+  background: >-
+    PostgreSQL caches 8kB pages in a fixed shared array and picks eviction victims with a
+    clock sweep, which decrements a per-buffer usage count until one reaches zero. Pages also
+    sit in the kernel page cache, so data is often cached twice. The post also corrects earlier
+    advice to read pg_stat_bgwriter.buffers_backend, which PostgreSQL 17 removed.
+  event: pettus-postgres-shared-buffers-clock-sweep
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Fv
+- title: >-
+    Qodo's Itamar Friedman scores merge risk by blast radius, complexity and damage to route
+    PRs into approval lanes
+  section: Talks
+  category: Video
+  blurb: >-
+    Low-risk PRs auto-approve, medium ones get a human reviewer, and high-risk ones also get
+    spec review, with risk re-scored after mitigation.
+  summary: >-
+    Friedman separates merge risk into blast radius, behavioral complexity and potential damage,
+    plus whether a change is reversible, and wants a one-sentence justification for each.
+    He argues risk estimation should run as an independent step that agents can act on to
+    lower risk, then rerun. He warns against an agent scoring its own PR in the same session
+    because of compliance bias.
+  why: >-
+    It gives a concrete rubric for scoped auto-merge that sends only risky changes to human
+    review.
+  event: qodo-merge-risk-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=u97zh6Rx8to
+- title: >-
+    Raschka measures open-weight models at about 3 months behind the frontier, drawing 434
+    comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Kimi K3.1 Pro matched a score Claude Fable 5.1 reached 93 days earlier, and Amazon Ergo
+    trailed Claude Fable 5 by 177 days.
+  summary: >-
+    Sebastian Raschka plots the lag on the Artificial Analysis Progress Index v1 from May
+    2024 to December 2026, measuring how many days earlier a public proprietary model hit
+    each open-weight release's score. Flagship open releases launched about 2 to 6 months
+    behind, with DeepSeek-R1 at 130 days and Kimi K3 at 95. The Hacker News thread reached
+    517 points and 434 comments.
+  why: >-
+    It puts a dated number on what teams give up by self-hosting open weights instead of calling
+    frontier APIs.
+  event: raschka-open-weight-lag-analysis
+  sources:
+  - label: primary
+    url: https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50748168
