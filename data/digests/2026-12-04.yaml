@@ -1,5 +1,5 @@
 date: '2026-12-04'
-updated: 2026-12-04T18:16Z
+updated: 2026-12-04T21:34Z
 lede: >-
   The web starts moving off 256-bit elliptic curves: Chrome will distrust P-256 CA keys in
   March 2027, and Let's Encrypt and CloudNativePG push defaults to P-384.
@@ -111,32 +111,37 @@ stories:
     url: https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/
   thread: f-0255
 - title: >-
-    CVE-2026-85259: legacy Gemini CLI triage workflows let issue authors run code on GitHub
-    Actions runners
-  section: Security
-  category: Security
+    Anthropic publishes its pretraining loss curve and argues loss alone is a weak limit for
+    pacing frontier AI
+  section: Top stories
+  category: AI
   blurb: >-
-    A CVSS 10 flaw let crafted issue text steer an agent on a runner where actions/checkout
-    had left Git credentials readable in .git/config.
+    Jared Kaplan shares Anthropic's loss trend and says a loss cap would miss RL gains, invite
+    gaming and push labs toward riskier RL.
   summary: >-
-    Google disclosed CVE-2026-85259 on 2026-12-01 for automated triage workflows in Gemini
-    CLI and run-gemini-cli before 2026-05-12, where crafted issue content leads to command
-    execution or file reads on the runner. StepSecurity shows the old workflow cleared GITHUB_TOKEN
-    but let checkout persist credentials in .git/config, which the agent's read_file tool
-    could read. The GitHub advisory maps no package version and raises no Dependabot alert,
-    and CISA's enrichment lists no exploitation.
+    Jared Kaplan published Anthropic's pretraining loss over time next to OpenAI's, along
+    with an internal version of the Epoch Capabilities Index. He argues that a limit based
+    only on loss misses gains from RL, is cheap to game through training schedules, objectives
+    and data shifts, and would push labs toward heavy RL on smaller models. He also says most
+    Claude models released in 2026 used less than 1e26 training FLOPs.
   why: >-
-    Copied Gemini triage workflows need persist-credentials: false, fewer agent tools and
-    rotated secrets, since a dependency scan will not flag them.
+    Any frontier pacing rule or regulation now has two labs' public data showing that compute
+    and pretraining loss track capability poorly once large-scale RL is involved.
   background: >-
-    actions/checkout saves the job's Git token on disk by default so later steps can push,
-    which means any step that can read files may read the token. Prompt injection differs
-    from shell injection: the issue text never runs as a command, but it can instruct the
-    agent that reads it to use the tools it was given.
-  event: gemini-cli-triage-cve-2026-85259
+    Pretraining loss is the cross-entropy a base model reaches when predicting held-out text,
+    often reported as perplexity. It covers only the first training stage. RL post-training
+    then adds skills such as coding and tool use without changing loss much. Last month OpenAI's
+    chief scientist published OpenAI's loss trend and proposed shared industry limits based
+    on it. Anthropic's essay answers that proposal.
+  comments: >-
+    Kaplan's figures show GPT-4.5 with lower loss than o3 but a lower capability score. He
+    cites that pair as a case where a loss cap would have blocked the weaker model first.
+  event: anthropic-pretraining-loss-curve-pacing-response
   sources:
   - label: primary
-    url: https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions
+    url: https://www.anthropic.com/research/measuring-capabilities-pacing-frontier
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50765700
 - title: >-
     JupyterLab 4.6.7 and 4.7.0rc0 patch 12 high, 3 medium and 1 low severity security advisories
   section: Security
@@ -158,6 +163,36 @@ stories:
     url: https://github.com/jupyterlab/jupyterlab/releases/tag/v4.6.7
   - label: discussion
     url: https://github.com/jupyterlab/jupyterlab/releases/tag/v4.7.0rc0
+- title: >-
+    TeamCity CVE-2026-136858 lets unauthenticated attackers impersonate build agents, and
+    watchTowr sees takeover attempts
+  section: Security
+  category: Security
+  blurb: >-
+    An unauthenticated attacker who reaches a TeamCity On-Premises server can pose as a trusted
+    build agent and steal build secrets.
+  summary: >-
+    JetBrains says all TeamCity On-Premises versions let an unauthenticated attacker impersonate
+    an existing build agent, intercept its builds and secrets, and tamper with results and
+    artifacts. The fix is in 2026.1.7, 2026.2.3 and 2026.3, and a patch plugin covers 2021.2
+    and later. JetBrains knew of no exploitation when it published, but BleepingComputer reports
+    that watchTowr saw in-the-wild attempts to take over build agents one day after disclosure.
+  why: >-
+    Teams running self-hosted TeamCity should patch or restrict /app/agents to known agent
+    IPs, check teamcity-server.log for agent token mismatches, and rotate any secrets passed
+    to builds that look suspicious.
+  background: >-
+    In TeamCity, the server assigns jobs to registered build agents, and those jobs often
+    carry deployment credentials. An attacker who can pose as an agent receives those jobs.
+    They can also return poisoned artifacts that later builds consume. BleepingComputer notes
+    that CISA warned in September 2026 that ransomware operators were exploiting another TeamCity
+    On-Premises flaw, CVE-2026-63077.
+  event: teamcity-cve-2026-136858-agent-impersonation
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/
 - title: >-
     OpenEuroLLM releases Prelude 9B, a fully open base model trained on 10 trillion tokens
     in 35 languages
@@ -287,6 +322,27 @@ stories:
   sources:
   - label: primary
     url: https://github.com/anthropics/claude-code/releases/tag/v2.1.336
+- title: >-
+    Claude Code 2.1.337 installs plugins from git addresses and fails headless runs when auto
+    mode cannot check an action
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code now installs a plugin straight from a git address and lets a running skill
+    move to the background in cloud sessions.
+  summary: >-
+    Claude Code 2.1.337 adds /plugin install with a git@, https:// or owner/repo address and
+    a Run in background option for running skills, which background: false in frontmatter
+    disables. Hooks now receive a built_in flag for MCP servers that Claude Desktop runs itself.
+    claude -p and SDK runs now end with is_error true and exit code 1 when auto mode could
+    not check an action, unless CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1 is set.
+  why: >-
+    CI jobs and SDK harnesses that run in auto mode can now fail where they used to pass,
+    so check exit codes and decide whether to opt out.
+  event: claude-code-2-1-337-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.337
 - title: >-
     Google's commitment tuning trains reasoning models from question-answer pairs alone, without
     annotated rationales
@@ -485,6 +541,32 @@ stories:
   sources:
   - label: primary
     url: https://dashbit.co/blog/formally-verifying-erlang-elixir-programs-with-lean
+- title: >-
+    TypeScript 7.1 RC adds import attributes in ambient modules, source phase imports, es2026
+    and a new compiler API
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    TypeScript 7.1 RC adds import attributes in ambient module declarations, source phase
+    imports, an es2026 target and a new split API.
+  summary: >-
+    TypeScript 7.1 RC lets ambient module declarations match on import attributes, such as
+    declare module "*" with { type: "text" }. It also supports import source for WebAssembly
+    modules and makes es2026 a stable target and lib. It ships a new API split into typescript/sync,
+    typescript/async, typescript/fs and typescript/ast entry points, plus an experimental
+    WASI WebAssembly package.
+  why: >-
+    Tools built on the TypeScript compiler API must move to the new entry points and dispose
+    API and Program objects, because these hold memory on the Go side of the native compiler.
+  background: >-
+    TypeScript 7 is the native port of the compiler and type checker to Go. That port is why
+    the new API objects are Disposable and should be declared with using. Import attributes
+    tell a runtime or bundler how to load a file, for example as JSON, text, bytes or a CSS
+    stylesheet.
+  event: typescript-7-1-rc
+  sources:
+  - label: primary
+    url: https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/
 - title: >-
     Amazon patches extend Linux core scheduling to keep distrusting tasks off cores that share
     an L2 cache
@@ -823,3 +905,29 @@ stories:
     url: https://news.ycombinator.com/item?id=50756729
   - label: discussion
     url: https://news.ycombinator.com/item?id=50759568
+- title: >-
+    A $76K Vertex AI bill after a late GCP budget alert draws 519 points as Hacker News demands
+    hard spend caps
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A Vertex AI user's $76K bill after a budget alert fired 10 hours late reopens the debate
+    over hard spend caps at cloud providers.
+  summary: >-
+    A Reddit post says a 20-minute Google Cloud budget alert for Vertex AI fired 10 hours
+    late, leaving a $76K bill that Google later sent to collections. The Hacker News thread
+    reached 519 points and 301 comments. The Reddit post would not load, so the details come
+    from the thread title and comments.
+  why: >-
+    Budget alerts on GCP and AWS run hours behind spending, so any AI API key that could leak
+    needs a real cap or your own token metering.
+  comments: >-
+    Commenters note that GCP spend caps reached general availability on 2026-10-30, after
+    the incident, and that Google's docs say caps are not enforced instantly and overages
+    are billed. A former Google Cloud billing PM says the billing pipeline takes hours to
+    reconcile. One commenter says an AWS Bedrock bill jumped from about $30 to $6,000 when
+    a model change made calls exceed their timeouts and retries piled up.
+  event: gcp-vertex-ai-late-budget-alert-76k-bill
+  sources:
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50760520
