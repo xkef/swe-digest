@@ -1,5 +1,8 @@
 date: '2026-12-04'
-updated: 2026-12-04T06:13Z
+updated: 2026-12-04T18:16Z
+lede: >-
+  The web starts moving off 256-bit elliptic curves: Chrome will distrust P-256 CA keys in
+  March 2027, and Let's Encrypt and CloudNativePG push defaults to P-384.
 stories:
 - title: >-
     Linux conntrack flaw CVE-2026-139281 lets crafted IPv6 fragments slip past stateful firewall
@@ -64,6 +67,49 @@ stories:
   sources:
   - label: primary
     url: https://huggingface.co/blog/qwen4
+- title: >-
+    Chrome will stop trusting ECDSA P-256 CA keys on 2027-03-15 and show a full-page warning
+    on affected sites
+  section: Top stories
+  category: Infrastructure
+  blurb: >-
+    Sites chaining to a P-256 CA key need a new certificate before 2027-03-15, or Chrome will
+    show visitors a full-page interstitial.
+  summary: >-
+    The Chrome Security Team wrote on 2026-12-03 that from 2027-03-15 Chrome intends to stop
+    trusting certification authority keys using ECDSA P-256, and that sites whose chain includes
+    such a key will get a full-page interstitial. Google says it has contacted all affected
+    CAs, recommends replacement certificates from a CA without a P-256 key, ideally CNSA 1.0
+    compliant, and urges operators to move their own server keys off P-256 and adopt X25519MLKEM768.
+    It also says Chrome will support Merkle Tree Certificates for post-quantum authentication,
+    with CAs expected to offer them very early in 2027.
+  why: >-
+    Every TLS endpoint you run needs its chain checked for a P-256 CA key before mid-March,
+    and new server keys should not use P-256.
+  background: >-
+    A browser root program decides which CA keys a browser trusts, and a site's certificate
+    is only as trusted as every CA key in its chain. P-256 (secp256r1) is the NIST curve behind
+    most ECDSA certificates and targets 128-bit security, while CNSA 1.0, the NSA suite from
+    2015, requires P-384 for elliptic curves. The move follows the NSA's 2026-12-01 advisory
+    urging an immediate post-quantum transition, which this digest covered on 2026-12-02.
+    Merkle Tree Certificates are an IETF draft that batches certificates under signed tree
+    heads so post-quantum signatures stay affordable in the TLS handshake.
+  followup: 2027-03-15, when Chrome stops trusting P-256 CA keys.
+  comments: >-
+    The Hacker News thread drew 453 points and 241 comments. Commenters quote Bruce Schneier
+    saying a reliable source told him P-256 was broken in the cryptographers' sense, and Thomas
+    Ptacek notes the NSA advisory excludes curves other than P-384 and P-521. Others relay
+    Alfred Menezes' guess of an n^1/3 attack that would cut P-256 to about 2^85 work, which
+    nobody has confirmed.
+  event: chrome-distrust-ecdsa-p256-ca-keys
+  sources:
+  - label: primary
+    url: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50756729
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/
+  thread: f-0255
 - title: >-
     CVE-2026-85259: legacy Gemini CLI triage workflows let issue authors run code on GitHub
     Actions runners
@@ -242,6 +288,34 @@ stories:
   - label: primary
     url: https://github.com/anthropics/claude-code/releases/tag/v2.1.336
 - title: >-
+    Google's commitment tuning trains reasoning models from question-answer pairs alone, without
+    annotated rationales
+  section: ML research
+  category: ML research
+  blurb: >-
+    One parameter q spans RLVR and maximum likelihood, and q of 0.75 escapes cold start on
+    Qwen 3 0.6B while 20% label noise costs at most 3%.
+  summary: >-
+    Google researchers define a loss family on the Tsallis q-logarithm where q = 0 is RL with
+    verifiable rewards and q = 1 is log marginal likelihood, so each example's gradient is
+    scaled by its success probability to the power -q. Their single-stage GARL algorithm trained
+    Qwen 3 0.6B and 8B and Gemma 4 E4B from cold start on FinQA, HotPotQA and MuSiQue, where
+    unprompted GRPO scored zero, and beat prompted, reward-shaped GRPO on majority vote and
+    pass@16. With 20% corrupted labels, q = 1 lost up to 29% relative pass@1 while q = 0.75
+    lost at most 3%.
+  why: >-
+    Teams post-training open models on tasks without reasoning traces get one knob that replaces
+    the SFT warmup and trades cold-start speed against noise robustness.
+  background: >-
+    The usual recipe runs supervised fine-tuning on written reasoning traces, then RLVR, which
+    rewards sampled answers a checker marks correct. RLVR stalls at cold start because a model
+    that almost never succeeds gets almost no reward signal. GRPO is a common RLVR algorithm
+    that scores each sample against others drawn for the same prompt.
+  event: google-commitment-tuning-garl
+  sources:
+  - label: primary
+    url: https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/
+- title: >-
     jj 0.48.0 lets bookmarks move backwards, clones SHA-256 Git remotes and checks immutable
     commits on push
   section: Developer tools
@@ -308,6 +382,28 @@ stories:
   sources:
   - label: primary
     url: https://blog.sentry.io/python-sdk-3/
+- title: >-
+    mise 2026.12.3 declares agent skills in mise.toml, pins them in mise.lock and adds uninstall
+    hooks
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Skills fetched from GitHub get a commit and blake3 checksum in a version 6 lockfile, and
+    445 third-party asdf backends leave the registry.
+  summary: >-
+    mise 2026.12.3 adds an experimental [skills] table that fetches agent skills from GitHub
+    on mise install, pins each to a commit and blake3 checksum in mise.lock, and upgrades
+    them with mise skills upgrade under minimum_release_age. It adds preuninstall and postuninstall
+    hooks, a per-tool cargo registry, attestations_since for github: tools, and mise audit
+    --monorepo with SARIF output. The registry drops 445 asdf backends hosted outside jdx
+    and mise-plugins because paranoid mode trusted them.
+  why: >-
+    Agent skills can now be locked and verified like tools, and configs that relied only on
+    a third-party asdf fallback need an explicit asdf: key.
+  event: mise-2026-12-3-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.3
 - title: >-
     rustls 0.23.48 always prefers X25519MLKEM768 on aws-lc-rs, prefers P-384 classically and
     deprecates ring
@@ -390,6 +486,34 @@ stories:
   - label: primary
     url: https://dashbit.co/blog/formally-verifying-erlang-elixir-programs-with-lean
 - title: >-
+    Amazon patches extend Linux core scheduling to keep distrusting tasks off cores that share
+    an L2 cache
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Core scheduling today only keeps untrusted tasks off SMT siblings, and the series makes
+    the isolation unit configurable, adding L2 clusters.
+  summary: >-
+    Ahmed Abdelraoof of Amazon posted a four-patch RFC series on 2026-12-03 that decouples
+    core scheduling from the SMT sibling mask and adds a cluster unit, on x86 the CPUs sharing
+    an L2. The cover letter says new processors share L2 between pairs of cores without SMT,
+    so today's core scheduling isolates nothing there while Prime+Probe style cache channels
+    remain. Attacks across a context switch and frequency-domain channels stay out of scope.
+  why: >-
+    Multi-tenant hosts on CPUs with shared L2 and no SMT would get a scheduler-level side-channel
+    mitigation instead of relying on CPU pinning.
+  background: >-
+    Core scheduling, merged in Linux 5.14, tags tasks with cookies and only lets tasks with
+    the same cookie run at once on SMT siblings, so hyperthreading can stay on with untrusted
+    tenants. Prime+Probe attacks fill a shared cache and time later accesses to learn what
+    a victim touched.
+  event: linux-core-scheduling-l2-cluster-isolation
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261203221307.86078-1-araoof@amazon.de/
+  - label: discussion
+    url: https://www.phoronix.com/news/AWS-Core-Scheduling-Beyond-SMT
+- title: >-
     Tailscale 1.106 adds an ML-KEM-768 step to WireGuard handshakes between updated clients
   section: Infrastructure
   category: Infrastructure
@@ -410,6 +534,65 @@ stories:
     url: https://tailscale.com/blog/pqc-key-exchange
   - label: discussion
     url: https://news.ycombinator.com/item?id=50750276
+- title: >-
+    Let's Encrypt aims for Merkle Tree Certificates in early February 2027 and tells ACME
+    clients to request P-384
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Its ECDSA roots and intermediates already use 384-bit keys, and it asks ACME clients to
+    default to P-384 or RSA-3072 leaf certificates.
+  summary: >-
+    Josh Aas wrote on 2026-12-03 that Let's Encrypt is accelerating ML-DSA support through
+    Merkle Tree Certificates and aims to make them generally available in early February 2027.
+    Its ECDSA roots and intermediates use 384-bit keys, and it recommends that ACME clients
+    request 384-bit ECDSA or 3072-bit RSA certificates by default, and that they add ACME
+    profiles, ML-DSA and landmark-relative certificate support. It may move RSA intermediates
+    from 2048 to 3072 or 4096 bits.
+  why: >-
+    cert-manager issuers that request P-256 or RSA-2048 keys should move to P-384 or RSA-3072
+    now, and ACME clients need profile and MTC support for February.
+  background: >-
+    ACME is the protocol Let's Encrypt and clients such as cert-manager use to request certificates
+    automatically, and the client chooses the key type of the leaf certificate. Chrome's new
+    rule targets P-256 CA keys, which Let's Encrypt does not use, but Let's Encrypt still
+    recommends larger leaf keys.
+  followup: Merkle Tree Certificate general availability, aimed at early February 2027.
+  event: letsencrypt-crypto-algorithm-plans-2026-12
+  sources:
+  - label: primary
+    url: https://letsencrypt.org/2026/12/03/crypto-algorithms
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50751585
+  thread: f-0256
+- title: >-
+    CloudNativePG 1.31.0-rc2 issues new clusters ECDSA P-384 certificates and cuts liveness
+    probe grace to 5 s
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    New clusters get P-384 CA and server certificates, while existing ones keep P-256 keys,
+    and a stuck instance manager is now killed fast.
+  summary: >-
+    CloudNativePG 1.31.0-rc2, released 2026-12-04, generates the cluster CA, server, replication,
+    operator and pooler certificates of new clusters with P-384 keys signed with SHA-384,
+    leaves existing clusters and cert-manager certificates unchanged, and documents a CA replacement
+    path. The postgres container's liveness probe now gets a termination grace of the lease
+    duration minus the renew deadline, 5 seconds by default instead of 1800, which triggers
+    a one-time rolling update. It also fixes a failover quorum published before synchronous
+    standbys caught up, which could allow a failover that loses acknowledged transactions.
+  why: >-
+    Upgrading existing clusters to 1.31 rolls every pod, and moving them off P-256 means replacing
+    the CA that clients trust.
+  background: >-
+    CloudNativePG is a Kubernetes operator for PostgreSQL that by default runs its own CA
+    for TLS between the operator, instances, replicas and poolers. The release candidate lands
+    the same week Chrome announced it will distrust P-256 CA keys, though Chrome's rule covers
+    the public web PKI, not private cluster CAs.
+  event: cloudnative-pg-1-31-0-rc2
+  sources:
+  - label: primary
+    url: https://github.com/cloudnative-pg/cloudnative-pg/releases/tag/v1.31.0-rc2
 - title: >-
     Datadog's Ephyra has agents write property-based test generators and finds 535 bugs across
     26 systems
@@ -561,6 +744,31 @@ stories:
   - label: primary
     url: https://www.youtube.com/watch?v=hUCn9ZnXujQ
 - title: >-
+    Aviator's Ankit Jain: nine engineers went from 100 to 400 merged PRs a week by reviewing
+    intent and evidence
+  section: Talks
+  category: Video
+  blurb: >-
+    Mining a year of review comments yielded 64 rules, 19 now deterministic checks, and median
+    time to merge fell from 2.1 days to 3.4 hours.
+  summary: >-
+    Jain says spec-driven review failed because specs went stale, so his team now has a coding
+    agent and a review agent argue before a PR exists and records accepted risks and follow-ups
+    as decisions. They mined a year of comments into 200 candidates and 64 rules with scope,
+    verifier and owner, and agents turned 19 into deterministic checks such as an ast-grep
+    rule that every request call sets a timeout, after a shadow-mode period. Agents gather
+    screenshots and request captures against acceptance criteria, humans review decisions
+    instead of diffs, and he reports fewer reverts and that the first 90 days doubled the
+    work.
+  why: >-
+    It gives a concrete path from line-by-line review to owned rules and recorded decisions,
+    with merge time and revert numbers to compare against.
+  comments: Jain sells a product built on this workflow and says so at the start.
+  event: aviator-ankit-jain-fighting-slop-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=Hs6nyeN5-bw
+- title: >-
     Raschka measures open-weight models at about 3 months behind the frontier, drawing 434
     comments
   section: Hacker News
@@ -583,3 +791,35 @@ stories:
     url: https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50748168
+- title: >-
+    Andy Wang argues the NSA's elliptic curve warning reflects an attack on 256-bit curves
+    known since 2015
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    His post reads CNSA 1.0's 2015 move from P-256 to P-384 as a sign, and Hacker News debates
+    whether Curve25519 and X25519 hybrids stay safe.
+  summary: >-
+    Wang's post, drawing 294 points and 197 comments, argues that because CNSA 1.0 required
+    P-384 while keeping 3072-bit RSA and DH, and Chrome now drops only P-256 CA keys, the
+    NSA likely knew of an attack on 256-bit curves that does not scale to P-384. The theme
+    spread across Hacker News: the Chrome P-256 thread drew 453 points and 241 comments and
+    Got PQC drew 229 points. No primary source has described an attack, and the post is speculation.
+  why: >-
+    Until a paper appears, planning on the assumption that 256-bit curves lose margin and
+    P-384 or hybrid post-quantum exchange holds is what defenders are doing.
+  comments: >-
+    In the Chrome thread, commenters relay Alfred Menezes' guess that an n^1/3 algorithm would
+    cut P-256 to 2^85 and P-384 to 2^128 work, and others note Bernstein and Lange published
+    an impractical n^1/3 algorithm in 2013. Several ask why X25519MLKEM768 is still recommended,
+    and one replies that the ML-KEM half may carry its security.
+  event: ecc-256-bit-break-speculation-hn
+  sources:
+  - label: primary
+    url: https://an.dywa.ng/ecc.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50762585
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50756729
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50759568
