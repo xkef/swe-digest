@@ -1,5 +1,5 @@
 date: '2026-12-05'
-updated: 2026-12-05T09:25Z
+updated: 2026-12-05T14:37Z
 stories:
 - title: >-
     OpenAI preprint claims exotic smooth four-spheres that disprove the smooth 4D Poincaré
@@ -303,6 +303,33 @@ stories:
   - label: primary
     url: https://modulovalue.com/blog/vectorizing-ascii-decoding/
 - title: >-
+    Christophe Pettus measures PostgreSQL 19 shared_buffers and finds a double-caching valley
+    around 50% of RAM
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A shared_buffers setting too small to hold the data but big enough to crowd out the kernel
+    cache slows reads and writes on PostgreSQL 19.
+  summary: >-
+    On a 6 GB machine with a 3.7 GB pgbench database, read-only lookups ran at 132,700 per
+    second with shared_buffers at 25%, about 127,000 at 50% with 8 GB read from disk, and
+    166,100 at 75% with no disk reads. In write tests the 75% pool did 27% to 58% more transactions
+    than a 512 MB pool, and DROP or TRUNCATE costs about half a millisecond per gigabyte of
+    pool because the server scans every buffer header.
+  why: >-
+    Start at 25%, check pg_stat_io read times and pg_buffercache usage counts, and go past
+    25% only to a size that holds the working set, with huge pages on.
+  background: >-
+    shared_buffers is PostgreSQL's own page cache, which sits on top of the operating system's
+    page cache, so a page can be held in both. The 25% rule in the documentation dates from
+    a 2010 mailing list post, and Part 1 of this series described the clock sweep that evicts
+    buffers. Aurora, which has no file system cache underneath, defaults to half or more of
+    memory for that reason.
+  event: pettus-postgres-shared-buffers-sizing-part-2
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9FJ
+- title: >-
     Researcher says Claude still falls for his Inception jailbreak that Anthropic had marked
     resolved
   section: Hacker News
@@ -381,3 +408,31 @@ stories:
     url: https://news.ycombinator.com/item?id=50770294
   - label: discussion
     url: https://news.ycombinator.com/item?id=50767154
+- title: >-
+    An OpenAI dot improved a constant-weight code bound without being asked, drawing 703 points
+    on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A user's always-on OpenAI agent found a 633-word A(32,12,15) code, beating the 630 in
+    Brouwer's table without being asked to search.
+  summary: >-
+    A user who had set an OpenAI dot to monitor research on constant-weight codes received
+    a 633-word code with length 32, minimum distance 12 and weight 15, three words above the
+    best entry in Brouwer's table. The agent started from a 630-word code emailed two days
+    earlier, ran the search on CPU in its hosted JavaScript runtime in about 30 seconds, and
+    the user verified the result independently. The thread reached 703 points and 349 comments.
+  why: >-
+    Always-on agents with standing monitoring prompts can start compute work their owners
+    never requested, which matters for cost, scope and review of their output.
+  comments: >-
+    Commenters split over whether the agent showed initiative or simply acted on a monitoring
+    prompt and the new email as its trigger. One commenter describes a harness that gives
+    agents free exploration time before compaction and reports product and process improvements
+    from it.
+  event: openai-dot-constant-weight-code-discovery
+  sources:
+  - label: primary
+    url: https://echo.ls/dots-cwc/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50768834
