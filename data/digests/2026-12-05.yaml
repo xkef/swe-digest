@@ -1,0 +1,217 @@
+date: '2026-12-05'
+updated: 2026-12-05T00:08Z
+stories:
+- title: >-
+    Wasmtime publishes 20 advisories, including host memory corruption from non-exported component
+    modules
+  section: Security
+  category: Security
+  blurb: >-
+    Guest code can panic, stall or overflow Wasmtime hosts via wasi-http and components, and
+    one flaw gives guests host memory access.
+  summary: >-
+    RustSec lists 20 Wasmtime and wasmtime-wasi-http advisories, RUSTSEC-2026-0629 to 0648,
+    covering host panics, stack overflows, fuel bypasses, missing Spectre guards on bulk memory
+    operations and Cranelift offset overflows. In GHSA-m52w-cccm-qw7c, an embedder that instantiates
+    a non-exported core module taken from a backtrace, core dump or debug API lets a malicious
+    guest read and write host memory. That flaw is fixed in 36.0.24, 48.0.11, 50.0.4 and 51.0.1.
+  why: >-
+    Rust services that run untrusted WebAssembly in Wasmtime should upgrade to a patched release
+    on their branch.
+  background: >-
+    Wasmtime is the Bytecode Alliance's WebAssembly runtime, built on the Cranelift code generator.
+    The component model wraps core Wasm modules with typed interfaces, and Wasmtime specializes
+    code for modules a component does not export on the assumption that only the component
+    instantiates them.
+  event: wasmtime-2026-12-security-advisories
+  sources:
+  - label: primary
+    url: https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-m52w-cccm-qw7c
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0633.html
+- title: >-
+    JetBrains' first Kotlin security digest lists seven Ktor 3.6.2 fixes and Kotlin compiler
+    path traversal CVEs
+  section: Security
+  category: Security
+  blurb: >-
+    Ktor 3.6.2 fixes LDAP and JWT issuer auth bypasses, Kotlin 2.5.0 fixes four build CVEs,
+    and Exposed before 1.5.1 has a critical SQL injection.
+  summary: >-
+    JetBrains' Kotlin Ecosystem Security Digest #1 says Kotlin 2.5.0 fixes four issues, including
+    high-severity path traversal in Multiplatform dependency metadata, CVE-2026-135284, and
+    possible code execution via KAPT classpath snapshots. Ktor 3.6.2 carries seven fixes,
+    among them LDAP authentication bypass and improper JWT issuer validation, and kotlinx.serialization
+    1.12.0 fixes a recursive JSON decoding denial of service. It also flags a critical SQL
+    injection in Exposed before 1.5.1, CVE-2026-108474.
+  why: >-
+    Kotlin and Gradle builds below 2.5.0 and services on Ktor, kotlinx.serialization or Exposed
+    should check versions against these fixes.
+  event: kotlin-ecosystem-security-digest-1
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
+- title: >-
+    New GitHub Apps and OAuth apps can only issue expiring user tokens from 2027-01-05
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    From 2027-01-05, apps registered on GitHub.com and GHE.com lose the opt-out, so user tokens
+    expire after eight hours and need refresh.
+  summary: >-
+    GitHub will remove the option to opt out of user token expiration when registering a new
+    GitHub App or OAuth app from 2027-01-05. User access tokens for new apps expire after
+    eight hours and are renewed with the refresh token. Existing apps and already issued tokens
+    are not affected.
+  why: >-
+    Anyone registering a new GitHub integration after 2027-01-05 must implement the refresh
+    token flow before registration.
+  background: >-
+    A non-expiring OAuth user token stays valid until revoked, so a leaked one can be used
+    indefinitely. Expiring tokens pair a short-lived access token with a longer-lived refresh
+    token that the app exchanges for new access tokens without prompting the user.
+  event: github-apps-require-expiring-user-tokens
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/
+- title: >-
+    Bald linker debuts with incremental linking and claims 1.56x faster ELF links than Mold
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Kevin Heavey's MIT-licensed, AI-assisted linker targets ELF, Mach-O, PE/COFF and WebAssembly
+    and reuses work from earlier links.
+  summary: >-
+    Kevin Heavey released Bald on 2026-12-04, a linker for ELF, Mach-O, PE/COFF and WebAssembly
+    with incremental linking. His published cold-link benchmarks show 1.56x over Mold on 7
+    Linux links, 1.62x over Apple ld on 14 macOS links, 1.3x over RAD and 1.8x over LLD on
+    Windows, and 4.84x over LLD for WebAssembly. He says benchmarking on many machines was
+    the main bottleneck and that all existing linkers have rare but serious bugs.
+  why: >-
+    Debug build iteration in Rust and C++ is often link-bound, and Bald offers incremental
+    links that Mold and LLD do not.
+  background: >-
+    A linker combines the compiler's object files into an executable, resolving symbols and
+    applying relocations. Mold and Wild set recent speed records through parallelism, while
+    incremental linking, which patches a previous output instead of rebuilding it, has been
+    rare because of the many edge cases involved.
+  event: bald-linker-release
+  sources:
+  - label: primary
+    url: https://heavey.dev/2026/12/04/bald/
+  - label: discussion
+    url: https://www.phoronix.com/news/Bald-Linker
+- title: >-
+    Luau 0.749 adds a @noinline attribute, class private field checks and fixes an inliner
+    miscompilation
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Roblox's Luau release reports missing constructors and illegal private access on classes,
+    and speeds fp64 vector allocation and GC.
+  summary: >-
+    Luau 0.749 reports MissingConstructor for classes with private fields and no constructor,
+    and adds IllegalPrivateAccess subcases. The runtime adds a @noinline attribute that blocks
+    compile-time and runtime inlining, NCG fallbacks for class bytecodes, faster fp64 vector
+    allocation and collection, and fixes an inliner miscompilation of variadic parameter reads
+    in loops.
+  why: >-
+    Embedders using Luau's new classes get stricter private field checking and a fix for a
+    silent miscompilation in inlined variadic functions.
+  event: luau-0-749-release
+  sources:
+  - label: primary
+    url: https://github.com/luau-lang/luau/releases/tag/0.749
+- title: >-
+    Zig's build system now errors on conflicting package versions and asks maintainers to
+    pick or namespace
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Andrew Kelley lands package conflict detection by fingerprint, with selection, namespacing
+    or exemption as fixes, plus new build docs.
+  summary: >-
+    Zig's main branch now raises an error when adding a dependency puts several versions of
+    one project, identified by fingerprint, into the dependency tree. Maintainers resolve
+    it by selecting one version everywhere or letting versions coexist through namespacing
+    or exemption. The change also addresses one package instantiated with different build
+    options and ships new build system documentation.
+  why: >-
+    Zig projects with deep dependency trees will hit explicit version conflict errors and
+    must record a resolution in their build configuration.
+  event: zig-package-conflict-management
+  sources:
+  - label: primary
+    url: https://ziglang.org/devlog/2026/#2026-12-04
+- title: >-
+    CRI-O drops support for container-level restore because it cannot enforce trusted checkpoint
+    input
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Restored checkpoints can rebuild capabilities and seccomp state that bypass a pod's security
+    context, so CRI-O defaults to checkpoint_only.
+  summary: >-
+    CRI-O maintainers declared container-level restore unsupported in all supported versions,
+    since restore can reconstruct credentials, capabilities and seccomp state from the checkpoint
+    rather than the destination's security context. CRI-O 1.35.9, 1.36.6 and 1.37.0 default
+    container_level_enabled to checkpoint_only, while earlier 1.35 and 1.36 patches enabled
+    restore when CRIU was present. Bugs confined to restore are no longer treated as vulnerabilities,
+    and work moves to Pod-level checkpoint and restore under KEP-5823.
+  why: >-
+    Clusters on CRI-O should confirm with crio status config that restore is disabled, because
+    older patch releases enabled it by default.
+  background: >-
+    CRIU, Checkpoint/Restore In Userspace, serializes a process's memory, registers and open
+    resources so it can resume later. Its security model assumes checkpoint images are authentic
+    and untampered, which a checkpoint packaged as an ordinary container image cannot guarantee.
+  event: cri-o-container-restore-unsupported
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/04/cri-o-ended-support-for-container-level-restore/
+- title: >-
+    Researcher says Claude still falls for his Inception jailbreak that Anthropic had marked
+    resolved
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    David Kuszmar writes in IEEE Spectrum that a CERT-disclosed jailbreak still works word
+    for word, and that Anthropic never answered his report.
+  summary: >-
+    Kuszmar, who disclosed jailbreaks with CMU SEI CERT, says the Inception prompt worked
+    on Claude word for word days before Anthropic's IPO despite being marked resolved, and
+    that Anthropic did not reply. He links Anthropic's sandbox escape postmortem to his Time
+    Bandit technique. The guest article drew 263 points and 143 comments on Hacker News.
+  why: >-
+    Teams relying on model-side refusals as a safety control should not assume a disclosed
+    and closed jailbreak stays fixed.
+  event: kuszmar-claude-inception-jailbreak-ieee
+  sources:
+  - label: primary
+    url: https://spectrum.ieee.org/anthropic-ipo-security
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50764475
+- title: >-
+    Ex-Apple engineer's account of building 300,000 lines with agents draws 832 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    James Stryker says agents removed the plumbing and left only hard decisions, and new models
+    cut his 89-step pipeline to 15 steps.
+  summary: >-
+    Stryker, a hardware design engineer, built DrawSolve over five months with coding agents,
+    with more than 300,000 lines and a test suite three quarters its size. He says agents
+    drift toward added complexity in novel core logic and needed enforced documentation across
+    over a thousand sessions, and that Fable 5.2 and Carbon 4 made much of his 89-step stateless
+    pipeline obsolete, cutting it to 15 steps and about 100,000 lines. The post drew 832 points
+    and 442 comments on Hacker News.
+  why: >-
+    It is a concrete case of model upgrades deleting hand-built LLM scaffolding within weeks
+    of launch.
+  event: drawsolve-building-with-ai-essay
+  sources:
+  - label: primary
+    url: https://drawsolve.com/blog/building-with-ai
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50754860
