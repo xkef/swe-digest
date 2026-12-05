@@ -1,6 +1,46 @@
 date: '2026-12-05'
-updated: 2026-12-05T00:08Z
+updated: 2026-12-05T09:25Z
 stories:
+- title: >-
+    OpenAI preprint claims exotic smooth four-spheres that disprove the smooth 4D Poincaré
+    conjecture
+  section: Top stories
+  category: AI
+  blurb: >-
+    An OpenAI preprint builds smooth homotopy 4-spheres it says are exotic, using Khovanov
+    homology. Experts have not checked it yet.
+  summary: >-
+    A preprint dated 2026-12-04 in OpenAI's math repository builds smooth homotopy four-spheres.
+    It uses the rational skein lasagna module and gluing theory for framed Khovanov homology
+    to show they are not the standard four-sphere. It also shows that every handle decomposition
+    of each example needs both one- and three-handles, and it derives an exotic compact four-ball
+    that cannot embed smoothly in the standard four-sphere. The README mentions no Lean formalization
+    and no independent verification.
+  why: >-
+    This is another frontier-lab claim to settle a decades-old open problem, and topologists
+    have not yet confirmed it, so treat it as unverified until reviewers weigh in.
+  background: >-
+    The Poincaré conjecture asks whether a space that looks like a sphere to homotopy theory
+    is a sphere. Perelman settled dimension 3, and Freedman settled the topological version
+    in dimension 4 in the 1980s. The smooth version asks whether such a 4-manifold is also
+    smoothly the standard sphere. Exotic smooth spheres were already known in many higher
+    dimensions, but dimension 4 was the open case. Khovanov homology is a knot invariant,
+    and skein lasagna modules extend it to an invariant of 4-manifolds, which the paper uses
+    to tell its examples apart from the standard sphere.
+  comments: >-
+    The Hacker News thread drew 187 points and 112 comments. Commenters note that Freedman,
+    Gompf and others had expected the conjecture to be false, but candidates such as Cappell-Shaneson
+    spheres and Gluck twists had been ruled out one by one over decades. One commenter, describing
+    colleagues in differential geometry, says AI has made many open problems in their field
+    suddenly tractable.
+  event: openai-smooth-4d-poincare-disproof
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50769342
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50769076
 - title: >-
     Wasmtime publishes 20 advisories, including host memory corruption from non-exported component
     modules
@@ -51,6 +91,41 @@ stories:
   sources:
   - label: primary
     url: https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
+- title: >-
+    Pipedream takes its whole service offline after an intrusion exposed end users' API keys
+  section: Security
+  category: Security
+  blurb: >-
+    Pipedream shut down its workflows and Connect API after attackers took end-user API keys,
+    and Perplexity disabled its Pipedream connectors.
+  summary: >-
+    Pipedream says it learned of a cybersecurity incident on 2026-12-03 and took the whole
+    service down. It found that API keys belonging to end users of a subset of its customers
+    were compromised, and says the attack fits a pattern of multi-agent frameworks used to
+    gain initial access and move laterally. Perplexity detected malicious activity from static
+    API keys stored on Pipedream and disabled the Pipedream-powered connectors in Perplexity
+    Computer. It told users to rotate those keys and says there is no indication that OAuth
+    tokens were affected.
+  why: >-
+    If you connected static API keys through Pipedream workflows or a Pipedream Connect app,
+    rotate them now.
+  background: >-
+    Pipedream is an integration platform. Developers run workflows on it, and through its
+    Connect API their own apps' users can link third-party accounts, whose credentials Pipedream
+    stores. That makes it a central store of other services' secrets, so one breach exposes
+    keys for many downstream products. Earlier this week the digest covered a CISA alert about
+    attackers using agentic offensive frameworks in intrusions.
+  followup: >-
+    Restoration of the Pipedream service and the count of affected customers and downstream
+    products.
+  event: pipedream-security-incident-2026-12
+  sources:
+  - label: primary
+    url: https://status.pipedream.com/
+  - label: primary
+    url: https://status.perplexity.com/incidents/01M915PACNW98P5015NZ4NTQHE
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50770684
 - title: >-
     New GitHub Apps and OAuth apps can only issue expiring user tokens from 2027-01-05
   section: Developer tools
@@ -144,6 +219,36 @@ stories:
   - label: primary
     url: https://ziglang.org/devlog/2026/#2026-12-04
 - title: >-
+    Rust Foundation audits the top 1,000 crates for post-quantum TLS and flags ring, quinn,
+    ureq and cargo on Windows
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Rust Foundation lists which popular crates still lack post-quantum key exchange by
+    default and gives cargo tree checks to find them.
+  summary: >-
+    In a 2026-12-04 post, the Rust Foundation says cargo on Windows has never used post-quantum
+    cryptography by default. rustup up to 1.29.3 did not prefer post-quantum key exchange,
+    version 1.29.4 will, and the crates.io CDNs now prefer it. Its scan of the top 1,000 crates
+    finds that ring has no post-quantum support, that quinn, ureq and rcgen default to ring,
+    and that native-tls lacks post-quantum support on macOS. Many rustls users with default-features
+    = false also missed the prefer-post-quantum feature. It recommends rustls 0.23.48, the
+    aws-lc-rs or graviola providers, OpenSSL 3.5 or later, and moving off ring.
+  why: >-
+    Run the post's cargo tree one-liners on your workspace to find ring, or rustls built without
+    its post-quantum preference, before you assume your TLS is post-quantum.
+  background: >-
+    Post-quantum key exchange in TLS today usually means the hybrid X25519MLKEM768 group.
+    It combines classical elliptic-curve Diffie-Hellman with ML-KEM, so a recorded session
+    stays safe as long as either one holds. rustls picks its algorithms through pluggable
+    crypto providers: aws-lc-rs implements ML-KEM and ring does not. Cargo features control
+    which provider and preferences apply, so turning off default features can silently drop
+    post-quantum support.
+  event: rust-foundation-pqc-ecosystem-audit
+  sources:
+  - label: primary
+    url: https://rustfoundation.org/media/rust-post-quantum-cryptography-and-you/
+- title: >-
     CRI-O drops support for container-level restore because it cannot enforce trusted checkpoint
     input
   section: Infrastructure
@@ -169,6 +274,34 @@ stories:
   sources:
   - label: primary
     url: https://www.cncf.io/blog/2026/12/04/cri-o-ended-support-for-container-level-restore/
+- title: >-
+    Ten measured steps take Dart ASCII validation from 2.5 to 114 GB/s with SWAR, SIMD and
+    loop unrolling
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A benchmark walk-through shows which steps pay: SWAR gives 6x, hoisting a constant doubles
+    speed, and no bounds checks adds 48% in L1.
+  summary: >-
+    Modestas Valauskas benchmarks AOT-compiled Dart 3.14 on an M3 MacBook Air. SWAR over 64-bit
+    words reaches 17 GB/s. A naive Int32x4 loop is slower, at 13 GB/s, because extracting
+    the lanes costs extra moves. A new Int32x4.anyTrue plus hoisting a static constant out
+    of the loop reaches 28 GB/s. OR-accumulating and unrolling over eight vectors gives 53
+    GB/s, and pragmas that drop bounds and interrupt checks push past 75 GB/s while the data
+    fits in L1. The author landed about 100 PRs to Dart's SIMD support along the way.
+  why: >-
+    The same sequence of branch removal, SWAR, accumulation and unrolling carries over to
+    other languages, and the post shows how much a memory-safe runtime's hidden checks cost
+    in a hot loop.
+  background: >-
+    SIMD instructions apply one operation to several values packed into a wide register. SWAR
+    (SIMD within a register) gets a similar effect from an ordinary 64-bit integer by treating
+    it as eight byte lanes. ASCII validation, which checks that every byte has its high bit
+    clear, is the fast path of UTF-8 decoding, so its speed matters for text-heavy parsers.
+  event: dart-ascii-validation-simd-post
+  sources:
+  - label: primary
+    url: https://modulovalue.com/blog/vectorizing-ascii-decoding/
 - title: >-
     Researcher says Claude still falls for his Inception jailbreak that Anthropic had marked
     resolved
@@ -215,3 +348,36 @@ stories:
     url: https://drawsolve.com/blog/building-with-ai
   - label: discussion
     url: https://news.ycombinator.com/item?id=50754860
+- title: >-
+    Hacker News turns from P-256 break rumors to migrating SSH and PGP keys off 256-bit curves
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Seth Larson's guide to finding and replacing Ed25519 and P-256 SSH keys led a day of threads
+    on hands-on post-quantum key migration.
+  summary: >-
+    Seth Larson gives ssh-add and gpg one-liners that list P-256, Ed25519 and Curve25519 keys.
+    He recommends P-384 or RSA-4096 until ML-DSA SSH keys are supported, since GitHub does
+    not accept them yet. He warns that OpenSSH ignores -b for hardware -sk keys, and he found
+    that Bitwarden supports only Ed25519 and RSA SSH keys. His post drew 249 points and 101
+    comments. Related threads that day included Schneier's post on the NSA advisory (417 points,
+    185 comments), gotpqc.com (329 points, 164 comments), an account of what broke after enabling
+    PQC for Git and SSH (90 points, 36 comments), and a post-quantum GitHub SSH guide (54
+    points, 25 comments).
+  why: >-
+    SSH and signing keys live as long as CA keys do, so engineers are already planning rotations,
+    often to P-384 or RSA as a stopgap until ML-DSA keys are supported.
+  event: ssh-pgp-256-bit-key-migration-hn
+  sources:
+  - label: primary
+    url: https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50767789
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50767100
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50759568
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50770294
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50767154
