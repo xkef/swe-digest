@@ -1,5 +1,5 @@
 date: '2026-12-05'
-updated: 2026-12-05T14:37Z
+updated: 2026-12-05T18:19Z
 stories:
 - title: >-
     OpenAI preprint claims exotic smooth four-spheres that disprove the smooth 4D Poincaré
@@ -41,6 +41,36 @@ stories:
     url: https://news.ycombinator.com/item?id=50769342
   - label: discussion
     url: https://news.ycombinator.com/item?id=50769076
+- title: >-
+    OpenSSH's ssh-keygen switches its default key type from Ed25519 to ECDSA on NIST P-384
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    OpenSSH's ssh-keygen will generate ECDSA keys on NIST P-384 by default instead of Ed25519,
+    and raises the default ECDSA size from 256 bits.
+  summary: >-
+    An upstream OpenBSD commit by Damien Miller, dated 2026-12-03 and approved by Markus Friedl,
+    changes ssh-keygen's DEFAULT_KEY_TYPE_NAME from ed25519 to ecdsa and DEFAULT_BITS_ECDSA
+    from 256 to 384. The commit message gives no rationale.
+  why: >-
+    New SSH keys made with a bare ssh-keygen will be P-384 ECDSA, so teams that standardized
+    on Ed25519 should decide now which type to issue and allowlist.
+  background: >-
+    Ed25519 is a 256-bit curve that has been ssh-keygen's default in recent releases. ECDSA
+    on P-384 has been supported by OpenSSH for many years, so keys of that type work with
+    old servers that post-quantum key types do not. The change follows this week's NSA guidance
+    to move off curves smaller than 384 bits.
+  comments: >-
+    The thread drew 344 points and 148 comments. Commenters point to the next commit, which
+    adds composite ML-DSA-87 with ECDSA P-384 keys per an IETF draft, and argue P-384 was
+    chosen over post-quantum types for compatibility with old peers. Others note Ubuntu 24.04
+    still ships OpenSSH 9.6, while Debian 13 added 10.6p2 to stable-backports on 2026-12-03.
+  event: openssh-default-key-ecdsa-p384
+  sources:
+  - label: primary
+    url: https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50772977
 - title: >-
     Wasmtime publishes 20 advisories, including host memory corruption from non-exported component
     modules
@@ -126,6 +156,34 @@ stories:
     url: https://status.perplexity.com/incidents/01M915PACNW98P5015NZ4NTQHE
   - label: discussion
     url: https://news.ycombinator.com/item?id=50770684
+- title: >-
+    OpenAI releases mcpfs, which mounts MCP servers as a read-only filesystem with tools as
+    shell scripts
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    OpenAI's mcpfs mounts MCP servers as a read-only filesystem over FUSE or virtio-fs, so
+    tools run as shell commands and skills read as files.
+  summary: >-
+    mcpfs is an Apache 2.0 Rust project that exposes one or more MCP servers under resources,
+    skills and tools directories, mounted locally with FUSE or served to a Linux guest over
+    vhost-user virtio-fs. Each tool becomes an executable Bash script with --help and named
+    options, invoked through an ioctl ABI, and a search command matches names and descriptions
+    offline. OpenAI calls it a developer demo that is not production ready and warns that
+    mounting a server processes its catalog immediately.
+  why: >-
+    Agents in a VM sandbox can reach MCP tools through ordinary file and shell access while
+    the host keeps the MCP credentials.
+  background: >-
+    MCP, the Model Context Protocol, lets agents discover and call tools and read resources
+    from servers over stdio or HTTP. virtio-fs is a shared filesystem device for virtual machines,
+    and vhost-user lets a host process serve it outside the VMM.
+  event: openai-mcpfs-release
+  sources:
+  - label: primary
+    url: https://github.com/openai/mcpfs
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50773105
 - title: >-
     New GitHub Apps and OAuth apps can only issue expiring user tokens from 2027-01-05
   section: Developer tools
@@ -249,6 +307,32 @@ stories:
   - label: primary
     url: https://rustfoundation.org/media/rust-post-quantum-cryptography-and-you/
 - title: >-
+    JDK 28 enters Rampdown Phase One with final PEM and structured concurrency APIs and a
+    value classes preview
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    JDK 28 is feature-frozen with final PEM and structured concurrency APIs, AOT code compilation,
+    and a preview of Valhalla value classes.
+  summary: >-
+    Oracle's Inside Java Newscast 118 says JDK 28 entered Rampdown Phase One, freezing its
+    features. It finalizes the PEM API (JEP 542) and structured concurrency (JEP 543), adds
+    ZGC improvements and AOT code compilation (JEP 544), previews value classes (JEP 401),
+    strict field initialization (JEP 539) and lazy constants (JEP 547), and incubates a JSON
+    API (JEP 540) and the Vector API (JEP 548).
+  why: >-
+    Java teams can test value classes and AOT-compiled startup on JDK 28 early-access builds
+    before the March release.
+  background: >-
+    Project Valhalla's value classes are classes without identity, which lets the JVM flatten
+    them into arrays and fields like primitives. Project Leyden adds ahead-of-time caches
+    to cut JVM startup and warmup, and AOT code compilation stores compiled methods in that
+    cache.
+  event: jdk-28-rampdown-phase-one
+  sources:
+  - label: primary
+    url: https://inside.java/newscast/118/
+- title: >-
     CRI-O drops support for container-level restore because it cannot enforce trusted checkpoint
     input
   section: Infrastructure
@@ -329,6 +413,55 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9FJ
+- title: >-
+    Meta treats long ad engagement history as a RAG corpus and lifts Feed and Reels click-through
+    1%
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Meta retrieves a diverse slice of long user history per ad request, like RAG, lifting
+    Feed and Reels CTR 1% with 5-10x better modeling ROI.
+  summary: >-
+    Meta Long Memory Search indexes each user's engagement history into weekly chunks of quantized
+    embeddings in a vector database, prepared asynchronously, and retrieves entries per ad
+    request with Maximal Marginal Relevance to balance relevance against redundancy. Retrieved
+    entries feed ranking models as features and are replayed as older training examples against
+    catastrophic forgetting. In production since 2025, it lifted click-through 1% and conversion
+    1.2% with 5 to 10 times better modeling ROI than linear history scaling.
+  why: >-
+    It shows a concrete way to use long history in a latency-bound ranking path by retrieving
+    a diverse subset instead of feeding the full sequence.
+  background: >-
+    Maximal Marginal Relevance scores each candidate by its similarity to the query minus
+    its similarity to items already selected, so near-duplicates are penalized. Recommendation
+    models usually keep only the last N events because serving cost grows with history length.
+  event: meta-long-memory-search-ads
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/
+- title: >-
+    Factory's Ross Cefalu and Dex Horthy run Workstreams: an orchestrator agent, sandboxed
+    workers and auto-merging PRs
+  section: Talks
+  category: Video
+  blurb: >-
+    Factory's Workstreams put an orchestrator agent over per-agent cloud sandboxes, a shared
+    folder and cron or webhook automations that merge PRs.
+  summary: >-
+    In an AI Engineer workshop, Factory shows Workstreams, where an orchestrator agent only
+    delegates to worker agents that each run in their own cloud sandbox built from a pre-baked
+    image, sharing plans and learned review patterns in a shared folder. Agents and the orchestrator
+    create cron or webhook automations, such as merging approved PRs and keeping two PRs open
+    at a time, and small approved PRs are eligible for auto-merge. The presenters say PR review
+    was the first bottleneck, which they address with AI walkthroughs, semantic diffs and
+    video validation for UI changes, and by turning repeated review comments into Oxlint rules.
+  why: >-
+    It is a first-party account of how one vendor scales agent fleets past worktrees and what
+    it changed in review once agents produced 100 PRs a day.
+  event: factory-workstreams-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=OU0iA4Xo3Xw
 - title: >-
     Researcher says Claude still falls for his Inception jailbreak that Anthropic had marked
     resolved
