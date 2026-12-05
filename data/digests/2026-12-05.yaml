@@ -1,5 +1,5 @@
 date: '2026-12-05'
-updated: 2026-12-05T21:24Z
+updated: 2026-12-05T23:27Z
 stories:
 - title: >-
     OpenAI preprint claims exotic smooth four-spheres that disprove the smooth 4D Poincaré
@@ -263,6 +263,31 @@ stories:
     url: https://github.com/eslint/eslint/discussions/21626
   - label: discussion
     url: https://news.ycombinator.com/item?id=50773224
+- title: Minisign 2 adds SLH-DSA post-quantum signatures and keeps 32-byte public keys
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Frank Denis ships Minisign 2 with hash-based SLH-DSA signatures, citing the NSA warning,
+    in the C, Zig and Go implementations.
+  summary: >-
+    Minisign 2, released 2026-12-04, signs with SLH-DSA instead of Ed25519 and keeps the same
+    key and signature format, labeled minisign2 instead of minisign. Denis passed over FAEST
+    because NIST has not standardized it, and recommends minisign2.key, minisign2.pub and
+    a .minisig2 suffix when a tool supports both versions. It ships in minisign, Minizign
+    and go-minisign, with other implementations to follow.
+  why: >-
+    Projects that verify Minisign signatures, such as Zig releases, can add a post-quantum
+    signature with small code changes and keep 32-byte public keys.
+  background: >-
+    SLH-DSA, formerly SPHINCS+, is a stateless hash-based signature scheme standardized by
+    NIST, whose security depends only on its hash function. That makes it conservative but
+    slow, with large signatures, a fair trade for signing software updates. Minisign began
+    as a reimplementation of OpenBSD's signify and adds signed trusted comments that let verifiers
+    detect downgrades to older releases.
+  event: minisign-2-release
+  sources:
+  - label: primary
+    url: https://00f.net/2026/12/04/minisign2/
 - title: >-
     Luau 0.749 adds a @noinline attribute, class private field checks and fixes an inliner
     miscompilation
