@@ -1,5 +1,5 @@
 date: '2026-12-05'
-updated: 2026-12-05T18:19Z
+updated: 2026-12-05T21:24Z
 stories:
 - title: >-
     OpenAI preprint claims exotic smooth four-spheres that disprove the smooth 4D Poincaré
@@ -235,6 +235,35 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Bald-Linker
 - title: >-
+    ESLint's Nicholas Zakas rules out a Rust rewrite and cuts runtime 9-10% with a faster
+    AST traversal
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Nicholas Zakas says volunteer time, JavaScript plugins and dogfooding rule out a Rust
+    ESLint, and targets V8 deopts, GC and slow loops instead.
+  summary: >-
+    In a GitHub discussion on 2026-12-03, ESLint maintainer Nicholas Zakas says the volunteer
+    team, its JavaScript contributor base and the npm ecosystem of rules, parsers and plugins
+    make a Rust rewrite impractical. He names V8 deoptimizations, garbage collection pressure
+    and slow paths such as for-of iteration as the real bottlenecks, and says a new AST traversal
+    cut runtime 9 to 10% on large codebases in his tests. ESLint will use Rust selectively
+    through napi-rs native modules, starting with a TypeScript parser written in both TypeScript
+    and Rust.
+  why: >-
+    Teams weighing a move to Rust-based linters can expect ESLint to get faster within its
+    JavaScript plugin model rather than through a rewrite.
+  comments: >-
+    The discussion drew 181 points and 183 comments on Hacker News. In the GitHub thread,
+    the author of an ESTree replacement asks to present a unified data representation for
+    ESLint, Babel and Prettier to the steering committee.
+  event: eslint-no-rust-rewrite-zakas
+  sources:
+  - label: primary
+    url: https://github.com/eslint/eslint/discussions/21626
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50773224
+- title: >-
     Luau 0.749 adds a @noinline attribute, class private field checks and fixes an inliner
     miscompilation
   section: Languages and runtimes
@@ -440,6 +469,35 @@ stories:
   - label: primary
     url: https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/
 - title: >-
+    EBS Adaptive Volumes bill by written bytes and honor TRIM through every layer, down to
+    snapshot tombstones
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    AWS's Marc Olson explains how per-volume Physalia cells, partitioned extents and Block
+    Express indirection let EBS bill only written bytes.
+  summary: >-
+    Marc Olson writes that EBS Adaptive Volumes compose a volume from extents that Block Express
+    allocates on first write from a pool of preallocated extents, and charge for written bytes
+    instead of provisioned size. A TRIM arrives as an NVMe Deallocate that the Nitro card
+    splits across storage servers while keeping it ordered against in-flight writes. Snapshots
+    needed tombstone chunks so a fully trimmed chunk does not resurrect older data during
+    hydration, and TRIM is now available on all EBS volumes.
+  why: >-
+    Savings depend on the guest issuing discard or fstrim, volumes must be reattached to see
+    TRIM support, and databases that preallocate files will not release space.
+  background: >-
+    TRIM, called UNMAP in SCSI, Deallocate in NVMe and discard in Linux, lets a filesystem
+    tell a block device which addresses no longer hold live data. SSD firmware uses it to
+    skip copying stale pages during garbage collection. Without it a block device cannot know
+    which blocks a filesystem has freed, which is why shrinking a volume safely was not possible.
+  event: aws-ebs-adaptive-volumes
+  sources:
+  - label: primary
+    url: https://www.allthingsdistributed.com/2026/12/continuous-reinvention-volumes-that-fit.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50748389
+- title: >-
     Factory's Ross Cefalu and Dex Horthy run Workstreams: an orchestrator agent, sandboxed
     workers and auto-merging PRs
   section: Talks
@@ -462,6 +520,30 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=OU0iA4Xo3Xw
+- title: >-
+    ForrestKnight: Laravel ships Rust and Go frameworks, with Amp authoring most commits and
+    agents building 100+ test apps
+  section: Videos
+  category: Video
+  blurb: >-
+    ForrestKnight covers Laravel Rust and Go, built in two months with Amp writing most commits
+    and agents dogfooding 100+ apps.
+  summary: >-
+    ForrestKnight reviews Taylor Otwell's launch of Laravel Rust, built on Axum and Tokio,
+    and Laravel Go, built on Go's net/http with no third-party web framework. The Rust repository
+    has 2,369 commits since 2026-10-05, about three quarters authored by the Amp agent with
+    Otwell as co-author on most, and Go reached launch in 23 days with 86% of 1,463 commits
+    from the agent. Otwell did not review every line of the ORM. Instead agents built and
+    tore down over 100 apps while recording friction logs, and fixes fanned out across PHP,
+    Rust and Go from one workspace. On one CPU, Laravel Rust peaked at 1,774 requests per
+    second against 97 for Laravel PHP, within about 10% of Rocket.
+  why: >-
+    It shows a framework port where compiler checks, agent-built dogfood apps and friction
+    logs stand in for line-by-line human review.
+  event: laravel-rust-go-frameworks-launch
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=tDfEZff90GE
 - title: >-
     Researcher says Claude still falls for his Inception jailbreak that Anthropic had marked
     resolved
