@@ -1,5 +1,5 @@
 date: '2026-12-06'
-updated: 2026-12-06T18:04Z
+updated: 2026-12-06T21:25Z
 stories:
 - title: >-
     Anthropic and OpenAI say unreleased models found weaknesses in deployed cryptography,
@@ -119,6 +119,35 @@ stories:
     url: https://microsoft.ai/news/mai-transcribe-2-5/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50780836
+- title: >-
+    Gemini API previews mid-conversation system instructions and tool changes that keep the
+    prompt cache
+  section: AI
+  category: AI
+  blurb: >-
+    Agents on Gemini 4 can now change rules and add or remove function tools partway through
+    a session without paying to reprocess the history.
+  summary: >-
+    Google's Interactions API now accepts a system_input step before user_input on any turn,
+    with the same authority as the top-level system instruction, and earlier turns stay cached.
+    The step can carry added_tools and removed_tools for function tools, not MCP server tools,
+    and later instructions win on conflict. It is in public preview for all Gemini 4 models
+    on the v1beta endpoint and costs normal input token rates.
+  why: >-
+    Agent builders can switch permissions or modes mid-session without the old choice between
+    a weak user-message instruction and a full cache miss.
+  background: >-
+    Prompt caching reuses computation for an identical prompt prefix, so editing the system
+    prompt or tool list at the start of the context invalidates everything after it. Long-running
+    agents have worked around this by putting new rules in user messages, where users can
+    try to imitate them. Google still tells developers to authorize every function call on
+    the backend, because system_input steers the model and does not enforce anything.
+  event: gemini-api-mid-conversation-system-instructions
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50785466
 - title: >-
     Hazy Research swaps hidden states between 12 LLMs using only a closed-form rotation and
     one global scale
@@ -365,6 +394,36 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=u-Gy1PQ4dYw
+- title: >-
+    Anthropic's CJ Avilla bounds Claude Managed Agents between a base policy and a human-signed
+    ceiling
+  section: Talks
+  category: Video
+  blurb: >-
+    Each agent session starts from a minimal policy, asks for more access up to a signed ceiling,
+    and loses grants it stops using.
+  summary: >-
+    In an AI Engineer talk, Anthropic's CJ Avilla describes four trust layers: model, boundaries,
+    observation and response. Agents run under YAML policies with NVIDIA OpenShell that list
+    domains, paths, HTTP methods and executables. Agents can grow a session policy up to a
+    ceiling a human signs, and access they stop using shrinks back to the base. API keys sit
+    in a vault and are injected at egress so neither the agent loop nor the sandbox holds
+    them. He also covers MCP tunnels that keep tool traffic off the public internet, auto
+    mode in place of allow prompts, Claude Enterprise inference hooks that send each request
+    to your webhook before inference, offline session audits against a policy, OpenTelemetry
+    export, and signing a narrower ceiling to cut all network access during an incident.
+  why: >-
+    It gives a concrete pattern for sizing agent permissions from evidence instead of fixed
+    allowlists or per-call human approval.
+  background: >-
+    Agent sandboxes usually combine a filesystem and process boundary with a network egress
+    allowlist, and the hard part is choosing how much access to allow. Too little blocks the
+    task, and too much gives a prompt-injected agent room to exfiltrate secrets. Injecting
+    credentials at an egress proxy means the code the agent writes never sees the raw key.
+  event: cj-avilla-machine-trust-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=_uyN-ie7L9g
 - title: >-
     Hatchery finds agent SQL and full-text search over raw event logs beats tuned memory systems,
     drawing 301 points
