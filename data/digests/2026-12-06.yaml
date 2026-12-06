@@ -1,5 +1,5 @@
 date: '2026-12-06'
-updated: 2026-12-06T21:25Z
+updated: 2026-12-06T23:37Z
 stories:
 - title: >-
     Anthropic and OpenAI say unreleased models found weaknesses in deployed cryptography,
@@ -255,6 +255,28 @@ stories:
   sources:
   - label: primary
     url: https://www.phoronix.com/news/Linux-7.5-Zlib-Update
+- title: >-
+    PostgreSQL 19 adds COPY ON_ERROR SET_NULL, which nulls bad values instead of skipping
+    the row
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgreSQL 19's COPY FROM can now replace values that fail type conversion with nulls,
+    keeping the rest of the row instead of skipping it.
+  summary: >-
+    Peter Eisentraut committed ON_ERROR SET_NULL for COPY FROM on 2026-03-03, adding a third
+    mode next to stop and ignore from PostgreSQL 17. Hubert Lubaczewski's tests show it loads
+    all rows and nulls only the bad columns, while NOT NULL columns and NOT NULL domains still
+    fail the whole COPY, and domain CHECK failures count as conversion errors. It does not
+    work in binary format and does not cover wrong column counts, unique violations or table
+    check constraints.
+  why: >-
+    Bulk loads from sources you do not control can keep partially valid rows in PostgreSQL
+    19 instead of dropping them or failing.
+  event: postgresql-19-copy-on-error-set-null
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9G7
 - title: >-
     Radim Marek explains why PostgreSQL refuses to clone a live database and branches it with
     ZFS or a paused replica
