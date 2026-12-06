@@ -1,5 +1,5 @@
 date: '2026-12-06'
-updated: 2026-12-06T09:06Z
+updated: 2026-12-06T14:37Z
 stories:
 - title: >-
     Anthropic and OpenAI say unreleased models found weaknesses in deployed cryptography,
@@ -125,6 +125,133 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50781297
 - title: >-
+    mise 2026.12.4 adds mise skills add, release-tracking skill versions and faster command
+    wrapper replay
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise can now add declared agent skills from a GitHub URL, follow their releases, link
+    them into several agent directories and lock them.
+  summary: >-
+    mise 2026.12.4 adds a mise skills add command that writes a [skills] entry from a GitHub
+    URL, a version key that follows GitHub releases with minimum_release_age, path: sources
+    and skills.dirs for linking skills into .claude, .agents and .github directories at once.
+    In an activated shell, command wrappers now replay without loading config, about 7.5 ms
+    per call instead of 12.5 ms. mise install now exits non-zero when a declared skill cannot
+    be fetched, and the closest config now wins for [plugins].
+  why: >-
+    Teams pinning agent skills in mise.toml can now track upstream releases and share one
+    skill set across several agent harnesses, with lockfile and integrity checks.
+  background: >-
+    mise added experimental declared skills in 2026.12.3, which pins agent skills in mise.toml
+    and mise.lock the same way it pins tools. Agent skills are folders with a SKILL.md file
+    that coding agents such as Claude Code load on demand.
+  event: mise-2026-12-4-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.4
+- title: >-
+    Linux 7.5 queues an update of the in-kernel zlib deflate code from 1998's zlib 1.1.3 to
+    1.2.3
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Greg Kroah-Hartman steps through each zlib release to sync the kernel's deflate code,
+    used by Btrfs and F2FS compression, after decades of drift.
+  summary: >-
+    The kernel's lib/zlib_deflate, used by Btrfs and F2FS compression, the Crypto API and
+    crash dump compression, was based on zlib 1.1.3 from July 1998. Greg Kroah-Hartman named
+    himself responsible for syncing it with upstream and applied each zlib release in turn
+    up to 1.2.3 from 2005, so regressions can be bisected. The series sits in char-misc-next
+    for the Linux 7.5 merge window in late December.
+  why: >-
+    Filesystems and crash tooling relying on in-kernel deflate will pick up upstream zlib
+    changes, and per-release commits make any regression bisectable.
+  event: linux-7-5-zlib-deflate-update
+  sources:
+  - label: primary
+    url: https://www.phoronix.com/news/Linux-7.5-Zlib-Update
+- title: >-
+    Radim Marek explains why PostgreSQL refuses to clone a live database and branches it with
+    ZFS or a paused replica
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Patching out PostgreSQL's busy-database check shows why FILE_COPY clones need zero writers,
+    and how crash recovery makes ZFS branches safe.
+  summary: >-
+    Marek shows that CREATE DATABASE with FILE_COPY copies a database directory but not the
+    cluster-wide pg_xact and pg_wal, so an in-flight transaction that later commits becomes
+    visible in the clone, and files copied one by one can leave heap and index skewed. He
+    instead branches whole data directories with ZFS snapshots or a paused streaming replica
+    copied with reflinks, letting crash recovery make the copy consistent, and measures a
+    1.94 GB ZFS branch at 414 KiB of pool space. He warns that branches inherit archive_command
+    and overwrote two of the source's WAL segments in his test, and publishes the scripts
+    as pg-branch-recipes.
+  why: >-
+    Anyone building per-PR or per-agent database copies gets a tested recipe and a list of
+    traps, such as archive_mode, replication slots and unlogged tables emptied on recovery.
+  background: >-
+    PostgreSQL 18 added file_copy_method = clone, which lets CREATE DATABASE use filesystem
+    reflinks so a copy shares blocks with its source until either side writes. Reflinks and
+    copy-on-write snapshots exist on XFS, Btrfs, APFS and ZFS. Hosted services such as Neon
+    sell database branching built on the same idea at the storage layer.
+  event: boringsql-postgres-branching-post
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9FM
+- title: >-
+    Awide's LogIndex deep dive details lazy per-page replay on PolarDB replicas and the fixes
+    that cut its writer cost
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    PolarDB read replicas replay WAL only for pages a query reads, and Awide moved the index's
+    queue reservation out of the WAL insert lock.
+  summary: >-
+    In PolarDB's shared-storage design, the writer ships only WAL record headers and a LogIndex
+    mapping each page to the LSNs that modified it, and read-only nodes replay a page from
+    shared storage only when a backend reads it. Awide reports that enabling LogIndex halved
+    writer throughput, and describes its fixes on a PostgreSQL 17 base: optimistic queue reservation
+    via a 128-bit compare-and-swap with space waited for outside insertion locks, which removed
+    a five-step deadlock, 64 flush list partitions, and skipping mini-transaction locks for
+    single-page records.
+  why: >-
+    It shows the concrete hot-path costs of disaggregated Postgres storage, useful for anyone
+    evaluating Aurora-style or PolarDB-style replicas.
+  background: >-
+    A vanilla PostgreSQL hot standby replays the whole WAL stream in one startup process,
+    so replica lag grows when many writers produce WAL in parallel. Shared-storage databases
+    keep one copy of data and WAL that all nodes read, so replicas must replay changes only
+    in memory and never write pages back.
+  event: awide-polar-logindex-part-1
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9G5
+- title: >-
+    Baseten's Philip Kiely trains a cost-aware Opus and GLM router and argues kernel speedups
+    need end-to-end profiling
+  section: Talks
+  category: Video
+  blurb: >-
+    Baseten routes coding tasks between two models on predicted success and task cost, reporting
+    72% lower cost for under one point of quality.
+  summary: >-
+    Kiely trains a router between Opus 5.5 and GLM 5.3 Flash on public coding benchmark traces,
+    running each task 4 times on Opus and 8 on GLM to reduce label noise, and combines embedding-based
+    success and cost predictors with a probe on GLM's activations that predicts step count.
+    He reports 72% lower cost with under one point of quality loss and at most 429 ms p95
+    routing latency. He adds that subagents should keep the parent's session affinity header
+    for short runs, and that agent-optimized kernels rarely speed up a model without fusion,
+    programmatic dependent launch and CUDA graph-style host loop reduction.
+  why: >-
+    Teams running coding agents on several models get a measured method for routing on cost
+    per task rather than per token.
+  event: baseten-kiely-coding-agent-inference-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=u-Gy1PQ4dYw
+- title: >-
     Hatchery finds agent SQL and full-text search over raw event logs beats tuned memory systems,
     drawing 301 points
   section: Hacker News
@@ -196,3 +323,30 @@ stories:
     url: https://blog.euhe.eu/posts/second-hand-router-backdoor/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50772179
+- title: >-
+    Mistral folds Le Chat into Vibe, its coding agent, drawing 447 points as users compare
+    it with Claude Code
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Mistral's renamed Vibe app bundles chat and a coding agent at $14.99 a month, and Hacker
+    News users report it trails Opus but reviews well.
+  summary: >-
+    Mistral's Vibe page says Le Chat is now Vibe, combining a chat assistant and a coding
+    agent for the CLI, VS Code, JetBrains, Zed and web, with a $14.99 Pro plan and Linux desktop
+    support still to come. The Hacker News thread reached 447 points and 152 comments.
+  why: >-
+    It adds an EU-hosted option to the coding agent field, and the thread shows where practitioners
+    find its harness falls short.
+  comments: >-
+    One user who ran identical tasks through Vibe and Claude Code found Mistral's hosted models
+    below Opus and its smart approve mode too eager to ask permission, but useful as a reviewer
+    of Claude's work. Commenters disagree on whether Mistral has limited subscription use
+    to its own harness since 2026-12-01 or only gives other harnesses less usage, and several
+    run Vibe with --yolo inside Incus or Docker sandboxes.
+  event: mistral-vibe-le-chat-merge
+  sources:
+  - label: primary
+    url: https://mistral.ai/products/vibe/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50774578
