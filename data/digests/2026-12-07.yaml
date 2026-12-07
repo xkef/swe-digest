@@ -1,5 +1,5 @@
 date: '2026-12-07'
-updated: 2026-12-07T17:25Z
+updated: 2026-12-07T23:09Z
 stories:
 - title: >-
     HashiCorp bot accounts pushed secret-stealing workflows to 12 repos, exposing release
@@ -40,46 +40,6 @@ stories:
     url: https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
   thread: f-0257
 - title: >-
-    Exchange Server SE zero-day CVE-2026-145693 runs JavaScript in OWA from a crafted email,
-    exploited in the wild
-  section: Security
-  category: Security
-  blurb: >-
-    A zero-day XSS in Exchange Server SE runs JavaScript in OWA from a crafted email, exploited
-    in the wild, with only an emergency mitigation out.
-  summary: >-
-    On 2026-12-06 Microsoft disclosed CVE-2026-145693, a cross-site scripting flaw in Outlook
-    Web Access affecting Exchange Server Subscription Edition at any update level. A specially
-    crafted email can run arbitrary JavaScript in the browser when the user opens it in OWA
-    and certain interaction conditions are met, and Microsoft says exploitation has been detected.
-    No security update is available yet; the mitigation is the same CSP rule used for CVE-2026-42897
-    in May, applied through the Exchange Emergency Mitigation Service or the EOMT script.
-    Admins in the comments report the current EEMS metadata and EOMT build skip servers on
-    the November SU, so the mitigation is not applying.
-  why: >-
-    On-premises Exchange admins must confirm the CSP mitigation is actually applied, because
-    the auto-mitigation currently fails on servers running the November 2026 SU and Exchange
-    2016 and 2019 will never be patched.
-  background: >-
-    Exchange Server Subscription Edition is the only supported on-premises Exchange line after
-    Exchange 2016 and 2019 reached end of support in October 2025. The Exchange Emergency
-    Mitigation Service, shipped in 2021 after the ProxyShell and ProxyLogon mass compromises,
-    applies interim IIS URL-rewrite rules on Mailbox-role servers to blunt active exploitation
-    before a patch. The mitigation uses a Content Security Policy rule, which Internet Explorer
-    and Edge in IE mode do not honor. CISA has flagged 20 Exchange Server flaws as actively
-    exploited over five years.
-  followup: >-
-    Release of the permanent Exchange Server SE security update and fixed EEMS or EOMT that
-    applies on November-SU builds
-  event: exchange-cve-2026-145693-owa-xss
-  major: exploited in the wild against widely deployed software
-  sources:
-  - label: primary
-    url: https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588
-  - label: discussion
-    url: https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/
-  thread: f-0258
-- title: >-
     serde_json 1.0.157 fixes RawValue validation bypass and an untrusted-input stack overflow
   section: Security
   category: Security
@@ -108,6 +68,95 @@ stories:
     url: https://rustsec.org/advisories/RUSTSEC-2026-0649.html
   - label: primary
     url: https://rustsec.org/advisories/RUSTSEC-2026-0650.html
+- title: >-
+    Linux CVE-2026-143532 lets unprivileged users hijack TCP ports on kernels since 4.11,
+    with a public PoC
+  section: Security
+  category: Security
+  blurb: >-
+    A cached bind check skips SO_BINDTODEVICE and IPV6_V6ONLY, so any local user can steal
+    new connections from a service on 0.0.0.0.
+  summary: >-
+    Juan Agustin Niccolini disclosed CVE-2026-143532 on 2026-12-07: a 2017 bind optimization
+    lets later SO_REUSEPORT sockets skip conflict checks, so an unprivileged process can listen
+    on another user's TCP port and receive its new connections while the victim keeps running.
+    The kernel CNA rates it CVSS 7.8, and a deterministic proof of concept is public. Fixes
+    are in 7.4-rc4 and stable releases 6.1.194, 6.6.164, 6.12.121, 6.18.67 and 7.3.8.
+  why: >-
+    Hosts that run untrusted local code next to services listening on 0.0.0.0 above port 1024
+    need the new stable kernels, because no general mitigation exists.
+  background: >-
+    SO_REUSEPORT lets several sockets bind the same address and port so the kernel can spread
+    incoming connections across them. Each bind normally checks the new socket against every
+    existing one on the port. The flawed shortcut cached one socket that already passed and
+    admitted later look-alike sockets without checking, ignoring interface binding and IPv6-only
+    mode. The attacker first binds a harmless IPv6-only socket, then dual-stack sockets pinned
+    to each interface and CPU, which match incoming connections better than the victim's socket.
+  comments: >-
+    The Hacker News thread drew 245 points and 45 comments within hours, and the write-up
+    also trended on Lobsters.
+  event: linux-tcp-port-hijack-cve-2026-143532
+  sources:
+  - label: primary
+    url: https://www.openwall.com/lists/oss-security/2026/12/07/3
+  - label: discussion
+    url: https://agus.red/writeups/tcp-port-hijack/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50800677
+- title: >-
+    GitHub Actions fails and delays workflows for about 40 minutes on 2026-12-07, with Pages
+    degraded
+  section: Outages
+  category: Outage
+  blurb: >-
+    GitHub Actions workflows failed or queued late for about 40 minutes on 2026-12-07, and
+    Pages ran degraded while GitHub mitigated.
+  summary: >-
+    GitHub opened an incident at 19:29 UTC on 2026-12-07 for failures and delays queueing
+    and running Actions workflows, and added degraded Pages performance at 19:33 UTC. Mitigations
+    were applied by 19:42 UTC, and the incident was resolved at 20:09 UTC with a root cause
+    analysis promised.
+  why: CI runs and Pages deploys that failed in that window may need a rerun.
+  comments: The Hacker News thread drew 83 points and 48 comments.
+  event: github-actions-pages-outage-2026-12-07
+  sources:
+  - label: primary
+    url: https://www.githubstatus.com/incidents/53t083fsgv4t
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50799396
+- title: >-
+    Cohere releases Transcribe 2 and a 450M Nano speech model under Apache 2.0, topping open
+    ASR leaderboards
+  section: AI
+  category: AI
+  blurb: >-
+    Cohere's 2B Transcribe 2 and 450M Nano ship under Apache 2.0 with word timestamps, language
+    detection and 4.39% English leaderboard WER.
+  summary: >-
+    Cohere released Transcribe 2, a 2B conformer encoder-decoder, and Transcribe 2 Nano at
+    450M parameters, both under Apache 2.0 with weights on Hugging Face and vLLM serving support.
+    Cohere reports 4.39% average English WER on the Open ASR Leaderboard, the best among open-weight
+    models, and 5.22% for Nano. Both add word-level timestamps, automatic language detection
+    across 14 languages, and verbatim or clean transcript modes.
+  why: >-
+    Teams self-hosting speech recognition get an Apache-licensed Whisper alternative, with
+    a Nano model small enough for on-device use.
+  background: >-
+    Word error rate counts substituted, inserted and deleted words as a share of the reference
+    transcript, so lower is better. Whisper large-v3 has long been the default open-weight
+    baseline, and Cohere puts it 3.45 points behind on the same English average. Microsoft
+    released its hosted MAI Transcribe 2.5 on 2026-12-06.
+  comments: >-
+    The Hacker News thread drew 171 points and 62 comments, and Simon Willison built a live
+    transcription web app around the models.
+  event: cohere-transcribe-2-release
+  sources:
+  - label: primary
+    url: https://cohere.com/blog/transcribe-2
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50799662
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/7/transcribe-2/
 - title: >-
     GitHub makes Copilot Fusion generally available, routing each agent turn to a model, workflow
     and effort
@@ -160,6 +209,29 @@ stories:
     url: https://github.com/qemu/qemu/commit/d16faf691ce428691e691dd700be0bb1f8980b17
   - label: discussion
     url: https://www.phoronix.com/news/QEMU-AI-Changes
+- title: >-
+    Claude Code 2.1.339 prompts on account switches, ships ahead-of-time binaries and flags
+    auto mode's ending check
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code now asks before a session continues under another account, ships ahead-of-time
+    binaries, and warns auto mode's check is ending.
+  summary: >-
+    Claude Code 2.1.339 prompts before a conversation continues on a different account or
+    organization, and warns direct and gateway sessions that auto mode's built-in safety check
+    is ending, including what changes for hooks that edit tool input. All platform binaries
+    are now compiled ahead of time, ignore most BUN_OPTIONS, and on Linux may fail to start
+    with vm.overcommit_memory=2 or low ulimit -d values. Remote Control now asks before turning
+    on by default, and the self-hosted runner has breaking changes to --trust-workspace false
+    and Kubernetes-mounted config.
+  why: >-
+    Teams running Claude Code on locked-down Linux hosts or the self-hosted runner should
+    check memory limits and runner config before updating.
+  event: claude-code-2-1-339-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.339
 - title: Shoal docks 463 ligands per second on one RTX 4090 with low GPU memory
   section: ML research
   category: Paper
@@ -219,6 +291,58 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.06694v1
+- title: >-
+    Tangled forge accepts post-quantum ML-DSA hybrid SSH keys for push, pull and commit signing
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Tangled accepts ssh-mldsa44-ed25519 and ssh-mldsa87-p384 keys for push, pull and commit
+    signing, and self-hosted knots must upgrade.
+  summary: >-
+    Tangled announced on 2026-12-07 that accounts can add ssh-mldsa44-ed25519 and ssh-mldsa87-p384
+    keys and use them to push, pull and sign commits, recommending the smaller ML-DSA-44 hybrid
+    as the default. Classical Ed25519 and RSA keys stay supported, and self-hosters of knots
+    and spindles must upgrade to tag 1.20.2.
+  why: >-
+    Developers moving SSH and signing keys off classical curves now have a forge that takes
+    the hybrid key types end to end.
+  background: >-
+    Tangled is a code forge built on the AT Protocol, where knots host repositories and spindles
+    run CI. The new key types are composite signatures that pair the NIST post-quantum ML-DSA
+    scheme with a classical curve, so a key stays secure if either half holds. OpenSSH added
+    the ssh-mldsa87-p384 composite on 2026-12-06, not yet on by default.
+  event: tangled-post-quantum-ssh-keys
+  sources:
+  - label: primary
+    url: https://tangled.org/blog/pq-ssh-keys/
+- title: >-
+    Clang merges shared late parsing and validation for -fbounds-safety counted_by, with parameter
+    patches in review
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A GSoC project moved shared parsing and type validation for counted_by bounds annotations
+    into mainline Clang, with parameter support in review.
+  summary: >-
+    Mohammed Ashraf's GSoC 2026 work, mentored by Apple's Yeoul Na and others, merged unified
+    C and C++ late-attribute parsing and shared type-shape validation for counted_by, sized_by
+    and their _or_null variants into mainline Clang. Four patches for counts on function parameters,
+    array parameters, out parameters and redeclarations are open drafts. The late-parsing
+    design moved from a placeholder type to completing CountAttributedType in place during
+    review.
+  why: >-
+    C codebases planning bounds annotations can track which counted_by forms mainline Clang
+    accepts before the full runtime-checking model lands.
+  background: >-
+    -fbounds-safety is Apple's C extension, developed in its Swift fork of LLVM, that ties
+    a pointer to the count of elements behind it and traps on out-of-bounds access. Annotations
+    such as __counted_by(len) let existing APIs adopt it one interface at a time while keeping
+    the C ABI. Late parsing is needed because a count often names a field or parameter declared
+    after the pointer.
+  event: llvm-fbounds-safety-upstreaming-gsoc-2026
+  sources:
+  - label: primary
+    url: https://blog.llvm.org/posts/2026-11-09-gsoc-upstreaming-fbounds-safety/
 - title: >-
     QEMU limits CVEs to components tagged secure, leaving TCG, HVF and 3D virtio-gpu outside
     its boundary
@@ -347,6 +471,28 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=BLXKd0IUqM8
+- title: >-
+    Google DeepMind's Philipp Schmid finds a Bash-only coding harness matches richer tool
+    sets at about half the cost
+  section: Talks
+  category: Video
+  blurb: >-
+    Across about 350 tasks, a Bash-only harness scored like richer tool sets while costing
+    about half as much per task with Gemini 4 Argon.
+  summary: >-
+    Schmid ran about 350 coding, knowledge work and terminal tasks through four harnesses
+    with Gemini 4 Argon and found near-identical scores, while a Bash-only harness plus a
+    media-viewing tool cut cost per task almost 2x and raised cache hit rate. Stronger models
+    chained 2.2 to 3.7 commands per Bash call against 1.3 to 1.8 for Gemini 3.5 Flash, often
+    writing one inline Python script for all edits instead of one edit tool call per turn.
+    He argues harness evaluations should report tokens and cost per task, not accuracy alone.
+  why: >-
+    Harness builders should measure token efficiency and test removing dedicated file and
+    planning tools when a stronger model ships.
+  event: philipp-schmid-bash-only-harness-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=AnUH-wLTizU
 - title: A catalogue of LLM UI smells draws 955 points on Hacker News
   section: Hacker News
   category: Pulse
