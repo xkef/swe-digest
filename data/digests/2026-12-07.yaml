@@ -1,0 +1,229 @@
+date: '2026-12-07'
+updated: 2026-12-07T10:10Z
+stories:
+- title: >-
+    HashiCorp bot accounts pushed secret-stealing workflows to 12 repos, exposing release
+    and signing keys
+  section: Top stories
+  category: Security
+  blurb: >-
+    Two HashiCorp bot accounts pushed secret-stealing workflows to 12 repos including Vault
+    and the AWS, Google and Azure Terraform providers.
+  summary: >-
+    On 2026-12-05 the accounts hc-github-team-secure-vault-core and hashibot-web pushed branches
+    and pull requests to 12 hashicorp repositories carrying GitHub Actions workflows and Go
+    tests that exfiltrate CI/CD secrets and cloud OIDC tokens. Aikido reports credentials
+    left the CI/CD environment of at least six repos, including Vault, Packer, dev-portal,
+    and the AWS, Google and Azure providers, and that the exposed secrets appear to include
+    HashiCorp release keys, Signore signing credentials, an Artifactory token, a Terraform
+    Registry sync token and a Vercel token for the developer site. No malicious code was found
+    on any default branch, release branch, release, or production deploy at the time of writing.
+  why: >-
+    The stolen credentials are enough to build, sign and publish a release, so the next release
+    of Vault, Consul, Packer or the affected providers is the risk until HashiCorp confirms
+    rotation.
+  background: >-
+    HashiCorp maintains Terraform, Vault, Consul, Packer and Nomad, infrastructure tools installed
+    across much of the industry. Terraform provider releases are signed and Terraform verifies
+    the signature and the checksums in .terraform.lock.hcl on install, so a lock file still
+    protects versions already in use. Because signing credentials were among those taken,
+    a valid signature on a new release is no longer sufficient evidence on its own. The attacker
+    scoped each workflow to its own branch so jobs ran on push without touching default branches,
+    and deleted most branches and closed pull requests within minutes.
+  followup: >-
+    HashiCorp confirmation that release keys, Signore credentials and the Vercel token are
+    rotated, and whether any tampered release is found
+  event: hashicorp-github-release-keys-compromise
+  major: breach of a platform that developers build on
+  sources:
+  - label: primary
+    url: https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+  thread: f-0257
+- title: >-
+    Exchange Server SE zero-day CVE-2026-145693 runs JavaScript in OWA from a crafted email,
+    exploited in the wild
+  section: Security
+  category: Security
+  blurb: >-
+    A zero-day XSS in Exchange Server SE runs JavaScript in OWA from a crafted email, exploited
+    in the wild, with only an emergency mitigation out.
+  summary: >-
+    On 2026-12-06 Microsoft disclosed CVE-2026-145693, a cross-site scripting flaw in Outlook
+    Web Access affecting Exchange Server Subscription Edition at any update level. A specially
+    crafted email can run arbitrary JavaScript in the browser when the user opens it in OWA
+    and certain interaction conditions are met, and Microsoft says exploitation has been detected.
+    No security update is available yet; the mitigation is the same CSP rule used for CVE-2026-42897
+    in May, applied through the Exchange Emergency Mitigation Service or the EOMT script.
+    Admins in the comments report the current EEMS metadata and EOMT build skip servers on
+    the November SU, so the mitigation is not applying.
+  why: >-
+    On-premises Exchange admins must confirm the CSP mitigation is actually applied, because
+    the auto-mitigation currently fails on servers running the November 2026 SU and Exchange
+    2016 and 2019 will never be patched.
+  background: >-
+    Exchange Server Subscription Edition is the only supported on-premises Exchange line after
+    Exchange 2016 and 2019 reached end of support in October 2025. The Exchange Emergency
+    Mitigation Service, shipped in 2021 after the ProxyShell and ProxyLogon mass compromises,
+    applies interim IIS URL-rewrite rules on Mailbox-role servers to blunt active exploitation
+    before a patch. The mitigation uses a Content Security Policy rule, which Internet Explorer
+    and Edge in IE mode do not honor. CISA has flagged 20 Exchange Server flaws as actively
+    exploited over five years.
+  followup: >-
+    Release of the permanent Exchange Server SE security update and fixed EEMS or EOMT that
+    applies on November-SU builds
+  event: exchange-cve-2026-145693-owa-xss
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/
+  thread: f-0258
+- title: >-
+    serde_json 1.0.157 fixes RawValue validation bypass and an untrusted-input stack overflow
+  section: Security
+  category: Security
+  blurb: >-
+    Two advisories in the ubiquitous Rust JSON crate let crafted input skip RawValue validation
+    or overflow the stack, both fixed in 1.0.157.
+  summary: >-
+    RUSTSEC-2026-0649 reports that deserializing RawValue from a serde_json Map could leave
+    the RawValue holding content that is not a single valid JSON value, including embedded
+    commas or newlines, which is dangerous when a RawValue is spliced into a larger structure.
+    RUSTSEC-2026-0650 reports that crafted input using the $serde_json::private::RawValue
+    marker bypasses the deserializer's 128-level nesting limit and overflows the stack, a
+    denial of service. Both are patched in serde_json 1.0.157. Deserializing RawValue directly
+    from JSON text or from Value is not affected by the first bug.
+  why: >-
+    serde_json sits under most Rust services, so anyone parsing untrusted JSON into Value
+    or RawValue should bump to 1.0.157.
+  background: >-
+    serde_json is the standard JSON library in the Rust ecosystem, built on the serde framework.
+    RawValue is an opt-in type that captures a slice of raw, unparsed JSON for later or pass-through
+    handling, commonly embedded inside a larger serialized structure. The deserializer normally
+    caps nesting at 128 levels to prevent recursion from exhausting the stack.
+  event: serde-json-rawvalue-advisories-2026-12
+  sources:
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0649.html
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0650.html
+- title: Shoal docks 463 ligands per second on one RTX 4090 with low GPU memory
+  section: ML research
+  category: Paper
+  blurb: >-
+    Shoal, a Python docking engine with CUDA and OpenCL backends, docks 463 ligands per second
+    on one RTX 4090 at low GPU memory.
+  summary: >-
+    Shoal is a molecular docking engine with OpenCL and CUDA backends that pairs rapid pose
+    exploration with low GPU memory use. Cooperating GPU threads refine each candidate pose
+    with an adaptive gradient optimizer using the Vina scoring function, while reusable receptor
+    interaction maps and small ligand batches keep memory down. Across 102 DUD-E targets its
+    early enrichment matched Uni-Dock detailed, and throughput-tuned configurations processed
+    5.3 to 10.1 times as many ligands per second as the fastest baseline across three GPU
+    models, reaching 463 ligands per second on a single RTX 4090. It also supports flexible
+    docking of selected receptor side chains.
+  why: >-
+    Low memory per search lets ultralarge virtual screens run many more docking jobs per GPU,
+    cutting the cost of screening billion-compound libraries.
+  background: >-
+    Molecular docking predicts how a small molecule binds a target protein and ranks compounds
+    for later experimental testing, the first filter in structure-based drug discovery. In
+    ultralarge virtual screening the calculation repeats across billions of compounds, so
+    time and cost dominate. GPUs raised throughput, but keeping many simultaneous pose searches
+    resident can exhaust GPU memory. AutoDock Vina's scoring function is a common standard
+    for pose quality.
+  event: shoal-gpu-docking-engine
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.07960
+- title: >-
+    Post-training DPLM generates foldable proteins 25x faster without repeat collapse
+  section: ML research
+  category: Paper
+  blurb: >-
+    Self-correction and RL post-training make the DPLM protein model generate foldable sequences
+    25x faster, without its repeat collapse.
+  summary: >-
+    Generative protein language models such as DPLM can collapse into full sequences of repeated
+    residues during generation. The authors apply self-correction and reinforcement learning
+    post-training, borrowing from natural-language work, and report a model that generates
+    quality, foldable proteins 25 times faster than DPLM without mode collapse. The same pipeline
+    improves sequence-only generation in ESM3. The self-correction step surgically changes
+    the predicted distribution at already-unmasked positions while leaving masked-position
+    predictions largely unchanged, matching natural protein statistics better, and as a drop-in
+    replacement inside the DISCO model it cut overgeneration of the most problematic amino
+    acids by 7%.
+  why: >-
+    It shows post-training, not just bigger pretraining, can make protein generators faster
+    and more realistic, and the fix drops into existing DISCO-style pipelines.
+  background: >-
+    Protein language models learn the statistics of amino-acid sequences and can generate
+    novel sequences for design. Diffusion-style models like DPLM generate by iteratively unmasking
+    positions. Degenerate collapse, where a model emits long repeats, is the protein analogue
+    of repetition loops in text decoders. ESM3 and DISCO are recent structure-and-sequence
+    generative models.
+  event: dplm-protein-lm-post-training-speedup
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.06694v1
+- title: A catalogue of LLM UI smells draws 955 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A gist cataloguing the visual tells of LLM-built interfaces, from monospace eyebrows to
+    aurora gradients, drew 955 points.
+  summary: >-
+    A gist titled LLM UI Smells catalogues the recurring tells of AI-generated interfaces:
+    monospace uppercase eyebrow labels, pulsing status badges on static elements, generic
+    indigo and violet aurora gradients, cards nested in cards, emoji-prefixed headers, and
+    context leakage where the model prints its own build stack or prompt into user-facing
+    copy. It attributes the slop to distributional convergence on scraped templates, RLHF
+    rewarding flashy output, and prompt context bleeding onto the canvas, then gives a checklist
+    to strip unmotivated flourish. It reached 955 points and 315 comments on Hacker News,
+    and Simon Willison linked it.
+  why: >-
+    Engineers shipping LLM-drafted frontends can use the checklist as a review or skill prompt
+    to cut the recognizable AI look before it ships.
+  comments: >-
+    Commenters split on whether the patterns are slop or an emerging default design system,
+    and several said they fed the gist to their agent as a skill and got noticeably cleaner
+    output; one noted the harness, not just the model, drives much of the look.
+  event: llm-ui-smells-gist
+  sources:
+  - label: primary
+    url: https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50783703
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/7/llm-ui-smells/
+- title: Analysis finds 32 of the 100 most-studied open math problems solved since May
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An analysis measures AI's march through open math: 32 of the top 100 problems solved since
+    May, at about $100 compute each.
+  summary: >-
+    Damon Binder's analysis ranks open math problems by how often zbMATH papers name them,
+    then measures the recent wave of AI and AI-assisted solutions. It finds 32 of the top
+    100 problems resolved in the last six months, more than from 1992 to 2025 combined, and
+    about a third of the top 300, roughly 25 years of normal progress. A typical solution
+    cost on the order of $100 of inference, against an estimated $30,000 of mathematician
+    time, with outliers such as OpenAI's Navier-Stokes run far higher. The piece follows the
+    anonymous Lean proof of resolution of singularities, which drew 404 points and 257 comments
+    on Hacker News, and Binder's own analysis drew a smaller thread.
+  why: >-
+    For engineers tracking AI-for-math, it quantifies the shift with a method and a cost basis
+    rather than headline claims, and flags that many proofs are Lean-checked but not yet human-reviewed.
+  comments: >-
+    Hacker News debate centered on whether the result transfers to medicine and biology, with
+    commenters arguing the Lean-style fast verify loop that makes math cheap to iterate has
+    no analogue in wet-lab science where the cost of failure is high.
+  event: ai-math-mathocalypse-trend
+  sources:
+  - label: primary
+    url: https://defensesindepth.bio/quantifying-the-mathocalypse/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50790089
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50791555
