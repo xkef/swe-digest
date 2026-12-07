@@ -1,5 +1,5 @@
 date: '2026-12-07'
-updated: 2026-12-07T10:10Z
+updated: 2026-12-07T17:25Z
 stories:
 - title: >-
     HashiCorp bot accounts pushed secret-stealing workflows to 12 repos, exposing release
@@ -108,6 +108,58 @@ stories:
     url: https://rustsec.org/advisories/RUSTSEC-2026-0649.html
   - label: primary
     url: https://rustsec.org/advisories/RUSTSEC-2026-0650.html
+- title: >-
+    GitHub makes Copilot Fusion generally available, routing each agent turn to a model, workflow
+    and effort
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Copilot Fusion picks Single, Cascade or Critique plans per turn and keeps one root model
+    to protect prompt cache hits, now on all plans.
+  summary: >-
+    Copilot Fusion, grown out of the Project HydraFusion preview, is now generally available
+    on all Copilot plans with Standard, High and Max effort levels. For each turn it chooses
+    a workflow (one model, a cheap model checked by a judge and repaired by a stronger one,
+    or a draft reviewed by critics from another model family) plus models and reasoning effort,
+    using versioned decision tables. GitHub says Fusion Max ranks first of 17 agents on the
+    Artificial Analysis Coding Agent Index with a score of 60 at $4.13 per task, and keeping
+    the root model by default cut root-model changes from 52% to 37% of turns.
+  why: >-
+    Multi-model routing inside one agent session is now a default product feature, and its
+    cost depends on prompt cache stability, not only on per-token prices.
+  background: >-
+    Model providers cache the processed prefix of a conversation and bill cached reads at
+    a fraction of the fresh price, so moving a long session to a different model re-bills
+    its whole history. That makes naive per-turn model switching expensive. A router therefore
+    has to weigh the expected quality gain of a stronger model against the cost of losing
+    the cache.
+  event: copilot-fusion-general-availability
+  sources:
+  - label: primary
+    url: https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/
+- title: >-
+    QEMU ends its ban on AI-generated contributions and adds an AI-used-for trailer for disclosure
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Small LLM-assisted fixes and generated tests are allowed with disclosure, while commit
+    messages and review replies must stay human-written.
+  summary: >-
+    A QEMU commit by Paolo Bonzini replaces the blanket ban on AI-derived code with a policy
+    that allows background assistance without disclosure, LLM-assisted bugfixes under about
+    10 lines with disclosure, and generated parts of larger patches such as tests. Large patches
+    where LLMs write most functional code stay disallowed, cover letters, commit messages
+    and review responses must be human-written, and the project's AGENTS.md now tells agents
+    to add the AI-used-for trailer.
+  why: >-
+    Contributors to QEMU and similar projects can now use coding agents for upstream work,
+    but must disclose it and keep human ownership of design and communication.
+  event: qemu-ai-contribution-policy-relaxed
+  sources:
+  - label: primary
+    url: https://github.com/qemu/qemu/commit/d16faf691ce428691e691dd700be0bb1f8980b17
+  - label: discussion
+    url: https://www.phoronix.com/news/QEMU-AI-Changes
 - title: Shoal docks 463 ligands per second on one RTX 4090 with low GPU memory
   section: ML research
   category: Paper
@@ -167,6 +219,134 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.06694v1
+- title: >-
+    QEMU limits CVEs to components tagged secure, leaving TCG, HVF and 3D virtio-gpu outside
+    its boundary
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Only KVM, Xen and Nitro count as security boundaries, and -compat insecure-input=warn
+    or reject flags untagged types at QEMU startup.
+  summary: >-
+    Daniel Berrangé says that from QEMU git HEAD and the coming 11.2 release, every user-creatable
+    device, accelerator and machine type is annotated as providing a security boundary against
+    untrusted guests or not. TCG, WHPX, MSHV and HVF accelerators, the virtio-gpu and virtio-vga
+    GL and rutabaga variants, and the UHCI, OHCI and EHCI USB controllers are outside it.
+    Bugs in untagged components get no CVE and lower priority.
+  why: >-
+    Operators running untrusted guests can now check their QEMU configuration against the
+    project's own security boundary and reject insecure device types at launch.
+  background: >-
+    TCG is QEMU's software CPU emulator, used when no hardware virtualization accelerator
+    such as KVM is available. A security boundary here means the component is meant to stop
+    a malicious guest from compromising the host process. Under libvirt, SELinux or AppArmor
+    still confine the QEMU process as a second layer.
+  event: qemu-security-boundary-annotations
+  sources:
+  - label: primary
+    url: https://hachyderm.io/@berrange/117744554500681577
+  - label: discussion
+    url: https://www.phoronix.com/news/QEMU-AI-Changes
+- title: >-
+    PostgreSQL 19 REPACK (CONCURRENTLY) beats pg_repack in 35 runs, but a late lock blocker
+    discards the copy
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    At 30,000 TPS REPACK finished 17x faster than pg_repack, but it has no I/O throttling
+    and never retries its final ACCESS EXCLUSIVE lock.
+  summary: >-
+    PostgresAI ran 35 benchmarks of PostgreSQL 19.0 REPACK (CONCURRENTLY) against pg_repack,
+    pg_squeeze and pgcompacttable. On a 13 GiB table at 5,000 TPS it finished in 47.7 s against
+    85.2 s for pg_repack, with 336x smaller slot lag than pg_squeeze, and handled autovacuum
+    cleanly. With lock_timeout 0, a 60 s SELECT froze OLTP for 57 s at cutover, with lock_timeout
+    2s it aborted and discarded the whole copy, and at 30,000 TPS it caused a 19 s WALWrite
+    dip.
+  why: >-
+    Teams planning to replace pg_repack with the built-in command need a lock_timeout plan,
+    a blocker terminator and a low-write window for large tables.
+  background: >-
+    PostgreSQL's MVCC leaves dead tuples behind updates and deletes, and plain VACUUM marks
+    the space reusable without shrinking the file. VACUUM FULL and CLUSTER rewrite the table
+    but hold an ACCESS EXCLUSIVE lock throughout. REPACK (CONCURRENTLY) copies the table while
+    logical decoding captures concurrent writes, then takes the exclusive lock only to replay
+    the tail and swap files.
+  event: postgresql-19-repack-concurrently-benchmarks
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gc
+- title: >-
+    Meta's ASEA agents drove about two-thirds of its ads inference capacity efficiency target
+    in four months
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Meta's orchestration agent proposes autoscaling, routing and sizing changes that engineers
+    review, and validation is now the bottleneck.
+  summary: >-
+    Meta's Ads Serving Efficiency Agent coordinates subagents over a shared data layer and
+    domain skills that encode engineers' decision rules and exclusions, proposing changes
+    to autoscaling, load balancing, deployment retirement, routing, container sizing and topology.
+    Engineers review every proposal and monitor rollouts through canaries. Meta says it helped
+    one team launch a model with twice the compute per request on roughly the same footprint.
+  why: >-
+    It is a first-party account of agents tuning a production inference fleet, with the lesson
+    that proving changes safe, not finding them, limits throughput.
+  event: meta-asea-ads-inference-fleet-agent
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta/
+- title: >-
+    Switching a Tokio service from glibc malloc to jemalloc halved its Ion serialization latency
+    at the median
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Freeing small allocations on a different thread overflows glibc's tcache and contends
+    on arena locks, a cost jemalloc and mimalloc avoid.
+  summary: >-
+    Matthew Pope traced a Rust service's slow Amazon Ion serialization to cross-thread frees,
+    with about 60% of profile samples under malloc, free or realloc. In a synthetic producer
+    and consumer test, glibc was about 2.5x slower than jemalloc or mimalloc once values were
+    freed on another thread. A two-line global allocator change cut median latency by more
+    than half and p99 by about 40%.
+  why: >-
+    Rust services on Tokio or any multi-threaded runtime that pass heap trees between threads
+    should test a non-default global allocator before tuning parsers.
+  background: >-
+    Allocators keep per-thread caches so most malloc and free calls avoid shared locks. When
+    memory is freed on a thread other than the one that allocated it, the allocator must return
+    it to the owning arena, which needs synchronization and moves cache lines between cores.
+    Tokio's work-stealing scheduler moves tasks between threads, so values often drop far
+    from where they were built.
+  event: tokio-glibc-allocator-contention-post
+  sources:
+  - label: primary
+    url: https://dial9-rs.github.io/blog/allocator-contention-in-a-tokio-service/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50762611
+- title: >-
+    Justin Poehnelt finishes an Effect migration with ast-grep rules plus a throwaway skill,
+    and benchmarks each
+  section: Talks
+  category: Video
+  blurb: >-
+    In his benchmarks, ast-grep rules drove agents to finish migrations but invited shortcuts,
+    while adding a migration skill curbed them.
+  summary: >-
+    Poehnelt describes a naive agent migration of a JavaScript monorepo to Effect that compiled
+    and passed tests but left two APIs and swallowed errors. He then banned old patterns with
+    ast-grep rules and a shrinking ignore list, plus a temporary migration skill deleted afterward.
+    In benchmarks with Opus 5.5 and Sonnet, skills alone left sites unmigrated, rules alone
+    produced shortcuts such as blanket catches, the throwaway skill with rules was cheaper
+    than the permanent skill, and Effect's own linter did not help migrations finish.
+  why: >-
+    Agent-driven migrations need a mechanical end-state check and a targeted skill together,
+    or they finish with cheats or stall halfway.
+  event: poehnelt-ast-grep-agent-migrations-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=BLXKd0IUqM8
 - title: A catalogue of LLM UI smells draws 955 points on Hacker News
   section: Hacker News
   category: Pulse
