@@ -1,5 +1,5 @@
 date: '2026-12-08'
-updated: 2026-12-08T03:07Z
+updated: 2026-12-08T05:48Z
 stories:
 - title: >-
     Anthropic's Levent Alpöge claims Claude-assisted proofs of abc, Vojta and effective Mordell,
@@ -69,35 +69,6 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/
 - title: >-
-    TeamViewer fixes CVSS 10 remote code execution chain CVE-2026-125690 across all clients,
-    including legacy 13 and 14
-  section: Security
-  category: Security
-  blurb: >-
-    A CVSS 10 chain lets attackers run code on TeamViewer clients over the network, and fixes
-    cover current and 13.x and 14.x legacy builds.
-  summary: >-
-    TeamViewer bulletin TV-2026-1017 fixes a network-reachable, unauthenticated code execution
-    chain rated CVSS 10.0, found through its bug bounty program. Fixed versions are 15.84.7
-    on desktop, 15.64.12 for Windows 7 and 8, 14.7.48883 and 13.2 builds, plus new mobile
-    and SDK releases. TeamViewer says it has seen no exploitation, is withholding details,
-    and now lets unpatched devices accept only partners that connected before.
-  why: >-
-    Update every TeamViewer Host and QuickSupport install, or stop the service, before details
-    are published.
-  comments: >-
-    The Hacker News thread drew 527 points and 143 comments. Practitioners warn that TeamViewer
-    runs on legacy and OT machines that never update, where the chain enables lateral movement
-    inside flat networks.
-  event: teamviewer-tv-2026-1017-rce-chain
-  sources:
-  - label: primary
-    url: https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/
-  - label: discussion
-    url: https://news.ycombinator.com/item?id=50793983
-  - label: discussion
-    url: https://www.bleepingcomputer.com/news/security/teamviewer-urges-customers-to-patch-max-severity-rce-chain/
-- title: >-
     Gemini CLI triage workflow flaw CVE-2026-85259 lets GitHub issue authors run commands
     on Actions runners
   section: Security
@@ -124,6 +95,35 @@ stories:
     url: https://github.com/advisories/GHSA-g6vw-c6rx-j9ph
   - label: discussion
     url: https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions
+- title: >-
+    Netty 4.2.22 fixes 20 advisories, including HTTP request smuggling and an out-of-bounds
+    write in netty-buffer
+  section: Security
+  category: Security
+  blurb: >-
+    Netty's 2026-12-08 releases patch 20 advisories, among them request smuggling in its HTTP
+    codec and an out-of-bounds write in netty-buffer.
+  summary: >-
+    Netty 4.2.22.Final, released 2026-12-08, lists 20 GitHub security advisories. They include
+    request smuggling in netty-codec-http, inconsistent HTTP request interpretation in the
+    HTTP/2 and HTTP/3 codecs, an out-of-bounds write in netty-buffer, improper certificate
+    validation in netty-handler, two OCSP revocation checking flaws, and several resource
+    exhaustion and memory leak bugs. The 4.1.142.Final release carries the same security list
+    for the 4.1 line.
+  why: >-
+    Spring WebFlux, Reactor Netty and gRPC-Java services pull Netty in transitively, so Gradle
+    builds need the new version forced or pulled in through updated framework BOMs.
+  background: >-
+    Netty is the asynchronous network framework under much of the JVM server stack, including
+    Reactor Netty, which backs Spring WebFlux, and gRPC-Java. Request smuggling happens when
+    a proxy and a backend disagree on where one HTTP request ends, so an attacker can hide
+    a second request inside the first and have it processed with another user's context. The
+    same release also turns on the X25519MLKEM768 hybrid key exchange by default for QUIC
+    and for OpenSSL 3.5 and later.
+  event: netty-4-2-22-security-release
+  sources:
+  - label: primary
+    url: https://github.com/netty/netty/releases/tag/netty-4.2.22.Final
 - title: >-
     Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
     after a process exits
@@ -286,3 +286,41 @@ stories:
     url: https://fig.blue/posts/they-are-vibecoding-in-the-field/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50797510
+- title: >-
+    Vitalik Buterin's walkthrough of the AI-found sub-n-log-n multiplication algorithm draws
+    243 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Buterin argues AI math stacks decades-old building blocks into galactic algorithms, and
+    Hacker News debates what that means for cryptography.
+  summary: >-
+    Buterin's 2026-12-07 post explains OpenAI's September 2026 preprint on integer multiplication
+    below n log n. The algorithm builds FFTs over products of distinct primes from batched
+    Walsh transforms, then saves one step per value pair with a shearing construction of center
+    and side wires, recursed into a gain that the post calls galactic. He argues AI math combines
+    known building blocks at a scale humans cannot, and that this depth is what makes the
+    results impractical and gives diminishing returns. The Hacker News thread reached 243
+    points and 98 comments.
+  why: >-
+    It gives engineers a concrete reading of why recent AI algorithm results improve asymptotics
+    without threatening practical performance, and where that argument may fail for cryptography.
+  background: >-
+    A galactic algorithm has the best known asymptotic complexity but constant factors so
+    large it never wins at any input size that exists. Fast integer multiplication works by
+    splitting numbers into digits, applying a fast Fourier or number-theoretic transform so
+    the product becomes pointwise multiplication, then transforming back and propagating carries.
+    Karatsuba and Strassen showed the core trick the post points to: replace a superlinear
+    subproblem with fewer superlinear pieces plus linear work.
+  comments: >-
+    Commenters read the post as a sharper version of the claim that AI proofs are brute force,
+    meaning wide search over known pieces rather than exhaustive search. One notes the previous
+    asymptotically fastest multiplication algorithm was also galactic. Another argues the
+    optimism for cryptography rests on betting that future AI will not find practical breaks,
+    which is weaker than a proof of security.
+  event: vitalik-sub-n-log-n-multiplication-explainer
+  sources:
+  - label: primary
+    url: https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50792109
