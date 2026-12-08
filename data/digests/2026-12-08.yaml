@@ -1,5 +1,5 @@
 date: '2026-12-08'
-updated: 2026-12-08T17:01Z
+updated: 2026-12-08T21:32Z
 lede: >-
   Shopify and Neon publish measured accounts of agent software factories, and both find specs,
   hooks and human review time set the pace.
@@ -102,6 +102,40 @@ stories:
   - label: primary
     url: https://shopify.engineering/rust
 - title: >-
+    Anthropic's Usage Policy now bans using Claude to develop new ways to break widely used
+    cryptography
+  section: Top stories
+  category: AI
+  blurb: >-
+    Expanded safeguards on Opus 5.5, Fable 5.2 and Mythos 5.2 block cryptanalysis research,
+    even for Cyber Verification Program members.
+  summary: >-
+    From 2026-12-08, Anthropic's Usage Policy prohibits using Claude to develop novel or improved
+    methods to break widely used cryptography, or to solve the mathematical problems its security
+    relies on. The safeguards are live on Claude Opus 5.5, Fable 5.2 and Mythos 5.2, are expected
+    to affect under 0.006% of Opus sessions, and apply to all customers, including the Cyber
+    Verification Program. Adding encryption, fixing outdated cipher suites or weak random
+    seeds, and finding bugs in cryptography code stay allowed, but Anthropic says new cryptography
+    design and overlapping number theory and complexity research may be blocked by mistake.
+  why: >-
+    Engineers and researchers who use Claude near cryptography should expect refusals on attack-style
+    work and can report false positives with /feedback in Claude Code.
+  background: >-
+    Model providers enforce usage policies with classifiers that run beside the model and
+    block or flag requests in a named category, here a new cryptanalysis category. Anthropic's
+    Cyber Verification Program normally relaxes cyber safeguards for vetted security researchers,
+    so applying this rule to its members marks cryptanalysis as stricter than ordinary offensive
+    security work. The change follows the joint statement by Anthropic and OpenAI on the mathematical
+    capabilities of their models.
+  event: anthropic-usage-policy-cryptanalysis-ban
+  sources:
+  - label: primary
+    url: https://claude.com/changelog/cyber-safeguards-cryptanalysis
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50811208
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/8/anthropic/
+- title: >-
     Gemini CLI triage workflow flaw CVE-2026-85259 lets GitHub issue authors run commands
     on Actions runners
   section: Security
@@ -157,6 +191,57 @@ stories:
   sources:
   - label: primary
     url: https://github.com/netty/netty/releases/tag/netty-4.2.22.Final
+- title: >-
+    OpenRouter's 2026 report: agents sent 79% of tokens in November and open-weight models
+    served 78%
+  section: AI
+  category: AI
+  blurb: >-
+    Across 3.13 quadrillion tokens, paid tokens grew 52x while spend grew 8.4x and the blended
+    price per million tokens fell 84%.
+  summary: >-
+    OpenRouter's State of AI 2026 covers 3.13 quadrillion tokens and 209 billion requests
+    from December 2025 through November 2026. Agentic API keys sent 79% of tokens in November,
+    up from 19% a year earlier, averaging 86,200 tokens per request against about 3,500 for
+    human keys, and agentic keys now read over 90% of input tokens from cache. Open-weight
+    models handled 78% of tokens by the week of 2026-11-23, yet closed models still take nearly
+    three quarters of spend.
+  why: >-
+    Agent costs now hinge on cache hit rates, since OpenRouter finds uncached input costs
+    about 8x cached input and output about 28x.
+  comments: The Hacker News thread drew 194 points and 70 comments.
+  event: openrouter-state-of-ai-2026
+  sources:
+  - label: primary
+    url: https://openrouter.ai/state-of-ai/2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50810899
+  - label: discussion
+    url: https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026
+- title: >-
+    Google releases Nano Banana 3, an image model that splits images into layers and outputs
+    SVG with editable text
+  section: AI
+  category: AI
+  blurb: >-
+    The model isolates objects by tap or prompt, makes transparent backgrounds, upscales to
+    8K, and ships in the Gemini API paid tier.
+  summary: >-
+    Nano Banana 3 identifies individual objects so one can be edited while the rest of the
+    scene stays intact, splits a flat image into background, object and text layers, and recolors
+    objects by hex code. Through the API it can return SVG output with live editable text,
+    and it renders natively at 1K and 2K with upscaling to 4K and 8K. Every output carries
+    a SynthID watermark and C2PA Content Credentials.
+  why: >-
+    Developers can request layered and vector assets from the Gemini API instead of post-processing
+    flat generated images.
+  comments: The Hacker News launch thread drew 642 points and 326 comments.
+  event: nano-banana-3-release
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50810966
 - title: >-
     APM 0.40.0 adds a pi target, an offline apm list inventory and stops writing resolved
     MCP secrets into configs
@@ -236,6 +321,29 @@ stories:
   - label: primary
     url: https://supabase.com/blog/scoped-access-for-supabase-mcp
 - title: >-
+    Google's BugFixAgent reverts each fix to prove its new regression test fails, and learns
+    from reviewed lessons
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Google's Gemini agent turns security findings and crash reports into patches, gated by
+    bidirectional tests, a lesson store and team rules files.
+  summary: >-
+    BugFixAgent's submission gate runs static analysis, an independent critic in a clean context,
+    a build, and the new test with the fix applied and reverted, rejecting tests that pass
+    both ways as vacuous. Lessons drafted from run traces are deduplicated and approved by
+    engineers before agents retrieve them by defect class, and one entry cut a bug from 17
+    minutes and nine submissions to under five minutes and one. Teams bind markdown rules
+    files under 1,500 words to path prefixes, which cut a packet-handling fix from 17 to 3.5
+    minutes, and every patch still needs team code review.
+  why: >-
+    Reverting the fix to check that the generated test fails is a cheap gate any agent harness
+    can add against tests that prove nothing.
+  event: google-bugfixagent
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/topics/systems/bugfixagent-uses-gemini-to-automate-patch-remediation-at-scale/
+- title: >-
     Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
     after a process exits
   section: Developer tools
@@ -291,6 +399,24 @@ stories:
   sources:
   - label: primary
     url: https://huggingface.co/blog/ssh-post-quantum
+- title: >-
+    snacks.nvim 2.32.0 adds Snacks.bufdelete.invisible() and a terminal focus() method
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    folke's plugin collection also stops flicker when closing several buffers and makes LSP
+    keymaps respect registration order.
+  summary: >-
+    snacks.nvim 2.32.0, released 2026-12-08, adds Snacks.bufdelete.invisible() and a focus()
+    method for smarter terminal toggling. Fixes make bufdelete ignore DiagnosticChanged, which
+    caused major flickering when closing buffers, make LSP keymaps respect registration order
+    for the same mode and lhs, and use Neovim's new URI API when available.
+  why: >-
+    LazyVim users pick up the flicker fix on update and gain an API to clean up hidden buffers.
+  event: snacks-nvim-2-32-0-release
+  sources:
+  - label: primary
+    url: https://github.com/folke/snacks.nvim/releases/tag/v2.32.0
 - title: >-
     JDK 28 discontinues the primitive patterns preview, and EA build 27 no longer compiles
     code that uses it
@@ -375,6 +501,33 @@ stories:
     url: https://social.kernel.org/notice/BDDyh3YgtdHtwSqCZs
   - label: discussion
     url: https://www.phoronix.com/news/Linux-500p-Security-Fixes
+- title: >-
+    macOS 27.3 breaks related-file access, so sandboxed apps cannot open SQLite WAL and SHM
+    files in protected folders
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    From beta 2 through the RC, NSFileCoordinator no longer grants a sandboxed app the WAL
+    and SHM files beside a SQLite database it may open.
+  summary: >-
+    Developer Ron Elemans reports that from macOS 27.3 beta 2 through the RC, NSFileCoordinator
+    with NSFilePresenter can no longer open a SQLite file's WAL and SHM companions in protected
+    folders, though it worked in beta 1 and earlier releases. Granting Files and Folders or
+    Full Disk Access does not fix the API, although the app can then read the files directly.
+    The API still works in less protected folders and in the developer's own containers.
+  why: >-
+    Sandboxed Mac apps that open user SQLite databases in WAL mode may have to ask for whole-directory
+    access through an open panel until Apple fixes this.
+  background: >-
+    In WAL mode SQLite keeps uncommitted pages in a -wal file and a shared-memory index in
+    a -shm file next to the database, and it needs both to open it. The macOS App Sandbox
+    grants access only to the file a user picks, so Apple's related file access API lets an
+    NSFilePresenter claim sidecar files that share the picked file's name.
+  thread: f-0225
+  event: macos-27-3-related-files-regression
+  sources:
+  - label: primary
+    url: https://mjtsai.com/blog/2026/12/08/related-files-access-regression-in-macos-27-3/
 - title: >-
     SeaweedFS 4.57 merges seaweed-block, adds S3 bucket notifications and replicates message
     queue partitions
@@ -728,3 +881,28 @@ stories:
     url: https://news.ycombinator.com/item?id=50792816
   - label: discussion
     url: https://news.ycombinator.com/item?id=50796504
+- title: >-
+    Account of Knuth's lecture 'Claude and The Art of Computer Programming' draws 504 points
+    on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Knuth described AI-found errata in TAOCP and agents answering his open research problems,
+    and said recent models rival his best student.
+  summary: >-
+    A LessWrong account of Donald Knuth's annual Christmas lecture says he traced his move
+    from scorning LLMs to receiving hundreds of AI-assisted error reports, a fundamental error
+    found in one of his proofs, and unprompted answers to chapter-end research problems. An
+    attendee quotes Knuth saying that after September 1 it became hard to distinguish the
+    work from the best graduate student he ever had, while he still does not use AI himself.
+    The Hacker News thread drew 504 points and 376 comments, and the recording stays private
+    until Stanford posts it.
+  why: >-
+    One of computing's most careful authors now treats agent-found errors and solutions as
+    routine input to his work.
+  event: knuth-claude-christmas-lecture-2026
+  sources:
+  - label: primary
+    url: https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50809071
