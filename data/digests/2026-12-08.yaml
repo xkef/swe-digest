@@ -1,0 +1,288 @@
+date: '2026-12-08'
+updated: 2026-12-08T03:07Z
+stories:
+- title: >-
+    Anthropic's Levent Alpöge claims Claude-assisted proofs of abc, Vojta and effective Mordell,
+    with no proofs released
+  section: Top stories
+  category: AI
+  blurb: >-
+    An Anthropic mathematician says he and a colleague used Claude to prove abc, Vojta and
+    effective Mordell, but no proofs are public yet.
+  summary: >-
+    On 2026-12-07 Levent Alpöge posted that he and an anonymous colleague, working heavily
+    with Claude, obtained abc over number fields, effective Roth, effective Mordell, Vojta's
+    conjecture, effective Zilber-Pink for mixed Shimura varieties and a new proof of ERH,
+    Artin and Dedekind. He says the key step was finding the right definition, that a write-up
+    will be out soon, and for now links only a statements file. Hacker News commenters who
+    read the linked Lean files report that they hold statements but no proofs.
+  why: >-
+    This is the largest AI-assisted mathematics claim to date, but nothing can be checked
+    until the proofs appear, so treat it as unverified.
+  background: >-
+    The abc conjecture says that for coprime a + b = c, c is rarely much larger than the product
+    of the distinct primes dividing abc. Many results in Diophantine equations follow from
+    it. Shinichi Mochizuki's claimed proof is disputed over its Corollary 3.12, and most number
+    theorists do not accept it. Vojta's conjecture is broader still and implies abc and many
+    finiteness results. Alpöge's claim follows the Lean proof of GRH that Anthropic staff
+    posted on 2025-11-25.
+  comments: >-
+    The Hacker News thread reached 120 points and 48 comments within hours. A commenter lists
+    more claims in the Lean files, including uniform Mordell and Serre's uniformity, and another
+    notes that the files contain zero proofs. Others say the post may be meant to secure priority.
+  event: alpoge-claude-abc-vojta-proofs-claim
+  sources:
+  - label: primary
+    url: https://twitter.com/__alpoge__/status/2130080183470411888
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50802204
+  - label: discussion
+    url: https://www.techmeme.com/261207/p65#a261207p65
+- title: >-
+    Azure API Management flaw CVE-2026-139934 was exploited to steal secrets, and CISA lists
+    it as known exploited
+  section: Top stories
+  category: Security
+  blurb: >-
+    Attackers pulled secrets, named values and tokens from Azure API Management Classic instances,
+    and every user is told to rotate them.
+  summary: >-
+    Norway's NSM says an unknown actor went after access tokens, secrets and named values
+    in Azure API Management, hitting Equinor and Skagerak Energi among others. NSM tells every
+    APIM user to assume its secrets are exposed and to rotate them, and to check the gateway's
+    RuntimeVersion: 0.52.x is patched from build 31936 and 0.53.x from build 31938. Microsoft
+    has mitigated the flaw on the service side and says v2 and Consumption tiers are not affected.
+    CISA added it to KEV with a 2026-12-07 federal deadline.
+  why: >-
+    If you ran APIM Classic, rotate every secret in it and in the Key Vault entries it references,
+    then audit what those credentials reach.
+  background: >-
+    Azure API Management is a managed API gateway. Its Named Values store configuration and
+    secrets that policies inject into upstream calls, so a gateway compromise exposes credentials
+    for many backends at once. CISA's Known Exploited Vulnerabilities catalog lists flaws
+    with evidence of active exploitation and sets patch deadlines for US federal agencies.
+  event: azure-apim-cve-2026-139934-exploitation
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://nsm.no/aktuelt/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/
+- title: >-
+    TeamViewer fixes CVSS 10 remote code execution chain CVE-2026-125690 across all clients,
+    including legacy 13 and 14
+  section: Security
+  category: Security
+  blurb: >-
+    A CVSS 10 chain lets attackers run code on TeamViewer clients over the network, and fixes
+    cover current and 13.x and 14.x legacy builds.
+  summary: >-
+    TeamViewer bulletin TV-2026-1017 fixes a network-reachable, unauthenticated code execution
+    chain rated CVSS 10.0, found through its bug bounty program. Fixed versions are 15.84.7
+    on desktop, 15.64.12 for Windows 7 and 8, 14.7.48883 and 13.2 builds, plus new mobile
+    and SDK releases. TeamViewer says it has seen no exploitation, is withholding details,
+    and now lets unpatched devices accept only partners that connected before.
+  why: >-
+    Update every TeamViewer Host and QuickSupport install, or stop the service, before details
+    are published.
+  comments: >-
+    The Hacker News thread drew 527 points and 143 comments. Practitioners warn that TeamViewer
+    runs on legacy and OT machines that never update, where the chain enables lateral movement
+    inside flat networks.
+  event: teamviewer-tv-2026-1017-rce-chain
+  sources:
+  - label: primary
+    url: https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50793983
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/teamviewer-urges-customers-to-patch-max-severity-rce-chain/
+- title: >-
+    Gemini CLI triage workflow flaw CVE-2026-85259 lets GitHub issue authors run commands
+    on Actions runners
+  section: Security
+  category: Security
+  blurb: >-
+    Crafted GitHub issues could run commands in Gemini CLI triage workflows, and the advisory
+    maps to no package, so scanners miss it.
+  summary: >-
+    GHSA-g6vw-c6rx-j9ph, CVSS 4.0 score 10.0, covers code injection in automated triage workflows
+    of Gemini CLI and the run-gemini-cli action before 2026-05-12, triggered by crafted issue
+    content. StepSecurity shows that the old workflow let the agent read .git/config, where
+    actions/checkout had stored credentials. The fixes add persist-credentials: false across
+    workflow files. The advisory lists no package, so Dependabot raises no alert.
+  why: >-
+    Search your repos for copied Gemini triage workflows, disable checkout credential persistence
+    and shell tools, and rotate any secrets those runners held.
+  background: >-
+    Coding agents in CI read untrusted text such as issue bodies. Prompt injection can then
+    steer the agent's tools toward whatever credentials sit on the runner. actions/checkout
+    persists a Git token for later steps unless told not to.
+  event: gemini-cli-triage-cve-2026-85259
+  sources:
+  - label: primary
+    url: https://github.com/advisories/GHSA-g6vw-c6rx-j9ph
+  - label: discussion
+    url: https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions
+- title: >-
+    Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
+    after a process exits
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    KDE's Kwi terminal, built on Ghostty's libghostty-vt, speeds up text rendering and large
+    pastes and keeps tabs open after a process dies.
+  summary: >-
+    Kwi 0.2.0 adds options for bold or intense text and hiding the scrollbar, supports Konsole
+    faint colors, and colors the cursor to match the cell. It sends fewer mouse motion events
+    and renders multi-colored ligatures correctly. Tabs now stay open when their process is
+    killed. Flatpak builds move to libghostty-vt 1.0.2 and Zig 0.17.1.
+  why: >-
+    Kwi is the first desktop-native terminal on libghostty-vt to reach a second release, showing
+    the library can serve terminals beyond Ghostty itself.
+  background: >-
+    libghostty-vt is the terminal emulation core of Ghostty, split out as a library. Other
+    apps can embed it to parse escape sequences and keep terminal state while drawing their
+    own UI.
+  event: kwi-0-2-0-release
+  sources:
+  - label: primary
+    url: https://blogs.kde.org/2026/12/07/kwi-0.2.0/
+  - label: discussion
+    url: https://www.phoronix.com/news/Kwi-0.2-Released
+- title: >-
+    SeaweedFS 4.57 merges seaweed-block, adds S3 bucket notifications and replicates message
+    queue partitions
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    SeaweedFS 4.57 imports the seaweed-block storage project, adds S3 bucket notifications
+    over its message queue and live mount takeover.
+  summary: >-
+    SeaweedFS 4.57 imports seaweed-block v1.1 with its history and adds S3 bucket notification
+    configuration that publishes events to message queue topics and webhooks. Its message
+    queue now replicates each partition to a follower and enforces topic retention. Mounts
+    can take over a live mount without unmounting. The S3 API adds GetPart, SSE-KMS fixes
+    and fails closed on directory marker lock checks, and Iceberg maintenance applies deletion
+    vectors.
+  why: >-
+    If you run SeaweedFS, you get S3 event notifications and safer mount upgrades, but review
+    the many S3 and KMS behavior changes before upgrading.
+  event: seaweedfs-4-57-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.57
+- title: >-
+    ParadeDB makes text search up to 8x faster under 1,000 updates per second with a shared
+    memory segment cache
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    ParadeDB caches indexed mutable segments in Postgres shared memory, lifting phrase search
+    8x while holding about 1,000 updates per second.
+  summary: >-
+    ParadeDB's first design flushed a one-document segment on every commit and topped out
+    under 800 updates per second. Its second stored ctids in mutable segments and indexed
+    them at query time, which hit 1,000 updates per second but cut reads about 10%. Version
+    0.27.2 adds an incremental shared-memory cache of those indexed segments, and phrase queries
+    rose from 4.9 to 41.4 per second. The post notes that other search speedups shipped in
+    the same release.
+  why: >-
+    It shows a practical LSM-style way to keep read-after-write search inside Postgres without
+    putting index building on the write path.
+  event: paradedb-shared-memory-segment-cache
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gh
+- title: >-
+    Christophe Pettus finds a failed PostgreSQL TLS reload keeps the old config while SHOW
+    reports the new values
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Christophe Pettus tests all PostgreSQL ssl parameters and shows a failed reload keeps
+    the old TLS config while SHOW reports the new one.
+  summary: >-
+    Testing PostgreSQL 18.7 and 19.0, Pettus shows that every reload rebuilds the whole TLS
+    configuration. If any step fails, the server keeps the previous one, yet SHOW and pg_settings
+    report the new values and only the log tells the truth. He finds PostgreSQL never warns
+    about expired certificates, that libpq's default sslmode=prefer silently falls back to
+    cleartext when verification fails, and that keys in PGDATA leak into every pg_basebackup.
+  why: >-
+    Check server logs after any TLS reload, move keys out of PGDATA, and set clients to verify-full
+    with hostssl rules.
+  event: pettus-postgres-ssl-gucs
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gi
+- title: >-
+    Meta gives Velox to the Linux Foundation, which plans a vendor-neutral Velox Foundation
+  section: Markets and companies
+  category: Markets
+  blurb: >-
+    Meta hands its Velox execution engine to the Linux Foundation, which plans a vendor-neutral
+    Velox Foundation for the wider ecosystem.
+  summary: >-
+    Meta says the Linux Foundation has accepted Velox, its open-source unified execution engine
+    released in 2022, and will launch a Velox Foundation. The foundation will host the projects,
+    drive convergence on their interfaces and provide governance. Meta says hundreds of engineers
+    have contributed and dozens of organizations deploy Velox.
+  why: >-
+    Teams building on Velox, such as Presto and Spark accelerators, get neutral governance
+    instead of depending on Meta's roadmap.
+  background: >-
+    Velox is a C++ library of vectorized query operators, expressions and memory management.
+    Query engines embed it so they do not each rebuild the execution layer, an approach Meta
+    calls composable data management.
+  event: velox-linux-foundation-contribution
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/07/open-source/meta-is-contributing-velox-to-the-linux-foundation/
+- title: >-
+    Edera's Ariadne Conill explains object capabilities that keep OAuth tokens away from AI
+    agents
+  section: Videos
+  category: Video
+  blurb: >-
+    Edera's Ariadne Conill explains object capabilities that hold an agent's OAuth token in
+    a broker and allow only approved API calls.
+  summary: >-
+    In an InfoQ interview, Conill describes a broker that holds credentials such as an OAuth
+    token inside a capability object. The agent calls only the API routes that capability
+    permits and can never read the token. Parents hand sub-agents narrowed capabilities, and
+    the broker runs on the same host, adding a few milliseconds. Reference tools capsudo and
+    capcurl implement the protocol, and a CAPMCP layer for MCP servers is in progress.
+  why: >-
+    It offers a concrete pattern to stop prompt-injected agents from leaking tokens: scope
+    each credential to specific API calls, then cut off general network access.
+  event: edera-ocap-bounded-authority-agents
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=vJNrnBdIqfg
+- title: >-
+    Reef conservationists building their own tools with coding agents draws 460 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A post on reef conservationists building their own field software with coding agents draws
+    460 points and 269 comments on Hacker News.
+  summary: >-
+    Nathan of fig.blue reports from Reef Futures that field workers with no coding background
+    use AI agents to build coral annotation tools and fundraising sites, and to run published
+    classifiers on dive footage. He argues that a system of record with a good API matters
+    more as users build their own interfaces. The Hacker News thread reached 460 points and
+    269 comments.
+  why: >-
+    Users now route around missing features by building their own front ends, so a clean API
+    is the product they actually consume.
+  comments: >-
+    Retool's founder describes an Army Corps of Engineers worker who replaced paper sea turtle
+    dredging reports with a vibe-coded mobile CRUD app. Others compare the trend to VBA, Access
+    and shadow IT, and warn of conflicting copies of data like spreadsheet sprawl.
+  event: vibecoding-in-the-field-hn
+  sources:
+  - label: primary
+    url: https://fig.blue/posts/they-are-vibecoding-in-the-field/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50797510
