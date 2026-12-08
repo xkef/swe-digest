@@ -1,5 +1,8 @@
 date: '2026-12-08'
-updated: 2026-12-08T12:02Z
+updated: 2026-12-08T17:01Z
+lede: >-
+  Shopify and Neon publish measured accounts of agent software factories, and both find specs,
+  hooks and human review time set the pace.
 stories:
 - title: >-
     Anthropic's Levent Alpöge claims Claude-assisted proofs of abc, Vojta and effective Mordell,
@@ -68,6 +71,36 @@ stories:
     url: https://nsm.no/aktuelt/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/
+- title: >-
+    Shopify rewrote its Storefront Renderer from Ruby to Rust in 90 days with an agent factory,
+    halving CPU use
+  section: Top stories
+  category: Engineering post
+  blurb: >-
+    Shopify's agent fleet merged nearly 20,000 PRs in 90 days to replace its Ruby storefront
+    renderer, now serving at half the CPU.
+  summary: >-
+    Shopify says its Rust Storefront Renderer has served tens of billions of daily requests
+    since Black Friday at half the CPU utilization and half the median response time of the
+    Ruby version. Agents worked a backlog of language-agnostic JSON request specs, imported
+    from Ruby tests and discovered by differential replay, merging nearly 20,000 PRs at about
+    1.4 million changed lines a week. Each PR needed every spec to pass, a review by a second
+    agent on a different model, and a code checker whose classifier blocks reimplemented Ruby
+    routines, while Envoy moved traffic between renderers path by path and shop by shop.
+  why: >-
+    It is a detailed account of a production rewrite driven by agents, showing that executable
+    behavior specs and blocking checks, not prompts, made the speed safe.
+  background: >-
+    The Strangler Fig pattern replaces a system gradually by routing slices of traffic to
+    the new implementation while the old one keeps serving the rest. Differential testing
+    sends the same input to two implementations and treats any output difference as a bug
+    in one of them. Shopify's Liquid template VM was already Rust inside the Ruby process,
+    but every read of shop data crossed a foreign function interface into Ruby, which Ruby's
+    YJIT compiler could not optimize.
+  event: shopify-storefront-renderer-rust-rewrite
+  sources:
+  - label: primary
+    url: https://shopify.engineering/rust
 - title: >-
     Gemini CLI triage workflow flaw CVE-2026-85259 lets GitHub issue authors run commands
     on Actions runners
@@ -155,6 +188,54 @@ stories:
   - label: primary
     url: https://github.com/microsoft/apm/releases/tag/v0.40.0
 - title: >-
+    Neon's murmur software factory merged 187 storage PRs in a month, with review taking 69%
+    of token spend
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Neon's murmur factory merged 187 storage PRs in a month, but inter-agent review ate 69%
+    of tokens and humans stayed the bottleneck.
+  summary: >-
+    John Spray ran murmur, a factory of project-owning raven agents, a scored work pool and
+    fresh per-task workers on about 20 cloud dev boxes, against Neon's pageserver, safekeepers
+    and storage controller. It merged 187 PRs and brought 4 projects to code-complete, but
+    one PR went through 41 review rounds and on one day 62 open PRs waited on a person. Moving
+    the main loop from a long agent conversation into Python cut loop and idle PR overhead
+    about 85%, and PR budgets, batched one-click Slack questions and push hooks now protect
+    reviewer time.
+  why: >-
+    It gives measured costs and failure modes for running a coding agent factory against a
+    shared production repository with human review.
+  event: neon-murmur-storage-software-factory
+  sources:
+  - label: primary
+    url: https://neon.com/blog/we-let-a-software-factory-work-on-database-storage-for-a-month
+- title: >-
+    Supabase MCP can be scoped to chosen projects, inherit the user's role and ask before
+    destructive SQL
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Supabase MCP connections can now be limited to chosen projects, inherit the connecting
+    user's role, and ask before destructive SQL.
+  summary: >-
+    Supabase OAuth apps gain two public alpha settings that restrict an agent to selected
+    projects and cap it at the permissions of the teammate who connected it, with role changes
+    applied on the next request. Supabase MCP now uses MCP elicitations to ask for confirmation
+    before SQL it flags as destructive and before creating paid projects or branches, and
+    sends Edge Function secrets through the dashboard so they never pass through the agent.
+  why: >-
+    Teams can give coding agents database access per project and per role instead of an organization-wide
+    token.
+  background: >-
+    MCP elicitations are a Model Context Protocol feature that lets a server pause a tool
+    call and ask the user a question through the agent's client. Before this change, an agent
+    connected to Supabase over OAuth could reach every project the authorizing account could.
+  event: supabase-mcp-scoped-access
+  sources:
+  - label: primary
+    url: https://supabase.com/blog/scoped-access-for-supabase-mcp
+- title: >-
     Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
     after a process exits
   section: Developer tools
@@ -240,6 +321,31 @@ stories:
   - label: primary
     url: https://inside.java/2026/12/08/quality-heads-up/
 - title: >-
+    Google releases Anneal in alpha to verify Rust programs, including unsafe code, against
+    Lean 4 proofs
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Google's alpha Anneal checks Rust code, including unsafe code, against Lean 4 specifications
+    and proofs, and lists what it trusts.
+  summary: >-
+    Anneal takes a Rust program, a specification and a proof, validates them against each
+    other alongside compilation, and reports unmet proof obligations as Rust-oriented diagnostics.
+    It emits an audit log of its trusted computing base, the code and assumptions it relies
+    on, and is installed as cargo-anneal from crates.io. The project calls itself alpha quality
+    and not yet a trustworthy oracle for correctness.
+  why: >-
+    Rust teams get a cargo-integrated path to prove properties of unsafe code beyond what
+    the borrow checker guarantees.
+  background: >-
+    Lean 4 is a theorem prover and programming language in which proofs are checked mechanically
+    by a small kernel. Rust's type system proves memory safety only for safe code, so unsafe
+    blocks and functional correctness have relied on tests and review.
+  event: google-anneal-rust-lean-verification
+  sources:
+  - label: primary
+    url: https://anneal.rs/
+- title: >-
     Greg Kroah-Hartman: Linux security fixes rose 500% in 2026, with bug fixes up 200% and
     accepted changes up 40%
   section: Linux and kernel
@@ -322,6 +428,55 @@ stories:
   - label: primary
     url: https://postgr.es/p/9Gk
 - title: >-
+    DuckDB 2.0.1 adds signed third-party extension repositories registered with CREATE EXTENSION
+    REPOSITORY
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    DuckDB 2.0.1 lets anyone host signed extension repositories that users pin by hostname
+    with CREATE EXTENSION REPOSITORY.
+  summary: >-
+    Registering a host makes DuckDB fetch .well-known/duckdb-extension-repo.json, pin the
+    RSA public keys it lists, and verify extension signatures on every INSTALL and LOAD. Publishers
+    sign each platform build with a 2048-bit RSA key and should publish key fingerprints through
+    a separate channel. Repositories must be public HTTPS endpoints for now, with authenticated
+    private repositories planned.
+  why: >-
+    Teams can distribute internal or commercial DuckDB extensions with signature checks instead
+    of disabling verification or upstreaming them.
+  background: >-
+    DuckDB extensions are native shared libraries loaded into the database process, so an
+    unsigned extension can run arbitrary code. Until now they came from the core repository
+    or the community extensions repository, or required allowing unsigned extensions.
+  event: duckdb-third-party-extension-repositories
+  sources:
+  - label: primary
+    url: https://duckdb.org/2026/12/08/create-extension-repository.html
+- title: >-
+    Cloudflare raises R2 Standard storage to $0.0185 per GB-month in 2027 and keeps egress
+    free
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Cloudflare R2 Standard storage rises from $0.015 to $0.0185 per GB-month in 2027, while
+    egress and operation prices stay the same.
+  summary: >-
+    New pay-as-you-go R2 subscriptions pay $0.0185 per GB-month from 2027-01-01, existing
+    ones move on 2027-03-15, and contract customers keep their rates until renewal. Infrequent
+    Access storage, operation prices and free egress do not change, citing rising hardware
+    costs. Cloudflare also offers reserved bandwidth in 100 Gbps increments and higher limits
+    above the default 100 Gbps.
+  why: >-
+    Storage-heavy R2 users face a 23% storage price rise and should rerun cost comparisons
+    with S3-compatible alternatives.
+  comments: The Hacker News thread had 84 points and 44 comments at collection time.
+  event: cloudflare-r2-pricing-2027
+  sources:
+  - label: primary
+    url: https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50809372
+- title: >-
     ParadeDB makes text search up to 8x faster under 1,000 updates per second with a shared
     memory segment cache
   section: Engineering posts
@@ -365,6 +520,29 @@ stories:
   - label: primary
     url: https://postgr.es/p/9Gi
 - title: >-
+    Honeycomb: stacked ingest optimizations made its service brittle, causing a 52-minute
+    US ingest outage
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Honeycomb's postmortem finds a month of ingest optimizations raised per-pod load until
+    one Kafka client change tipped US ingest over.
+  summary: >-
+    On 2026-11-25 Honeycomb's US ingest had 42 minutes of severe degradation and then 10 minutes
+    fully off, rejecting 40% to 50% of events at one point, with data lost for clients without
+    retries. A feature-flagged Kafka producer buffering change looked like the trigger, but
+    memory growth outran load shedding, and garbage collection and lock contention took pods
+    out until the team cut ingest at the load balancer. The review concludes that November's
+    soak-tested optimizations raised the baseline load each instance carried before autoscaling,
+    and Honeycomb paused ingest feature work to rework overload management.
+  why: >-
+    It shows how efficiency work that passes load tests can remove the headroom that load
+    shedding and autoscaling depend on.
+  event: honeycomb-ingest-outage-2026-11-25
+  sources:
+  - label: primary
+    url: https://www.honeycomb.io/blog/incident-report-ingestion-outage
+- title: >-
     Meta gives Velox to the Linux Foundation, which plans a vendor-neutral Velox Foundation
   section: Markets and companies
   category: Markets
@@ -387,6 +565,28 @@ stories:
   sources:
   - label: primary
     url: https://engineering.fb.com/2026/12/07/open-source/meta-is-contributing-velox-to-the-linux-foundation/
+- title: >-
+    Databricks' Ankit Mathur branches databases, agent memory and sandbox files so agents
+    test fixes in parallel
+  section: Talks
+  category: Video
+  blurb: >-
+    Databricks branches databases, agent memory and sandbox file systems so parallel agents
+    can test fixes against a copy of production.
+  summary: >-
+    Mathur describes branching a whole data platform, including tables, compute and governance,
+    so agents can rerun broken pipelines and test several hypotheses without touching production.
+    Agent conversation state and memory sit in copy-on-write Neon Postgres branches, so a
+    branch can propose a memory that is merged back only if it generalizes. A branchable file
+    system with a local cache synced to remote storage lets a forked sandbox start with the
+    parent agent's notes and scripts.
+  why: >-
+    It argues that agent teams need branchable state across storage, memory and files, and
+    moving verification after merge, rather than more unit tests.
+  event: databricks-mathur-branchable-agent-infra-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=1KedACPCONk
 - title: >-
     Edera's Ariadne Conill explains object capabilities that keep OAuth tokens away from AI
     agents
