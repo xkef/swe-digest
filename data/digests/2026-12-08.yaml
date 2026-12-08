@@ -1,5 +1,5 @@
 date: '2026-12-08'
-updated: 2026-12-08T05:48Z
+updated: 2026-12-08T12:02Z
 stories:
 - title: >-
     Anthropic's Levent Alpöge claims Claude-assisted proofs of abc, Vojta and effective Mordell,
@@ -125,6 +125,36 @@ stories:
   - label: primary
     url: https://github.com/netty/netty/releases/tag/netty-4.2.22.Final
 - title: >-
+    APM 0.40.0 adds a pi target, an offline apm list inventory and stops writing resolved
+    MCP secrets into configs
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Microsoft's agent config manager now inventories every skill, hook and MCP server offline
+    and stops writing resolved secrets into configs.
+  summary: >-
+    APM 0.40.0, released 2026-12-08, makes apm list an offline inventory of every skill, agent,
+    instruction, hook, plugin and MCP server per detected harness, with package, pin and lock
+    state and a versioned JSON output. It adds a target for the pi coding agent that deploys
+    skills to .agents/skills, prompts to .pi/prompts and MCP servers to .pi/mcp.json. Claude
+    Code user scope now gets ${VAR} references instead of values, Antigravity project configs
+    never receive environment-resolved values, and non-interactive installs no longer fill
+    required MCP variables from other environment variables.
+  why: >-
+    Teams that let APM write ~/.claude.json or a committed .agents/mcp_config.json should
+    rerun apm install and rotate any token that landed in those files.
+  background: >-
+    Agent Package Manager (APM) treats coding-agent configuration as dependencies: an apm.yml
+    declares skills, prompts, instructions, hooks and MCP servers, and a lock file pins their
+    exact versions for each harness such as Claude Code, Copilot or Cursor. Earlier releases
+    added org policy enforcement and exact ref requirements. The secret handling change matters
+    because MCP server entries often carry API tokens, and harness config files are easy to
+    sync or commit by accident.
+  event: apm-0-40-0-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.40.0
+- title: >-
     Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
     after a process exits
   section: Developer tools
@@ -151,6 +181,95 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Kwi-0.2-Released
 - title: >-
+    Hugging Face rotates hf.co, Spaces and Jobs SSH host keys on 2026-12-09 and adds ML-DSA-44
+    hybrid keys
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Git over SSH to hf.co, Spaces and Jobs will show a changed host key warning after 09:00
+    UTC on 2026-12-09 unless known_hosts is updated.
+  summary: >-
+    At 09:00 UTC on 2026-12-09 Hugging Face replaces the SSH host keys of hf.co, ssh.hf.space
+    and ssh.hf.jobs, adding an ssh-mldsa44-ed25519 host key to each set, and stops accepting
+    SHA-1 ssh-rsa signatures. The mlkem768x25519-sha256 key exchange has been live since 2026-12-03,
+    users can register ssh-mldsa44-ed25519 account keys since 2026-12-07, and DSA keys are
+    no longer accepted. The post publishes the new fingerprints and known_hosts lines and
+    tells CI to pin old and new keys side by side through the cutover.
+  why: >-
+    CI jobs that pin Hugging Face host keys will fail at the cutover unless the new known_hosts
+    lines are added beforehand, and ssh-keyscan should not be used to fetch them.
+  background: >-
+    An SSH host key proves the server's identity, so clients that pinned the old key refuse
+    to connect when it changes, which is why rotations need published fingerprints. Hybrid
+    key exchange such as mlkem768x25519-sha256 combines ML-KEM with X25519 and stays secure
+    while either part holds, and Hugging Face notes it has been the OpenSSH default since
+    10.0. Hybrid signature keys such as ssh-mldsa44-ed25519 need OpenSSH 10.6 or later, and
+    older clients ignore those known_hosts lines.
+  followup: Host key cutover at 2026-12-09 09:00 UTC.
+  event: hugging-face-ssh-post-quantum-host-key-rotation
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/ssh-post-quantum
+- title: >-
+    JDK 28 discontinues the primitive patterns preview, and EA build 27 no longer compiles
+    code that uses it
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Code using primitive type patterns in instanceof and switch no longer compiles on JDK
+    28 EA build 27, and stale artifacts need clean rebuilds.
+  summary: >-
+    The OpenJDK Quality Group says JDK 28 drops the primitive patterns preview first shipped
+    as JEP 455 in JDK 23, and early-access build 27, released 2026-12-04, no longer contains
+    it. Bytecode compiled with the preview on JDK 28 build 26 or earlier may still run on
+    build 27, so projects must rebuild cleanly through their dependency hierarchy. Project
+    Amber pulled the feature because Valhalla's work on value types may change how primitive
+    conversions work, and constant patterns may preview instead.
+  why: >-
+    Anyone testing JDK 28 early-access builds with --enable-preview must remove primitive
+    patterns and rebuild every artifact compiled with an earlier build 28.
+  background: >-
+    Java preview features are complete but unfinalized language features that compile only
+    with --enable-preview, and their class files run only on the same feature release that
+    produced them. Primitive patterns would have let instanceof and switch test whether a
+    value converts losslessly, for example matching an int as a float, or a long record component
+    as an int. Record patterns with exactly matching primitive component types were finalized
+    in JDK 21 and keep working.
+  event: jdk-28-primitive-patterns-preview-removed
+  sources:
+  - label: primary
+    url: https://inside.java/2026/12/08/quality-heads-up/
+- title: >-
+    Greg Kroah-Hartman: Linux security fixes rose 500% in 2026, with bug fixes up 200% and
+    accepted changes up 40%
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Greg Kroah-Hartman counts 40% more accepted kernel changes, 200% more bug fixes and 500%
+    more security fixes in 2026 than in 2025.
+  summary: >-
+    In a slide from his OSS Japan keynote, shared on social.kernel.org, stable maintainer
+    Greg Kroah-Hartman compares 2026 with 2025: accepted changes up 40%, bug fixes up 200%
+    and security fixes up 500%. He tells maintainers and reviewers that they are not imagining
+    it and that it has been a rough year. Phoronix reports the keynote, titled Linux in the
+    Land of LLMs, is on 2026-12-09.
+  why: >-
+    Distribution and appliance teams should expect stable kernel updates with far more security
+    fixes than in past years and plan faster kernel update cycles.
+  background: >-
+    The stable kernel team backports fixes from mainline into maintained branches, and the
+    kernel CNA assigns CVEs to many of those fixes, so a jump in fixes lands directly in distribution
+    update queues. This year the digest has covered LLM-generated reports pushing maintainers
+    to rewrite the security bug guide, drop the vme_user staging driver and reject a 41,000-line
+    AI fix pull at rc5.
+  followup: Kroah-Hartman's OSS Japan keynote on 2026-12-09.
+  event: linux-2026-fix-volume-gregkh-stats
+  sources:
+  - label: primary
+    url: https://social.kernel.org/notice/BDDyh3YgtdHtwSqCZs
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-500p-Security-Fixes
+- title: >-
     SeaweedFS 4.57 merges seaweed-block, adds S3 bucket notifications and replicates message
     queue partitions
   section: Infrastructure
@@ -172,6 +291,36 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.57
+- title: >-
+    pg_ash 2.0 brings per-second Active Session History to Postgres 14 to 19 in pure SQL,
+    with no table bloat
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A single SQL file samples Postgres wait events every second on managed clouds, measured
+    at about 0.22% of an 8-vCPU host with no table bloat.
+  summary: >-
+    pg_ash 2.0 samples pg_stat_activity every second, packs each tick into one integer array
+    row per active database, and rotates a three-partition raw ring with TRUNCATE, keeping
+    1-minute rollups for 30 days and 1-hour rollups for 5 years in about 202 MiB per database.
+    On PostgreSQL 18.7 with 8 vCPUs it measured about 0.22% host CPU at 100 active sessions
+    and a worst-case 1.57% TPS drop. Version 2.0 adds readers such as ash.chart, ash.top,
+    ash.compare and an ash.report JSONB export with numeric query IDs for AI agents, and it
+    runs only on primaries.
+  why: >-
+    Teams on RDS, Cloud SQL, Neon or CloudNativePG can keep a wait-event history for incidents
+    that end before anyone opens psql, without loading a C extension or restarting.
+  background: >-
+    Active Session History is the Oracle technique of sampling every active session's state
+    on a fixed interval, which lets you reconstruct load after the fact. Its core metric,
+    Average Active Sessions, is database time divided by wall time, and comparing it with
+    the vCPU count separates CPU saturation from lock or IO contention. Postgres ships only
+    live snapshots in pg_stat_activity and cumulative counters in pg_stat_statements, so short
+    spikes leave no record.
+  event: pg-ash-2-0-release
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gk
 - title: >-
     ParadeDB makes text search up to 8x faster under 1,000 updates per second with a shared
     memory segment cache
@@ -260,6 +409,28 @@ stories:
   - label: primary
     url: https://www.youtube.com/watch?v=vJNrnBdIqfg
 - title: >-
+    Theo: GPT 6.2 Sol reviews pushed an agent to grow a 581-line PR to 61,000 lines over two
+    days
+  section: Videos
+  category: Video
+  blurb: >-
+    Theo shows GPT 6.2 Sol reviews pushing a coding agent to grow a 581-line PR to 61,000
+    lines and advises capping review rounds.
+  summary: >-
+    Theo reports that in his reviewer-style evals GPT 6.2 Sol made 171 citations against 78
+    for Fable 5.2, with many findings only plausible rather than valid. Used as the reviewer
+    for a Gemini 4 Neon agent, it drove a 581-line fix to 61,000 lines over two days, about
+    40,000 of them tests, at an estimated $1,200 in API terms, and another PR grew from about
+    1,000 to 10,000 lines. He recommends setting a stop condition on review loops and has
+    dropped 6.2 Sol as a reviewer.
+  why: >-
+    Agent setups that loop a writer model against a reviewer model need an explicit cap on
+    review rounds, or an over-eager reviewer can multiply diff size and cost.
+  event: theo-gpt-6-2-sol-review-bloat
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=z2m8RI1upl4
+- title: >-
     Reef conservationists building their own tools with coding agents draws 460 points on
     Hacker News
   section: Hacker News
@@ -324,3 +495,36 @@ stories:
     url: https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50792109
+- title: >-
+    Three Hacker News threads with about 1,760 points ask whether learning to build software
+    still pays
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Three front-page threads ask whether learning to build software still pays when anyone
+    can clone an app with an agent in minutes.
+  summary: >-
+    An Ask HN post from a developer whose three-year time tracker was cloned with AI in 25
+    minutes drew 771 points and 659 comments. Mat Duggan's essay on LLM-written clean-room
+    clones of Adobe tools drew 602 points and 458 comments, and an Ask HN on whether AI skill
+    is irrelevant drew 386 points and 349 comments, all on 2026-12-07.
+  why: >-
+    The threads show practitioners worrying that delegating implementation to agents will
+    erode the experience that makes their design judgment worth paying for.
+  comments: >-
+    In the learning thread, several engineers report that agents push more design and product
+    decisions into their day rather than less. Others counter that their judgment rests on
+    years of hand implementation they fear they will not keep building, and one suggests regularly
+    implementing some issues by hand to stay current. Duggan, after using an LLM-built Lightroom
+    clone, argues the remaining moat for incumbents is trust and muscle memory rather than
+    code.
+  event: ai-devalued-learning-hn-debate-2026-12
+  sources:
+  - label: primary
+    url: https://matduggan.com/so-all-software-is-free-as-in-money-now/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50797973
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50792816
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50796504
