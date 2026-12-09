@@ -1,5 +1,5 @@
 date: '2026-12-09'
-updated: 2026-12-09T02:55Z
+updated: 2026-12-09T19:15Z
 stories:
 - title: >-
     NemesIIS, CVE-2026-142748, gives unauthenticated code execution on default IIS servers
@@ -66,6 +66,35 @@ stories:
   sources:
   - label: primary
     url: https://technop.org/blog/tpde/
+- title: >-
+    Neovim 0.13 ships multicursor, :connect to remote SSH hosts and vim.async structured concurrency
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    Nvim 0.13 adds Q-placed multicursors built on CmdAtom events, a Lua structured concurrency
+    library, and replaces netrw with dir.lua.
+  summary: >-
+    Neovim 0.13 adds :connect, which discovers local Nvim instances and remote-ssh hosts,
+    plus :detach! to keep Nvim running when the UI closes. It adds vim.async for coroutine-based
+    structured concurrency with built-in cancellation, CmdAtom events for every user action
+    that underpin a new multicursor feature, a cmdwin rewritten in Lua as a normal buffer,
+    dir.lua replacing netrw, :bcd buffer-local directories, vim.ui.img via the kitty graphics
+    protocol, and packspec dependency support in vim.pack. Builtin pickers such as z= and
+    :tselect now delegate to vim.ui.select().
+  why: >-
+    LazyVim and snacks.nvim users get native multicursor, async and remote attach primitives
+    that plugins will start to build on, and configs relying on netrw need checking.
+  background: >-
+    Neovim runs as a server that UIs attach to over msgpack-RPC, so even the built-in terminal
+    UI is just a client. That design is what makes :connect and detach work like tmux sessions.
+    vim.pack is the built-in plugin manager introduced in 0.12, and packspec is a format for
+    plugins to declare their dependencies.
+  event: neovim-0-13-0-release
+  sources:
+  - label: primary
+    url: https://neovim.io/news/release-0.13/
+  - label: primary
+    url: https://github.com/neovim/neovim/releases/tag/v0.13.0
 - title: >-
     LLM-assisted attacker breached three Apereo CAS SSO servers and stole TOTP seeds and signing
     keys
@@ -170,6 +199,34 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.08103
 - title: >-
+    On-policy distillation study finds students recover over 95% of teacher skill with no
+    systematic forgetting
+  section: ML research
+  category: Paper
+  blurb: >-
+    Across two model families and three domains, distilled students recover teacher expertise
+    early and partly transfer it to unseen domains.
+  summary: >-
+    Adhikari, Strub and Hosking test recovery of teacher expertise in the distilled domain,
+    transfer to domains the student never sees, and forgetting of skills neither teacher nor
+    data covers. Students recover over 95% of the teacher's expertise, partly transfer it
+    to unseen domains, and show no systematic forgetting, with recovery reached early and
+    transfer growing with more steps. The results hold for RL and SFT teachers, multi-teacher
+    setups and distillation across model sizes.
+  why: >-
+    Teams post-training open-weight models can merge experts or shrink models with on-policy
+    distillation and train longer without expecting to erode other capabilities.
+  background: >-
+    In on-policy distillation the student generates its own completions and the teacher scores
+    each token, typically through a reverse KL loss, so the student learns on the states it
+    actually reaches. Off-policy distillation instead trains on teacher-written outputs, which
+    can leave the student unprepared for its own mistakes. On-policy distillation has become
+    a common step for combining several RL-trained experts into one model.
+  event: on-policy-distillation-recovery-transfer-forgetting
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.13544v1
+- title: >-
     Cloudflare's cf CLI reaches 1.0 and becomes the default over Wrangler, with cf migrate
     and a TypeScript config
   section: Developer tools
@@ -235,6 +292,29 @@ stories:
   sources:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/
+- title: >-
+    mise 2026.12.6 unpacks .msi packages, patches GitHub skills and reruns tasks whose dependencies
+    changed earlier
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise now unpacks .msi installers without running Windows Installer, applies local patches
+    to github skills, and fixes task freshness.
+  summary: >-
+    mise 2026.12.6 reads Windows Installer tables and writes files as an administrative install
+    would, on any OS, for the http, github and aqua backends. It adds rename_exe for aqua
+    tools, a trusted_root option for packslip releases signed through a private Sigstore instance,
+    ordered unified-diff patches for github skills while mise.lock still pins the upstream
+    commit, and MISE_TILDE_HOME. Tasks now rerun when a dependency with sources changed in
+    an earlier mise run, and with content hashing on, uv workspace members and dependents
+    of byte-identical outputs skip work.
+  why: >-
+    Teams locking agent skills in mise.lock can carry local fixes to upstream skills without
+    forking them, and task caching becomes correct across separate runs.
+  event: mise-2026-12-6-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.6
 - title: >-
     Torvalds merges ternary_nospec() helpers that turn Spectre v1 branches into data dependencies
   section: Linux and kernel
@@ -341,6 +421,63 @@ stories:
   - label: primary
     url: https://www.lexifi.com/blog/ocaml/ocaml-bootstrap-check/
 - title: >-
+    ClickHouse Managed Postgres pairs one standby with a WAL-only listener to keep zero-loss
+    synchronous replication
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A small container that only fsyncs WAL acknowledges commits beside one standby, replacing
+    the second full Postgres standby in a quorum.
+  summary: >-
+    ClickHouse's WalListener receives the primary's WAL stream on local NVMe and fsyncs it
+    before acknowledging, using about 1/16 of the primary's vCPUs, up to 2. Normally either
+    the standby or the listener can acknowledge a commit, and when the standby drops the listener
+    switches to sole-acker mode, stops batching fsyncs and the operator blocks drains and
+    upgrades. On primary failure the control plane promotes the standby directly if it is
+    at or ahead of the listener, otherwise the listener uploads its WAL to the archive for
+    the standby to replay first.
+  why: >-
+    It shows a concrete way to get cross-AZ zero-RPO Postgres without paying for three full
+    servers, with the failure cases spelled out.
+  background: >-
+    Synchronous replication in PostgreSQL holds a commit until a configured number of standbys
+    confirm the WAL is durable. With one standby, a standby outage forces a choice between
+    blocking writes and losing the guarantee, which is why three-node quorums are the norm.
+    PostgreSQL's own pg_receivewal --synchronous already allowed a WAL-only receiver to take
+    part in that quorum.
+  event: clickhouse-postgres-wallistener-sync-ha
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/why-postgres-synchronous-replication-doesnt-have-to-cost-3x
+- title: >-
+    Ink & Switch plans hybrid ML-DSA-65 and ML-KEM-768 with P-384 for Keyhive, growing delegations
+    over 50x
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Keyhive's local-first access control moves to hybrid post-quantum keys in early 2027,
+    and signed delegations grow from 170 bytes to 9.6 KB.
+  summary: >-
+    Ink & Switch's proof of concept on Keyhive's pq branch replaces Ed25519 with MLDSA65-ECDSA-P384-SHA512
+    and X25519 in BeeKEM with an ML-KEM-768 and P-384 composite KEM, keeping XChaCha20-Poly1305
+    and BLAKE3. Identities grow from 32 bytes to about 2 KB, signatures from 64 bytes to about
+    3.4 KB, and a BeeKEM update in a 256-member group from about 2.3 KB to 30 KB, taking about
+    8 to 12 ms natively. P-384 was picked partly so both halves can be non-extractable WebCrypto
+    keys, and the change lands in early 2027 after academic and red team review.
+  why: >-
+    It is a worked example of what post-quantum migration costs for long-lived signed data,
+    where harvest-now-decrypt-later applies to data at rest and not only to TLS sessions.
+  background: >-
+    Keyhive is Ink & Switch's capability-based access control and end-to-end encryption layer
+    for local-first apps built on CRDTs such as Automerge. BeeKEM is its group key agreement,
+    a tree of Diffie-Hellman keys in which a member rotating a key updates the path to the
+    root. Because CRDT history only grows, every certificate and key byte is kept forever,
+    so key size matters more than in TLS.
+  event: keyhive-post-quantum-hybrid-plan
+  sources:
+  - label: primary
+    url: https://www.inkandswitch.com/keyhive/notebook/09/
+- title: >-
     Vercel's Owen Kephart builds company agents with Eve, keeping credentials outside the
     sandbox
   section: Talks
@@ -362,6 +499,29 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=8ySD9XA19_Y
+- title: >-
+    Google DeepMind's Philipp Schmid keeps GitHub tokens out of Gemini Managed Agents sandboxes
+    with an egress proxy
+  section: Talks
+  category: Video
+  blurb: >-
+    Agents see dummy credentials, and a proxy swaps in the real token only for allow-listed
+    hosts, so prompt injection cannot exfiltrate it.
+  summary: >-
+    In an AI Engineer workshop, Schmid builds a GitHub pull request reviewer on Gemini Managed
+    Agents, which runs the Antigravity harness in a remote Ubuntu sandbox with 4 vCPUs and
+    16 GB and loads skills and an AGENTS.md from a .agents folder. The credentials API stores
+    tokens with a network allow list, gives the agent a placeholder value, and an egress proxy
+    replaces it only on requests to the allowed host, including remote MCP servers. Credentials
+    cannot be read back or updated, only deleted and recreated, so rotation needs no agent
+    change.
+  why: >-
+    It is a concrete pattern for giving remote agents API access without putting secrets inside
+    a sandbox the model controls.
+  event: gemini-managed-agents-credentials-workshop
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=8y9S9nh60zQ
 - title: >-
     Paul Grubbs' essay against LLM cryptography research restrictions draws 224 points on
     Hacker News
@@ -419,3 +579,33 @@ stories:
     url: https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50806994
+- title: >-
+    Better Stack's account of Hetzner locking its monitoring servers over scan reports draws
+    172 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Better Stack says Hetzner locked servers on a Friday evening over /24 scan reports, and
+    commenters split on who owed whom the details.
+  summary: >-
+    Better Stack's CEO writes that Hetzner, hosting its 1,000+ servers, locked some of them
+    in February 2026 over reports of scanning a whole /24, said it had cut a break by not
+    locking all servers, and could not be reached after 7pm on a Friday. The post also lists
+    daily cloud node faults, a top-of-rack failure that took down 66 cloud servers, and non-redundant
+    hardware, then announces Better Stack's own cloud. The Hacker News thread reached 172
+    points and 156 comments within hours.
+  why: >-
+    Teams running production on Hetzner learn how its abuse process can take servers offline
+    and what support they can expect when it does.
+  comments: >-
+    Commenters split on whether Hetzner should have named the offending /24 or Better Stack
+    should have chased the customer behind the reports, with several noting the post turns
+    into an ad. Hetzner customers add that dedicated servers are unmanaged, so operators monitor
+    CPU temperatures, drive wear and keep hot spares themselves, while others report few issues
+    on Hetzner Cloud VMs.
+  event: betterstack-hetzner-server-lockout
+  sources:
+  - label: primary
+    url: https://betterstack.com/blog/hetzner-locks-our-servers/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50823972
