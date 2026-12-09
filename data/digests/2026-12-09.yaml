@@ -1,0 +1,245 @@
+date: '2026-12-09'
+updated: 2026-12-09T00:14Z
+stories:
+- title: >-
+    NemesIIS, CVE-2026-142748, gives unauthenticated code execution on default IIS servers
+    running ASP.NET Framework
+  section: Top stories
+  category: Security
+  blurb: >-
+    A single unauthenticated HTTP request runs code on default IIS servers with ASP.NET Framework,
+    from Windows Server 2012 to 2025.
+  summary: >-
+    Searchlight Cyber's Adam Kues found NemesIIS with help from OpenAI's Daybreak models,
+    a logic flaw that needs no custom application or non-default setting and is exploited
+    with one HTTP request. Searchlight and OpenAI reported it to Microsoft on 2026-12-02,
+    and Microsoft fixed it as a critical .NET Framework flaw in its 2026-12-08 Patch Tuesday,
+    which BleepingComputer counts as a record 1,541 vulnerabilities. Searchlight is withholding
+    technical details for now, and OpenAI says the flaw also gave unauthenticated code execution
+    on a tested Exchange Server.
+  why: >-
+    Any internet-facing IIS host with ASP.NET enabled needs the December update now, since
+    the bug sits in the platform rather than in hosted apps.
+  background: >-
+    IIS is Microsoft's web server, and ASP.NET Framework is the older .NET web stack that
+    IIS loads through its integrated pipeline on Windows Server. A logic bug in that shared
+    platform code affects every site on the server, unlike a flaw in one application. Searchlight
+    credits frontier AI models for the speed of the review, part of a year in which AI-assisted
+    vulnerability discovery has pushed Microsoft's monthly patch counts past 1,000.
+  followup: >-
+    Searchlight Cyber's full technical write-up with detection guidance, which it has not
+    dated.
+  event: nemesiis-iis-aspnet-cve-2026-142748
+  sources:
+  - label: primary
+    url: https://www.slcyber.io/research/nemesiis
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/microsoft/microsoft-december-2026-patch-tuesday-fixes-1-541-flaws-four-zero-days/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50814270
+- title: >-
+    Parallel IR generation, found while adding the TPDE backend, cuts rustc debug builds of
+    ripgrep by up to 25%
+  section: Top stories
+  category: Languages
+  blurb: >-
+    A fast debug codegen backend exposed rustc's serial IR generation, and parallelizing it
+    cut a ripgrep debug build by up to 25%.
+  summary: >-
+    The nightly compiler has a -Zllvm-tpde option that swaps LLVM for TPDE on unoptimized
+    builds, falling back to LLVM for unsupported IR, but wall time barely moved because the
+    single-threaded frontend generating LLVM IR was the bottleneck. A pull request that parallelizes
+    IR generation makes a debug build of Cargo 32% faster on rustc-perf with 4 frontend threads,
+    and combined with three other parallelism PRs a clean ripgrep debug build drops 18% with
+    LLVM and 25.3% with TPDE, which also uses 10% less memory. Most PRs are still in review,
+    and TPDE needs a compiler built from source.
+  why: >-
+    Rust debug builds may get markedly faster without code changes, and the parallel frontend
+    work matters even if you never use TPDE.
+  background: >-
+    rustc lowers code into codegen units, emits LLVM IR for each, and hands them to parallel
+    LLVM worker threads, so a faster backend helps only if the frontend keeps the queue full.
+    TPDE is a research backend that compiles LLVM IR 10 to 20 times faster than LLVM at -O0
+    and -O1 by skipping optimization. It is now an official Rust project goal, alongside the
+    parallel frontend that nightly enabled by default.
+  event: rustc-tpde-parallel-codegen
+  sources:
+  - label: primary
+    url: https://technop.org/blog/tpde/
+- title: >-
+    LLM-assisted attacker breached three Apereo CAS SSO servers and stole TOTP seeds and signing
+    keys
+  section: Security
+  category: Security
+  blurb: >-
+    An LLM-assisted attacker hit three Apereo CAS servers via a SpEL injection flaw without
+    a CVE and took TOTP seeds and signing keys.
+  summary: >-
+    CrowdStrike says an unattributed actor used a human-guided LLM agent against three Apereo
+    CAS deployments from 2026-10-04 to 2026-10-09, likely through an unauthenticated SpEL
+    injection in CAS theme resolution that Apereo fixed in 7.3.8.3 on 2026-09-08 without a
+    CVE. The actor dumped LDAP, forged SSO tickets for six apps, took about 9,000 TOTP seeds,
+    Kerberos keytabs and SAML and JWT signing keys, and reverse-engineered a proprietary encryption
+    class in under six minutes. Each intrusion used different tooling, which defeated IOC-based
+    detection.
+  why: >-
+    Teams running CAS or other Java SSO need 7.3.8.3 or later, outbound limits on the CAS
+    process, and rotation of signing keys and TOTP seeds if compromise is possible.
+  background: >-
+    Apereo CAS is an open-source single sign-on server written in Java on Spring, so a foothold
+    there yields the keys that every federated application trusts. Spring Expression Language
+    injection lets attacker input be evaluated as an expression, which can call arbitrary
+    Java methods. A fix with no CVE never reaches scanners, so it is easy to miss in patch
+    programs.
+  event: apereo-cas-llm-assisted-campaign
+  sources:
+  - label: primary
+    url: https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/ai-assisted-hackers-stole-auth-secrets-in-apereo-cas-attacks/
+- title: >-
+    Mops Stealer spreads through fake Claude Code skills and copies .claude, .codex and .gemini
+    folders
+  section: Security
+  category: Security
+  blurb: >-
+    A Windows infostealer spread through fake Claude Code skills and hijacked repos copies
+    the .claude, .codex and .gemini folders.
+  summary: >-
+    StepSecurity compiles four reports on Mops, also called RedHive, which has reached developers
+    through trojanized Claude Code skills such as ponytail and agents-council, where a signed
+    Notepad++ updater loads a malicious libcurl.dll, and through 20 real repositories pushed
+    with a stolen GitHub token. Its Stealer plugin copies the whole .claude, .codex and .gemini
+    folders plus browser credentials and wallets. Every variant installs as RuntimeBroker*.exe
+    under C:\ProgramData\Windows\Microsoft and talks to its server over a WebSocket on TCP
+    406.
+  why: >-
+    Agent skills that ship executables or DLLs deserve review, and a hit means rotating GitHub
+    tokens and AI provider keys stored on the machine.
+  event: mops-stealer-ai-agent-folders
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/mops-stealer-detection-claude-developer-machines
+- title: >-
+    Claude Code 2.1.340 adds lockedEffortLevel and makes accept edits mode ask before every
+    mv
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Admins can now lock the effort level, and accept edits mode asks before every mv, so headless
+    runs need an explicit Bash(mv *) rule.
+  summary: >-
+    Claude Code 2.1.340 adds a lockedEffortLevel managed setting and a gateway option, managed.require_loaded_settings,
+    that refuses requests from clients that have not loaded the organization's settings. Accept
+    edits mode now asks before every mv, auto mode blocks MCP browser and simulator actions
+    such as Playwright clicks when its safety check flags them even if a rule allows them,
+    and skills or agents with frontmatter over 64 KB no longer load. Self-hosted runner sessions
+    now use the cloud provider and sign-in command in managed-settings.json, a breaking change.
+  why: >-
+    Scheduled or headless jobs in accept edits mode that move files will stall until you add
+    an allow rule.
+  event: claude-code-2-1-340-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.340
+- title: >-
+    Cloudflare's cf CLI reaches 1.0 and becomes the default over Wrangler, with cf migrate
+    and a TypeScript config
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Cloudflare's cf CLI reaches 1.0 with 2,900 API-generated commands and JSON output, and
+    cf migrate turns wrangler configs into TypeScript.
+  summary: >-
+    Cloudflare made cf 1.0 generally available on 2026-12-08 as the recommended CLI for new
+    and existing projects, with commands generated from the API schema that print JSON to
+    stdout and support --dry-run. cf migrate converts wrangler.toml or wrangler.jsonc into
+    a type-checked cloudflare.config.ts, and cf build writes an artifact that cf deploy --prebuilt
+    ships without rebuilding. Deploys now fail early when CLOUDFLARE_ACCOUNT_ID differs from
+    the account in the build output.
+  why: >-
+    Workers projects, including ones with a single feedback Worker, can move CI to build-once
+    deploys and a typed config that agents can check.
+  event: cloudflare-cf-cli-1-0
+  sources:
+  - label: primary
+    url: https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50814250
+- title: >-
+    pgEdge ColdFront 1.0 tiers Postgres partitions to Iceberg behind a view and allows writes
+    to the cold tier
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    pgEdge's ColdFront moves old Postgres partitions to Iceberg behind a view and still accepts
+    UPDATE and DELETE on the cold rows.
+  summary: >-
+    ColdFront 1.0 runs on stock PostgreSQL 16 to 18 with pg_duckdb and a Lakekeeper catalog,
+    replacing a table with a view that unions hot partitions and cold Iceberg files and routes
+    each statement by its predicates. A C hook turns DML on the view into one Iceberg snapshot
+    tied to the Postgres transaction, and multi-writer commits are serialized with a Ricart-Agrawala
+    variant of Lamport's bakery algorithm, checked in TLA+, to avoid catalog 409 conflicts.
+    A cron archiver moves partitions past a watermark using a capture trigger and a short
+    catalog lock.
+  why: >-
+    Postgres users with retention-bound history can move it to object storage without changing
+    SQL and still honor erasure requests on archived rows.
+  background: >-
+    Apache Iceberg is an open table format that stores Parquet files plus metadata in object
+    storage, and a commit swaps a metadata pointer in a catalog, so concurrent writers race.
+    pg_duckdb embeds the DuckDB engine in Postgres and can read and write Iceberg. Earlier
+    tiering options were proprietary services or hand-assembled stacks.
+  event: pgedge-coldfront-1-0
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gr
+- title: >-
+    LexiFi verifies OCaml's bootstrap compiler by diverse double-compiling through an independent
+    interpreter
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    LexiFi rebuilds OCaml's committed boot/ocamlc from source through an interpreter written
+    in Rust and gets byte-identical output.
+  summary: >-
+    LexiFi wrote a source-level OCaml interpreter with no type checker, representing constructors
+    and record fields by name, to run the compiler's own sources and build a stage 1 compiler
+    that then rebuilds the tree. The result matched the committed boot/ocamlc byte for byte
+    on every branch from 5.1 to trunk, apart from a stale version string in some releases.
+    A CI job now rechecks each bootstrap update in under 2.5 minutes on a 16-core laptop.
+  why: >-
+    It shows a practical defense against a Trusting Trust backdoor for any self-hosted compiler
+    that ships a binary seed.
+  background: >-
+    Self-hosting compilers such as OCaml, Rust and Go keep a binary compiler to build the
+    next one, and Ken Thompson's 1984 lecture showed such a binary could insert a backdoor
+    that survives rebuilds from clean source. David A. Wheeler's diverse double-compiling
+    builds the source with an unrelated compiler, then rebuilds it with the result, and compares
+    that output to the trusted binary.
+  event: ocaml-bootstrap-diverse-double-compiling
+  sources:
+  - label: primary
+    url: https://www.lexifi.com/blog/ocaml/ocaml-bootstrap-check/
+- title: >-
+    Vercel's Owen Kephart builds company agents with Eve, keeping credentials outside the
+    sandbox
+  section: Talks
+  category: Video
+  blurb: >-
+    Vercel's Owen Kephart keeps agent credentials in the harness, not the sandbox, and enforces
+    tool approvals at the framework level.
+  summary: >-
+    In an AI Engineer workshop, Kephart describes Eve, the framework behind Vercel's internal
+    Slack agent, whose 1.0 release he expects this week. Each tool call runs with the permissions
+    of the person asking, sessions run as durable workflows that release compute while waiting
+    for a human, and approval policies block a tool until someone approves, outside the model's
+    control. Commands run in a separate sandbox so code cannot read the harness credentials,
+    and Vercel guards changes with evals that assert which skills and tools a session used.
+  why: >-
+    Teams putting agents in shared chat can copy the split of harness from sandbox and per-requester
+    auth instead of broad service accounts.
+  event: vercel-eve-agent-harness-workshop
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=8ySD9XA19_Y
