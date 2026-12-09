@@ -1,5 +1,5 @@
 date: '2026-12-09'
-updated: 2026-12-09T00:14Z
+updated: 2026-12-09T02:55Z
 stories:
 - title: >-
     NemesIIS, CVE-2026-142748, gives unauthenticated code execution on default IIS servers
@@ -143,6 +143,33 @@ stories:
   - label: primary
     url: https://github.com/anthropics/claude-code/releases/tag/v2.1.340
 - title: >-
+    Molence releases Mol-1, an open biomolecular model for complexes, with VHH designs reaching
+    43 pM affinity
+  section: ML research
+  category: Paper
+  blurb: >-
+    Molence releases base Mol-1, an open biomolecular model that predicts complexes and drove
+    VHH designs reaching 43 pM affinity.
+  summary: >-
+    Molence's Mol-1 paper claims frontier structure prediction across antibodies, small molecules,
+    peptides and molecular glues, and predicts assemblies of up to 60,000 tokens on one NVIDIA
+    H20 with an agent-run workflow. An earlier checkpoint drove de novo VHH design with binding
+    hits on 17 targets, BCMA designs down to 43 pM by SPR, and a second round that raised
+    the 4-1BB functional hit rate from 7% to 85%. The base model is released on GitHub and
+    on a hosted web server.
+  why: >-
+    Drug discovery teams get another open co-folding model to benchmark against AlphaFold-style
+    tools, with wet-lab binder results attached.
+  background: >-
+    Co-folding models predict the 3D structure of several molecules bound together, such as
+    an antibody and its target, rather than one protein alone. VHHs are single-domain nanobodies
+    from camelid antibodies, small enough to design and express cheaply. SPR, surface plasmon
+    resonance, measures binding affinity, and picomolar values indicate very tight binding.
+  event: molence-mol-1-release
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.08103
+- title: >-
     Cloudflare's cf CLI reaches 1.0 and becomes the default over Wrangler, with cf migrate
     and a TypeScript config
   section: Developer tools
@@ -166,6 +193,77 @@ stories:
     url: https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50814250
+- title: >-
+    Atuin 18.27.0 adds native mcfly import and reads Rex tab output directly instead of proxying
+    it
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Atuin 18.27.0 imports mcfly history natively, reads Rex tab output directly and lazily
+    compiles its secret-filter regexes.
+  summary: >-
+    Atuin 18.27.0, released 2026-12-09, adds native mcfly history import, reads a Rex tab's
+    output from Rex instead of proxying it, and no longer replaces the shell inside Rex terminals.
+    It supports the Claude Code PowerShell tool in hooks, retries transient record uploads,
+    and lazily compiles secret-filter regexes in the daemon. A revamped end-of-year summary
+    can render with GPU shaders over kitty graphics and sixel.
+  why: >-
+    mcfly users can migrate history directly, and Rex users get cleaner Atuin integration
+    without a pty proxy in the way.
+  event: atuin-18-27-0-release
+  sources:
+  - label: primary
+    url: https://github.com/atuinsh/atuin/releases/tag/v18.27.0
+- title: >-
+    GitHub secret scanning now alerts on provider secrets exposed in Actions workflow logs
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    GitHub now raises secret scanning alerts for provider tokens that slip past masking into
+    Actions logs, on Enterprise Cloud.
+  summary: >-
+    Secret scanning for GitHub Actions workflow logs became generally available on 2026-12-08
+    for Enterprise Cloud customers with Secret Protection or Advanced Security. After a run
+    completes, logs are checked for supported provider patterns and alerts appear under location:actions-logs,
+    but only for runs after enablement and without generic, custom or AI-detected patterns.
+    The policy is off by default, private repositories cap alerts at 10 per secret type per
+    workflow, and alerts do not remove the secret from logs.
+  why: >-
+    Teams can now catch credentials that Actions masking missed in build logs, which attackers
+    read in recent CI compromises.
+  event: github-secret-scanning-actions-logs-ga
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/
+- title: >-
+    Torvalds merges ternary_nospec() helpers that turn Spectre v1 branches into data dependencies
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    New ternary_nospec() and ternary_nospec_eq() helpers pick a value with cmov or csel so
+    mispredicted type checks yield NULL.
+  summary: >-
+    On 2026-12-08 Linus Torvalds merged the ternary-nospec branch, which adds ternary_nospec()
+    and ternary_nospec_eq() with x86 cmov and arm64 csel implementations and a generic mask
+    fallback. A new verify_file() macro uses them so file type checks in sock_from_file, eventfd,
+    pipes, timerfd, signalfd, pidfs, inotify and fanotify return NULL even under speculation.
+    Torvalds says the change is partly meant to quiet LLM-generated reports and warns that
+    the inputs must themselves be data dependencies.
+  why: >-
+    Kernel and driver code that checks an object's type before using it now has a cheap standard
+    way to block speculative type confusion.
+  background: >-
+    Spectre v1 abuses branch prediction: the CPU runs code past a bounds or type check before
+    the check resolves, and leaves traces in the cache. The kernel has used array_index_nospec()
+    since 2018 to clamp array indexes with a data-dependent mask instead of a branch. The
+    new helpers generalize that idea to any choice between two values, so speculative execution
+    sees a safe value rather than skipping the check.
+  event: linux-ternary-nospec-helpers
+  sources:
+  - label: primary
+    url: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b83b037f934ea2bca81cc159e11e6814bb435ac7
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-ternary-nospec
 - title: >-
     pgEdge ColdFront 1.0 tiers Postgres partitions to Iceberg behind a view and allows writes
     to the cold tier
@@ -194,6 +292,27 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9Gr
+- title: >-
+    Grafana 13.4.0 adds a Prometheus series_limit, deprecates the Jaeger exporter and drops
+    alertId annotation queries
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Grafana 13.4.0 can fail Prometheus queries over a series limit, deprecates the Jaeger
+    exporter and fixes CVE-2026-88965.
+  summary: >-
+    Grafana 13.4.0, released 2026-12-08, adds a series_limit option that fails Prometheus
+    queries returning too many series, makes the redesigned homepage and the new query editor
+    default, and adds upward infinite scroll for logs. It deprecates the Jaeger exporter and
+    Jaeger text-map propagation, and breaks the annotations API by dropping the alertId parameter
+    in favor of alertUID. The release and patch releases back to 12.4.17 fix CVE-2026-88965.
+  why: >-
+    Grafana operators get a guard against runaway Prometheus queries but must move annotation
+    clients to alertUID and tracing off the Jaeger exporter.
+  event: grafana-13-4-0-release
+  sources:
+  - label: primary
+    url: https://github.com/grafana/grafana/releases/tag/v13.4.0
 - title: >-
     LexiFi verifies OCaml's bootstrap compiler by diverse double-compiling through an independent
     interpreter
@@ -243,3 +362,60 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=8ySD9XA19_Y
+- title: >-
+    Paul Grubbs' essay against LLM cryptography research restrictions draws 224 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Paul Grubbs argues that cryptanalysis bans in frontier models could starve academic cryptography,
+    and HN debates who gets access.
+  summary: >-
+    University of Michigan cryptographer Paul Grubbs argues that restrictions such as Anthropic's
+    new cryptanalysis safeguards cannot separate building cryptography from attacking it,
+    since security proofs are reductions that construct attacks. He warns that cryptographers
+    denied frontier models will fall behind peers in hiring, funding and students. The Hacker
+    News thread reached 224 points and 77 comments.
+  why: >-
+    Engineers who use frontier models for protocol design or crypto review should expect refusals
+    and look at which providers or open models still allow that work.
+  comments: >-
+    Grubbs says in the thread that even the highest Cyber Verification Program tier has no
+    cryptography exemption. Keegan Ryan and tptacek argue there is no workable line between
+    studying deployed and undeployed schemes, and that such a line would steer graduate students
+    away from the cryptography people actually use. Others point to open-weight models such
+    as GLM 5.3 as a route around the restrictions.
+  event: grubbs-llm-cryptography-restrictions-essay
+  sources:
+  - label: primary
+    url: https://web.eecs.umich.edu/~paulgrub/essay.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50813672
+- title: >-
+    Qwen4 35B-A3B needed 10 corrections to GPT Terra 6.1's 4 on one task, drawing 287 Hacker
+    News comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A developer's side-by-side found Qwen4 35B-A3B needed 10 corrections against GPT Terra
+    6.1's 4 on the same full-stack task.
+  summary: >-
+    Mikael of Klabbet gave the same frontend and backend task to local Qwen4 35B-A3B and to
+    GPT Terra 6.1 through Copilot. Qwen planned in 4.5 minutes against 5, but implementation
+    took 89 minutes with 10 corrections against 58 minutes with 4, and Copilot Review found
+    two security issues only in Qwen's code. He proposes planning with the frontier model
+    and implementing locally. The Hacker News thread reached 263 points and 287 comments.
+  why: >-
+    It gives teams weighing local coding models a concrete failure mode: weaker models fill
+    underspecified requirements less well, not write worse code.
+  comments: >-
+    Commenters report Qwen 3.8 Flash Next running well on an M4 Max and two 32 GB AMD cards
+    at about 80 tokens per second and 400 W, and some rate it above Qwen4 35B-A3B. One measures
+    a Strix Halo box at 180 W, about $23 a month at $0.17 per kWh. Others argue developer
+    time outweighs token cost, so frontier models stay cheaper for production work.
+  event: klabbet-local-llm-qwen4-comparison-hn
+  sources:
+  - label: primary
+    url: https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50806994
