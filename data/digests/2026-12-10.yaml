@@ -1,5 +1,5 @@
 date: '2026-12-10'
-updated: 2026-12-10T07:08Z
+updated: 2026-12-10T15:37Z
 stories:
 - title: >-
     Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
@@ -93,6 +93,40 @@ stories:
     url: https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges
   - label: discussion
     url: https://news.ycombinator.com/item?id=50826435
+- title: >-
+    CloudNativePG 1.31.0 adds PostgreSQL 19 and lease-based failover, and its stricter defaults
+    roll every cluster once
+  section: Top stories
+  category: Infrastructure
+  blurb: >-
+    Upgrading rolls every cluster once, new clusters default to PostgreSQL 19 and P-384 certificates,
+    and CONNECT is revoked from PUBLIC.
+  summary: >-
+    CloudNativePG 1.31.0, released 2026-12-10, triggers a one-time rolling update of every
+    cluster because it changes the liveness probe grace period and disables automountServiceAccountToken
+    on instance Pods. New clusters default to the 19.0-system-trixie image, get ECDSA P-384
+    certificates, revoke CONNECT from PUBLIC on operator-created databases and set smartShutdownTimeout
+    to 0. The release also bootstraps instances with an init container instead of a Job, detects
+    and fences replicas that diverged from the primary's timeline, exports logs over OTLP,
+    resizes Pods in place and fixes advisory GHSA-725c-v6f3-3fwv, which logged password verifiers
+    during monolith imports.
+  why: >-
+    Operators should plan for the rolling restart, check roles and poolers that relied on
+    CONNECT from PUBLIC, and update tooling that watched bootstrap Jobs.
+  background: >-
+    CloudNativePG is a Kubernetes operator that runs PostgreSQL as a primary with streaming
+    replicas and handles failover itself, without Patroni or an external consensus store.
+    Version 1.30.0 introduced a primary Lease, a Kubernetes coordination object that the primary
+    must keep renewing, and 1.31 builds failover, isolation checks and switchover waits on
+    it. A diverged replica is one that kept WAL from a timeline the promoted primary never
+    had, so it can no longer follow the new primary safely.
+  thread: f-0241
+  event: cloudnative-pg-1-31-0-release
+  sources:
+  - label: primary
+    url: https://github.com/cloudnative-pg/cloudnative-pg/releases/tag/v1.31.0
+  - label: discussion
+    url: https://postgr.es/p/9H6
 - title: >-
     CISA adds Linux kernel BPF reuseport race CVE-2026-52910 to its Known Exploited Vulnerabilities
     catalog
@@ -338,6 +372,36 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.14924v1
 - title: >-
+    DeepMind's AlphaFold Kinome predicts which kinase phosphorylates a protein site, releasing
+    150M+ predictions
+  section: ML research
+  category: ML research
+  blurb: >-
+    An AlphaFold 3-based model ranks which of 372 human kinases tags a protein site, with
+    over 150 million predictions now public.
+  summary: >-
+    AlphaFold Kinome, released 2026-12-10, models a kinase, the full-length target protein
+    and cofactors together in 3D and ranks candidate kinases per phosphorylation site, placing
+    a known kinase in its top 12 of 372 on average against the top 33 for wet-lab peptide
+    screens. Trained only on human and mouse data, it reached a median rank of 4 across 109
+    fission yeast kinases, and live-cell experiments with Paul Nurse's lab confirmed new targets
+    of the Ark1 kinase. Predictions for six species are free for non-commercial research in
+    the AlphaFold Database, with per-pair probabilities and a five-tier site trust score.
+  why: >-
+    It moves structure prediction from static complexes to ranked, confidence-scored signaling
+    networks that labs can use to shortlist experiments.
+  background: >-
+    Kinases are enzymes that attach phosphate groups to specific sites on other proteins,
+    switching them on or off, and the full set in an organism is called the kinome. For over
+    95% of known phosphorylation sites, the kinase responsible is unknown, and peptide screens
+    test kinases only against short fragments rather than folded full-length proteins.
+  event: alphafold-kinome-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50838361
+- title: >-
     Zed moves GPUI into its own Apache 2.0 repository and publishes a new crates.io release
   section: Developer tools
   category: Dev tools
@@ -388,6 +452,36 @@ stories:
     url: https://github.com/orgs/community/discussions/214955
   - label: discussion
     url: https://socket.dev/blog/npm-batch-approval?utm_medium=feed
+- title: >-
+    Cloudflare Artifacts reaches GA at 40 million repos, each a Durable Object, after rewriting
+    its Git engine in TypeScript
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Cloudflare Artifacts stores each Git repository in its own Durable Object with SQLite
+    and streams pushes so memory tracks object size.
+  summary: >-
+    Cloudflare Artifacts is generally available, including on the free tier, after growing
+    about 5x in 90 days to over 40 million repositories, with a median size of about 120 KB
+    and up to 750,000 created in a day. Each repository is a Durable Object whose SQLite database
+    holds raw Git objects plus tables for commits and trees, so readFile and readTree API
+    calls return at about 42 ms p50, and pushes stream into hidden rows that become visible
+    only after verification. Cloudflare replaced its Zig-to-WebAssembly Git engine with gitty-js,
+    a TypeScript engine built around end-to-end streaming to stay within the 128 MB Durable
+    Object memory limit.
+  why: >-
+    It shows a forge design for agent workloads with millions of tiny short-lived repos, repo-scoped
+    tokens and serialized writes, instead of one giant monorepo.
+  background: >-
+    A Durable Object is a Cloudflare Workers primitive: a single-threaded, named server instance
+    with its own embedded SQLite storage that costs only storage while idle. Because it handles
+    writes one at a time, two concurrent pushes to the same branch are serialized without
+    a separate lock service. A Git packfile is the compressed stream of objects a client sends
+    on push, often with deltas against other objects.
+  event: cloudflare-artifacts-ga-40m-repos
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/
 - title: >-
     PostgreSQL 19 autovacuum can vacuum indexes in parallel, but cost throttling erases most
     of the gain
@@ -462,6 +556,34 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9GF
+- title: >-
+    Argo CD 3.6.6 bundles Helm 4.3.3, which rejects external $ref entries in chart values
+    schemas
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Bundled Helm 4.3.3 now refuses http, https and file $ref entries in values.schema.json,
+    so charts using them fail manifest generation.
+  summary: >-
+    Argo CD 3.6.6 follows 3.6.4 directly because the 3.6.5 build failed, and it upgrades the
+    bundled Helm to 4.3.3, a security release for GHSA-93vf-7wpc-3qjq. Applications whose
+    charts, including subcharts, reference external schemas now fail with 'external schema
+    $ref resolution is not supported', and the only workaround short of fixing the chart is
+    spec.source.helm.skipSchemaValidation, which disables all values validation. The same
+    build problem skipped 3.5.11 and 3.4.17, so 3.5.12 and 3.4.18 are the next releases on
+    those branches.
+  why: >-
+    Before upgrading Argo CD, check every Helm chart it renders for external $ref entries
+    in values.schema.json and inline those definitions.
+  background: >-
+    Helm charts can ship a values.schema.json file, a JSON Schema that Helm checks user-supplied
+    values against before rendering templates. JSON Schema lets a schema pull definitions
+    from elsewhere with $ref, and resolving remote or file references during rendering lets
+    a chart make Helm fetch URLs or read local files.
+  event: argo-cd-3-6-6-helm-schema-ref
+  sources:
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.6
 - title: >-
     GitHub's November report traces an Actions outage to retries that ignored rate limits
     in a new Azure region
@@ -673,3 +795,65 @@ stories:
     url: https://www.daniellowengrub.com/blog/2026/11/29/vnp
   - label: discussion
     url: https://news.ycombinator.com/item?id=50774622
+- title: >-
+    GitHub Sponsors kept one-time donations as fees and paid only the 6% fee, OpenFreeMap's
+    author finds, drawing 1,490 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    OpenFreeMap's author found GitHub paid out only the 6% fee on one-time sponsorships and
+    booked the donation itself as GitHub's fee.
+  summary: >-
+    Zsolt Ero reports that since September 2024 GitHub Sponsors paid OpenFreeMap $60 on a
+    $1,000 one-time organization sponsorship and $0 on personal ones, about $5,400 in total,
+    while donor receipts showed the donation booked as fees. Monthly sponsorships paid out
+    normally, and he asks other maintainers to compare their Sponsors activity feed with the
+    transaction export CSV. The Hacker News thread reached 1,490 points and 321 comments within
+    three hours.
+  why: >-
+    Maintainers taking one-time GitHub Sponsors payments should reconcile the activity feed
+    against the transaction export now.
+  comments: >-
+    Commenters with accounting and reconciliation experience argue over why books would balance:
+    the $1,060 charged splits cleanly into a $60 payout and a $1,000 fee, so double-entry
+    totals stay correct, and only per-transaction fee-ratio checks or anomaly queries would
+    flag it. Others note payments run through Stripe and debate whether correcting two years
+    of payouts, taxes and abandoned projects is tractable.
+  event: github-sponsors-one-time-fee-bug
+  sources:
+  - label: primary
+    url: https://hyperknot.com/blog/github-sponsors-fee-bug/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50837118
+- title: >-
+    Cloudflare will stop serving 1.1.1.1 in Belgium on 2027-01-02 over a court blocking order,
+    drawing 634 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    From 2027-01-02, 1.1.1.1 will answer Belgian-geolocated clients with a DNS error after
+    a Brussels court ordered resolver-level blocking.
+  summary: >-
+    A Brussels commercial court, at the request of DAZN and The 12th Player, ordered Cloudflare,
+    Google and Cisco to block allegedly infringing sites in their public resolvers, with penalties
+    of €100,000 per day. Cloudflare says it will return DNS errors to all clients geolocated
+    to Belgium from 2027-01-02 while it appeals, that Zero Trust and WARP are unaffected,
+    and that hardcoded devices and users near the border may break. The Hacker News thread
+    drew 634 points and 373 comments.
+  why: >-
+    Anyone running hosts, routers or forwarders that use 1.1.1.1 from Belgian IP space should
+    switch resolvers before 2027-01-02.
+  followup: >-
+    2027-01-02: 1.1.1.1 stops answering Belgian clients unless the appeal changes the order.
+  comments: >-
+    The thread argues over whether recursive resolvers are the right enforcement point when
+    registrars and registries hold the records, and compares the case with Quad9 leaving France.
+    Several commenters point out that Cloudflare's Family resolver users will also have to
+    move.
+  event: cloudflare-1111-belgium-withdrawal
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/1111-withdrawal-from-belgium/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50836021
+  thread: f-0259
