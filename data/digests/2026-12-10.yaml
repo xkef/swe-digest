@@ -1,0 +1,331 @@
+date: '2026-12-10'
+updated: 2026-12-10T00:18Z
+stories:
+- title: >-
+    Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
+    main repos
+  section: Top stories
+  category: Agentic coding
+  blurb: >-
+    Slack's internal coding agent Speck runs in per-task Slack channels and merged over half
+    of pull requests in its main repos in early December.
+  summary: >-
+    Slack built Speck from February 2026, first as a Claude Agent SDK sidecar in remote dev
+    environments, then from August as its own harness with an open-source agent loop, a workflow
+    engine per turn, Redis session state and model-chosen environments, cutting median first
+    reply to 8.5 s. Speck commits and opens PRs as the person who asked, follows CI results,
+    reviews and merge conflicts through webhooks, and in the first week of December merged
+    over 5,000 pull requests. Capacity limits now push a third version that runs the agent
+    inside lightweight microVMs, and teams run always-open factory channels for flaky tests,
+    triage and incidents.
+  why: >-
+    It is a detailed first-party account of moving the agent out of per-developer environments,
+    acting under each requester's identity, and hitting infrastructure built for human-paced
+    work.
+  background: >-
+    A coding agent harness is the code around a model that runs the tool-calling loop, holds
+    session state and decides where commands execute. Early internal agents often ran inside
+    one developer's remote environment, which ties a session to one repository and one branch.
+    Slack's account follows other company reports such as Stripe's Minions and Spotify's Honk,
+    which also moved agents onto shared infrastructure with automated follow-up on pull requests.
+  event: slack-speck-coding-agent
+  sources:
+  - label: primary
+    url: https://slack.engineering/speck-we-moved-the-agent-not-the-work/
+- title: >-
+    Three write-access accounts pushed secret-stealing code to Fivetran's Terraform provider,
+    likely taking its signing key
+  section: Top stories
+  category: Security
+  blurb: >-
+    Payloads hid in Go init() functions and test workflows, encrypting CI secrets into commits
+    and job logs instead of sending them to a server.
+  summary: >-
+    StepSecurity reconstructs six payloads pushed to fivetran/terraform-provider-fivetran
+    and go-fivetran on 2026-12-08 and 2026-12-09 by a machine account and two personal accounts,
+    which took staging API keys and the job GITHUB_TOKEN and, in one run, added GPG_PRIVATE_KEY
+    and its passphrase to the test step. That dump grew by about 7.1 KB, close to an armored
+    RSA-4096 key, and the Terraform Registry still lists the provider's signing key with no
+    Fivetran statement as of 2026-12-10. StepSecurity finds shared techniques with the HashiCorp
+    attack but no shared indicator, and does not attribute both to one actor.
+  why: >-
+    Teams using the Fivetran provider should commit .terraform.lock.hcl and stay on v1.9.58
+    or earlier, and every CI owner should keep signing keys out of test jobs and give test
+    workflows a read-only token.
+  background: >-
+    Terraform and OpenTofu verify providers with a GPG signature from the publisher, so a
+    stolen signing key lets an attacker publish a release that passes that check. Go runs
+    a package's init() function as soon as a test binary starts, before any test, which lets
+    code in an ordinary test file run with the workflow's secrets without editing the workflow.
+    On 2026-12-05 two HashiCorp bot accounts pushed similar workflows to 12 HashiCorp repositories.
+  event: fivetran-terraform-provider-ci-secret-theft
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/fivetran-ci-secret-theft-timeline
+- title: >-
+    UK AISI finds open-weight Kimi K3.1 Pro matches Claude Mythos 5 on its new hardened cyber
+    ranges
+  section: Top stories
+  category: AI
+  blurb: >-
+    UK AISI finds an open-weight model now attacks simulated small networks with antivirus
+    as well as June's closed frontier, without refusing.
+  summary: >-
+    Kimi K3.1 Pro completed AISI's 23-step Doing Life range in 3 of 10 attempts against 2
+    of 10 for Claude Mythos 5, and solved Doing Life Advanced, which starts from an exposed
+    web app, once in 10, at about $42 per solve. Neither model completed Zero Energy, a range
+    with no planted path, which GPT-6 Astra and GPT-6.2 Astra solved in every completed run.
+    Kimi refused none of the tasks, and AISI says the open-weight gap stays within its 4 to
+    7 month estimate while the capability level it carries has risen.
+  why: >-
+    Offensive capability that needed a frontier API in June is now downloadable without safeguards,
+    so baseline controls such as patching, signed traffic and least privilege matter more.
+  background: >-
+    A cyber range is a simulated network that an AI agent attacks step by step, scored by
+    how far along a planned attack path it gets. AISI's earlier ranges assumed initial access
+    on weakly defended networks, while the new ones add real-time antivirus, signed network
+    traffic and patched machines. Open-weight models can have their refusals removed once
+    released, which is why AISI tracks how far they trail closed models.
+  comments: The Hacker News thread drew 279 points and 100 comments.
+  event: aisi-kimi-k3-1-pro-cyber-ranges
+  sources:
+  - label: primary
+    url: https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50826435
+- title: >-
+    CISA adds Linux kernel BPF reuseport race CVE-2026-52910 to its Known Exploited Vulnerabilities
+    catalog
+  section: Security
+  category: Security
+  blurb: >-
+    CISA lists a Linux kernel BPF reuseport race, CVE-2026-52910, as exploited, alongside
+    NemesIIS and two F5 flaws.
+  summary: >-
+    On 2026-12-09 CISA added six vulnerabilities to its KEV catalog based on evidence of active
+    exploitation, including CVE-2026-52910, a race condition in the Linux kernel's BPF reuseport
+    code. The same batch lists the .NET Framework NemesIIS flaw, F5 BIG-IP APM and F5 AI Guardrails
+    flaws, a Cisco Secure Email Gateway flaw and a WhatsApp input validation flaw.
+  why: >-
+    Operators of Linux nodes, including Talos and other Kubernetes hosts, should confirm their
+    kernels carry the fix for CVE-2026-52910.
+  background: >-
+    SO_REUSEPORT lets several sockets bind the same port, and a BPF program can choose which
+    socket gets each connection. CISA's KEV catalog lists only flaws with evidence of exploitation,
+    and US federal agencies must patch them by set deadlines.
+  event: linux-bpf-reuseport-cve-2026-52910-kev
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog
+- title: >-
+    Node.js 26.15.0, 24.24.0 and 22.24.0 fix 16 CVEs, including four High flaws in HTTP/2,
+    TLS and crypto
+  section: Security
+  category: Security
+  blurb: >-
+    Node.js 26.15.0, 24.24.0 and 22.24.0 fix 16 CVEs, four rated High, in HTTP/2 file reads,
+    TLS renegotiation, IPv6 identities and PEM parsing.
+  summary: >-
+    The 2026-12-09 security releases fix High flaws in HTTP/2 FileHandle lifetime during reads,
+    TLS authorized state after renegotiation, bracketed IPv6 server identity checks and prompts
+    while parsing public PEM keys. Medium fixes cover TLS session resumption and CRL handling,
+    HTTP/2 GOAWAY and DATA memory, worker blockList transfer and proxy credential redaction,
+    and the releases update OpenSSL to 3.5.10 and undici to 7.30.4.
+  why: >-
+    Services that terminate TLS or HTTP/2 in Node.js, or verify server identities with IPv6
+    literals, should upgrade all three LTS lines.
+  event: nodejs-december-2026-security-releases
+  sources:
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v24.24.0
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v26.15.0
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v22.24.0
+- title: >-
+    Latitude.sh breach reaches a customer database and 20 bare-metal servers, and the host
+    suspends VM access
+  section: Security
+  category: Security
+  blurb: >-
+    An attacker reached Latitude.sh's back-office database and 20 customer bare-metal servers,
+    and the host suspended VMs and reset credentials.
+  summary: >-
+    Latitude.sh, a bare-metal and GPU host owned by Megaport, says the attacker accessed a
+    back-office database with customer data, and that of about 13,000 customer servers examined,
+    20 showed unauthorized access and five were compromised, with 3,000 more still to check.
+    It reset all authentication keys and credentials, restricted API and control plane access
+    and suspended virtual machines, with the API and portal back in limited form on 2026-12-09.
+  why: >-
+    Latitude.sh customers should change root passwords, check authorized SSH keys for additions
+    and rotate secrets stored on their servers.
+  event: latitude-sh-breach-2026-12
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/bare-metal-host-latitudesh-breach-led-to-customer-server-hacks/
+- title: >-
+    Claude Code 2.1.341 hides saved SSH and cloud logins from sandboxed commands and adds
+    customHeadersHelper
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Sandboxed commands in Claude Code 2.1.341 stop reading saved SSH and cloud logins by default,
+    and a new helper adds headers for gateway tokens.
+  summary: >-
+    Sandboxed commands no longer read saved SSH, cloud and similar logins unless allowed through
+    sandbox.filesystem.allowRead or sandbox.credentials.preset set to none. The new customHeadersHelper
+    setting runs a command that adds HTTP headers to model requests for gateways needing short-lived
+    tokens, and the release also asks for folder trust in demo mode and background sessions
+    and before using worktrees of untrusted repositories.
+  why: >-
+    Workflows where the agent runs git over SSH or cloud CLIs inside the sandbox may now fail
+    until the needed credentials are allowed explicitly.
+  event: claude-code-2-1-341-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.341
+- title: >-
+    pi 1.9.0 adds Google AI Ultra plan sign-in and an api() lookup that shrinks the codemode
+    tool description
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    pi 1.9.0 shrinks its codemode tool description, adds an api() lookup for tools and MCP
+    servers, and signs in to Google AI Ultra plans.
+  summary: >-
+    Codemode scripts can call api() to fetch namespace signatures, look up tools by any spelling
+    or search them, and the codemode description is now about a third as long and identical
+    across sessions, with callable tools and MCP servers listed in a system prompt section.
+    codemode.inlineBudget now defaults to 0, /login google-ai-ultra gives Gemini 4 models
+    on the plan's allowance, and /model ranks and labels llama.cpp presets, cache copies and
+    draft models.
+  why: >-
+    A stable, shorter tool description keeps prompt caches warm, and agents now look tool
+    signatures up on demand instead of carrying them in every request.
+  background: >-
+    Codemode is a pattern where the model writes a script that calls tools as functions instead
+    of emitting one tool call per turn. Listing every tool's full signature in the prompt
+    costs tokens and changes the prompt prefix, which breaks provider prompt caching.
+  event: pi-1-9-0-release
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/releases/tag/v1.9.0
+- title: >-
+    Cloudflare releases a rewritten open-source security-audit skill that runs as a scripted
+    harness
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Cloudflare's rewritten security-audit skill splits code into units for read-only reviewers
+    and has a checker verify each finding at source.
+  summary: >-
+    The new version moves planning, splitting, merging and reporting into scripts, gives each
+    code unit a read-only reviewer that sees only matching bug classes and makes two passes,
+    then runs a cross-unit pass and a separate checker that must establish who controls the
+    input or report unclear. It chains primitives into single findings, supports a threat
+    model file and a per-change CI mode, ships a benchmark of 451 cases from 90 public advisories,
+    and Cloudflare puts a full audit of a typical service at about $15 to $100 in model spend.
+  why: >-
+    Teams can run an open, model-agnostic security review on each merge request instead of
+    relying on one long agent session that may skip attack classes unseen.
+  event: cloudflare-security-audit-skill-v2
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/new-security-audit-skill/
+- title: >-
+    Weight Space Labs releases Theta, a 3B model trained to encode and decode the weights
+    of 50,000 networks
+  section: ML research
+  category: ML research
+  blurb: >-
+    Theta, a 3B-parameter autoencoder trained on 50,000 Hugging Face models, embeds networks
+    into a latent space where they can be refined.
+  summary: >-
+    Theta slices each weight matrix row by row into 256-weight tokens, compresses each to
+    a 128-dimensional latent in a variational transformer autoencoder, and conditions on tensor
+    names, shapes and model descriptions. A reconstructed ResNet-50 reaches 60.4% ImageNet
+    top-1, rising to 67.4% after 10 latent refinement steps against 76.3% originally, and
+    a small CIFAR-10 CNN reaches 66% accuracy in 2.8 times fewer steps than Adam on raw weights.
+    Weights and code are on Hugging Face and GitHub.
+  why: >-
+    It offers a pretrained embedding of model weights for lineage search, compression and
+    latent-space optimization, though reconstruction still loses accuracy.
+  background: >-
+    Weight space learning treats a trained network's parameters as data to learn from, for
+    example to predict accuracy or generate weights. A hard part is symmetry: hidden neurons
+    can be permuted without changing the function, and Theta learns such symmetries from data
+    instead of building them into the architecture.
+  comments: The Hacker News thread drew 464 points and 156 comments.
+  event: weightspacelabs-theta-release
+  sources:
+  - label: primary
+    url: https://weightspacelabs.ai/theta/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50823377
+- title: >-
+    Zed moves GPUI into its own Apache 2.0 repository and publishes a new crates.io release
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Zed moves GPUI, the GPU-rendered Rust UI framework behind Zed and Delta, into its own
+    Apache 2.0 repository with a new crates.io release.
+  summary: >-
+    GPUI now lives in zed-industries/gpui, which Zed and Delta consume like any other app,
+    with docs at gpui.rs, an AGENTS.md and agent skills in the repository. Zed keeps merge
+    rights over the core, welcomes fixes and benchmarked performance work, asks for discussion
+    before new core features, and says GPUI now also compiles to WebAssembly to render Delta
+    in the browser.
+  why: >-
+    Rust teams building native desktop apps get a GPU-rendered framework with its own release
+    schedule instead of one tied to Zed's.
+  event: zed-gpui-own-repository
+  sources:
+  - label: primary
+    url: https://zed.dev/blog/gpui-own-repository
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50827147
+- title: >-
+    PostgreSQL 19 autovacuum can vacuum indexes in parallel, but cost throttling erases most
+    of the gain
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgreSQL 19 lets autovacuum vacuum indexes with parallel workers, but the leader and
+    workers share one cost budget, so throttling caps gains.
+  summary: >-
+    A new GUC, autovacuum_max_parallel_workers, defaults to 0, and a per-table autovacuum_parallel_workers
+    parameter caps or disables workers. Hubert Lubaczewski's test on a 3 million row table
+    with five indexes took 35.42 s with four workers against 39.28 s without under default
+    cost delay, and 1.48 s against 2.53 s with the cost delay set to 0, since only index work
+    runs in parallel.
+  why: >-
+    Large tables with many indexes can autovacuum faster on 19, but only after raising the
+    shared cost limit and the parallel worker pool.
+  event: postgresql-19-parallel-autovacuum
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9GG
+- title: >-
+    Christopher Soghoian's case against letting the NSA pick post-quantum algorithms draws
+    643 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Christopher Soghoian argues companies should pick the most robust post-quantum options
+    cryptographers trust, not just NSA's approved list.
+  summary: >-
+    Soghoian argues that AI-driven cryptanalysis needs a larger security margin, that NSA's
+    list-only guidance leaves out which algorithms are weak, and that restricting AI cryptography
+    research at US labs will push researchers onto foreign open-weight models. He cites the
+    New York Times report that Anthropic put the cost of its attack at hundreds of millions
+    to billions of dollars. The thread drew 643 points and 217 comments on Hacker News.
+  why: >-
+    Teams choosing post-quantum and classical replacements now face a public argument for
+    picking conservative options beyond what NSA's list requires.
+  event: soghoian-nsa-encryption-choices-essay
+  sources:
+  - label: primary
+    url: https://soghoian.net/blog/internet-needs-new-locks/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50826306
