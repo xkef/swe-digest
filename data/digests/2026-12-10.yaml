@@ -1,5 +1,5 @@
 date: '2026-12-10'
-updated: 2026-12-10T00:18Z
+updated: 2026-12-10T04:24Z
 stories:
 - title: >-
     Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
@@ -165,6 +165,30 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/bare-metal-host-latitudesh-breach-led-to-customer-server-hacks/
 - title: >-
+    Google lets AI Ultra subscribers use Gemini 4 in Amp, OpenCode, Pi and four other agents
+    through 2027-01-09
+  section: AI
+  category: AI
+  blurb: >-
+    A 30-day pilot gives personal Ultra plans a separate monthly allowance in seven third-party
+    coding agents via an inference-only grant.
+  summary: >-
+    From 2026-12-09 to 2027-01-09, individual Google AI Ultra subscribers can connect their
+    plan to Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode and Pi and use Gemini
+    4 Neon, Carbon, Hydrogen and Gemini 3.5 Flash-Lite on a separate monthly allowance. The
+    connection grants inference-only permissions, and Workspace, Education and Ultra for Business
+    accounts are not eligible, with Google directing work or commercial code to a paid API
+    key. Reusing an Antigravity login in a third-party app remains against Antigravity's terms.
+  why: >-
+    Engineers with a personal Ultra plan can try Gemini 4 inside the harness they already
+    use, but not for work code and only in listed apps.
+  event: google-ai-ultra-third-party-coding-agents-pilot
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50830140
+- title: >-
     Claude Code 2.1.341 hides saved SSH and cloud logins from sandboxed commands and adds
     customHeadersHelper
   section: Agentic coding
@@ -234,6 +258,28 @@ stories:
   - label: primary
     url: https://blog.cloudflare.com/new-security-audit-skill/
 - title: >-
+    Dropbox's Nova runs coding agents in isolated monorepo environments and ties token spend
+    to accepted changes
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Nova runs agent jobs against Bazel builds and CI checks, feeds failures back, and tracks
+    tokens, acceptance and review time per PR.
+  summary: >-
+    Nova starts each job from a specific code version in an isolated environment inside Dropbox's
+    monorepo, with the same Bazel builds, dependencies and CI checks engineers use. Nova itself
+    runs tests and waits for results, sends failure details back to the agent, and opens a
+    pull request for human review once required checks pass. Teams have built more than 40
+    internal tools on it, and Dropbox records tokens used, whether engineers accepted the
+    change and how long review took.
+  why: >-
+    It shows how to measure agent cost per accepted change rather than per token, and how
+    to keep deterministic steps such as polling CI out of the model loop.
+  event: dropbox-nova-agent-platform
+  sources:
+  - label: primary
+    url: https://dropbox.tech/machine-learning/nova-helps-dropbox-connect-ai-token-spend-to-measurable-engineering-roi
+- title: >-
     Weight Space Labs releases Theta, a 3B model trained to encode and decode the weights
     of 50,000 networks
   section: ML research
@@ -263,6 +309,34 @@ stories:
     url: https://weightspacelabs.ai/theta/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50823377
+- title: >-
+    OpenFrogNano trains Qwen3.5-4B into a coding agent with RL alone, reaching 61.33% on SWE-bench
+    Verified
+  section: ML research
+  category: Paper
+  blurb: >-
+    Three RL rounds with synthesized repository tasks lift a 4B model about 20 points on SWE-bench
+    Pro V2 and Verified, with no SFT.
+  summary: >-
+    OpenFrogNano starts from the post-trained Qwen3.5-4B checkpoint and runs three rounds
+    of reinforcement learning over 370 optimizer steps, alternating difficulty-calibrated
+    task synthesis with asynchronous partial-rollout training, without extra supervised fine-tuning
+    or teacher distillation. In a network-isolated harness it scores 51.61% avg@3 on SWE-bench
+    Pro V2, up 19.68 points, and 61.33% on SWE-bench Verified, up 20.60 points. The release
+    includes three checkpoints, 794 repository-grounded Python tasks and the TaskPilot synthesis
+    pipeline.
+  why: >-
+    Small open coding agents can be improved with RL on synthesized tasks alone, and the released
+    tasks and pipeline make the recipe reproducible.
+  background: >-
+    SWE-bench benchmarks ask an agent to resolve real GitHub issues and are graded by running
+    the repository's tests. RL with verifiable rewards uses such pass or fail outcomes as
+    the training signal instead of human-labeled demonstrations. avg@3 is the mean score over
+    three independent attempts per task.
+  event: openfrognano-4b-coding-agent-rl
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.14924v1
 - title: >-
     Zed moves GPUI into its own Apache 2.0 repository and publishes a new crates.io release
   section: Developer tools
@@ -307,6 +381,132 @@ stories:
   - label: primary
     url: https://postgr.es/p/9GG
 - title: >-
+    SQLite 3.55.0 adds a CTE limit against hostile SQL and removes extensions to keep them
+    from AI bug scanners
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The release fixes many AI-discovered bugs, adds SQLITE_LIMIT_CTES and CLI test scripting,
+    and lets a partial index cover a query.
+  summary: >-
+    SQLite 3.55.0, released 2026-12-07, adds SQLITE_LIMIT_CTES to harden against denial of
+    service from hostile SQL, CLI .if, .else and .safe dot-commands, and about 10,000 lines
+    of tests written as CLI scripts. It lists many fixes for AI-discovered bugs, including
+    blocking DDL while another statement on the same connection is writing the table, and
+    removes dbdump.c and vtshim.c from the source tree so AI scanners stop targeting them.
+    The default SQLITE_MAX_MMAP_SIZE rises to 64 GiB and partial indexes can now be covering
+    indexes.
+  why: >-
+    Applications that embed SQLite gain a new DoS limit and reentrancy fixes, and the release
+    shows maintainers cutting code to cope with AI-driven bug report volume.
+  event: sqlite-3-55-0-release
+  sources:
+  - label: primary
+    url: https://www.sqlite.org/changes.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50818487
+- title: >-
+    GitHub's November report traces an Actions outage to retries that ignored rate limits
+    in a new Azure region
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Five November incidents, a retry storm against too-low rate limits, and 46 of 51 MySQL
+    primaries now running in Azure Central US.
+  summary: >-
+    GitHub reports five incidents in November 2026. On 2026-11-09 a core Actions database
+    migration hit internal rate limits set too low because counter scope differed in the new
+    region, and services retried rate-limit responses without backing off, affecting up to
+    65% of workflow runs for about 52 minutes. The 2026-11-11 incident began with a regional
+    Azure Cosmos DB outage after a gateway configuration change and left about 3.4 million
+    runs pending, and on 2026-12-05 GitHub moved six core databases to Azure Central US, bringing
+    46 of 51 production MySQL primaries into Azure.
+  why: >-
+    Teams that depend on Actions get concrete failure modes to plan for, such as runs stuck
+    holding concurrency groups after recovery and pending runs that block merges.
+  background: >-
+    GitHub is moving github.com from its own datacenters onto Azure regions. A retry storm
+    happens when clients treat rejections as transient and retry immediately, adding load
+    to an already overloaded service. The usual defense is exponential backoff with jitter
+    and treating rate-limit responses as a signal to slow down, which is the fix GitHub says
+    it is applying.
+  thread: f-0205
+  event: github-availability-report-2026-11
+  sources:
+  - label: primary
+    url: https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/
+- title: >-
+    Karavel swaps etcd and the scheduler for one Rust process and schedules 16,000 pods per
+    second at 100,000 nodes
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Behind a stock kube-apiserver, a Rust core impersonating etcd ran 100,000 kwok nodes on
+    2.8 peak cores against stock Kubernetes' 25.5.
+  summary: >-
+    Kyle Cascade's Karavel keeps the unmodified kube-apiserver and kubelets but folds etcd,
+    the scheduler, the kubelet-facing API and node lifecycle into one Rust process that speaks
+    the etcd v3 API over a Unix socket and replicates with Raft. It does not persist lease
+    heartbeats, batches up to 4,096 writes per RocksDB sync, and schedules from a columnar
+    index. On one 32-vCPU machine with 100,000 kwok nodes it reached 16,000 pods per second
+    against 156 for stock Kubernetes 1.37.1, and all nodes Ready in 20 s against 71 s.
+  why: >-
+    It locates Kubernetes control-plane cost in serialization, watch fan-out and heartbeat
+    writes, which matters when sizing large clusters.
+  background: >-
+    Kubernetes stores every object in etcd behind the API server, and each kubelet renews
+    a Lease object about every 10 s as a heartbeat, which becomes a large write load at scale.
+    kwok simulates nodes without running real kubelets. The author calls Karavel a personal
+    project and does not recommend it for production.
+  event: karavel-kubernetes-rust-control-plane
+  sources:
+  - label: primary
+    url: https://kyle.cascade.family/posts/solving-the-k8s-1m-problem/
+- title: >-
+    Editora, 700k lines of Java mostly written with Claude Code, enforces its rules as failing
+    build checks
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    NullAway at error level, regex guard tests, a CI job that proves fix tests fail on old
+    code, and frame and allocation budgets per PR.
+  summary: >-
+    Editora, a JavaFX editor of about 700k lines where over 90% of non-merge commits are co-authored
+    by Claude Code, runs NullAway with JSpecify at error level in every package and checks
+    architecture rules with JUnit guard tests. A CI script reruns a fix's new tests against
+    the base commit's code and fails the job if they pass there. Performance budgets count
+    frames per keystroke and FX-thread allocation instead of wall time, so results hold on
+    shared CI runners.
+  why: >-
+    Agents skip rules that live only in instruction files, so turning them into build failures
+    keeps agent-written Java code in shape.
+  event: editora-build-enforced-rules-ai-java
+  sources:
+  - label: primary
+    url: https://foojay.io/today/build-enforced-rules-for-ai-written-java/
+- title: >-
+    Sonar's Gitar team feeds review lessons into a ranked knowledge loop that checked one
+    convention on 504 PRs
+  section: Talks
+  category: Video
+  blurb: >-
+    At QCon SF, Sonar engineers describe four verification loops and a knowledge store whose
+    entries rise or decay with reviewer actions.
+  summary: >-
+    In a QCon San Francisco 2026 sponsored-track talk, Sonar engineers describe PR checks,
+    post-deployment, maintenance and knowledge loops for a software factory. The knowledge
+    system turns PR comments, repository instruction files, org policies and postmortems into
+    scoped entries, ranks them by whether agents cite them and developers fix the resulting
+    findings, and retires entries when the code they reference changes. One learned convention
+    applied to 504 PRs, found violations in 35, and 24 were fixed.
+  why: >-
+    It gives a concrete design for agent memory in code review, built on lineage, outcome-based
+    ranking and decay.
+  event: sonar-safe-software-factory-qcon-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=n-oer5Cg184
+- title: >-
     Christopher Soghoian's case against letting the NSA pick post-quantum algorithms draws
     643 points on Hacker News
   section: Hacker News
@@ -329,3 +529,32 @@ stories:
     url: https://soghoian.net/blog/internet-needs-new-locks/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50826306
+- title: >-
+    Daniel Lowengrub's walkthrough of the VP ≠ VNP proofs from Anthropic and OpenAI draws
+    132 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The proof reduces algebraic P versus NP to a bound linking a graph's balanced cut size
+    to the circuit size of its edge-coloring sum.
+  summary: >-
+    Lowengrub writes that Anthropic and OpenAI both released proofs that VP ≠ VNP in the week
+    before 2026-11-29, and shows how a Balanced Cut Circuit Bound applied to grid graph state
+    sums yields the separation. He notes that the same Euclidean tensor geometry appears in
+    a companion OpenAI preprint claiming the matrix multiplication exponent is 9/4. The post
+    explains the proofs and does not report independent verification, and the Hacker News
+    thread drew 132 points and 34 comments.
+  why: >-
+    It is a readable route into a claimed resolution of the algebraic analog of P versus NP
+    and the tensor-geometry technique behind it.
+  background: >-
+    Leslie Valiant defined VP and VNP in 1979 as classes of polynomial families: VP holds
+    families computable by polynomial-size arithmetic circuits, and VNP allows summing such
+    a polynomial over exponentially many Boolean assignments. The permanent is the standard
+    VNP-complete example, and Valiant's conjecture states that it has no polynomial-size circuit.
+  event: lowengrub-vp-vnp-proof-explainer
+  sources:
+  - label: primary
+    url: https://www.daniellowengrub.com/blog/2026/11/29/vnp
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50774622
