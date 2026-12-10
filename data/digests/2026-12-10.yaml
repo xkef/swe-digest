@@ -1,5 +1,5 @@
 date: '2026-12-10'
-updated: 2026-12-10T15:37Z
+updated: 2026-12-10T21:10Z
 stories:
 - title: >-
     Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
@@ -128,6 +128,38 @@ stories:
   - label: discussion
     url: https://postgr.es/p/9H6
 - title: >-
+    Microsoft ships an out-of-band IIS fix for CVE-2026-105519, an access-restriction bypass
+    exploited in the wild
+  section: Top stories
+  category: Security
+  blurb: >-
+    Microsoft shipped an out-of-band IIS fix for an actively exploited flaw that bypasses
+    ASP.NET Forms authentication access rules.
+  summary: >-
+    On 2026-12-10 Microsoft released out-of-band updates for IIS on supported Windows and
+    Windows Server versions for CVE-2026-105519, which it rates Critical and says is publicly
+    disclosed and actively exploited. An unauthenticated attacker can bypass application access
+    restrictions, and depending on configuration this can expose data, reach protected functions,
+    cause denial of service or lead to remote code execution. The cumulative updates also
+    carry the 2026-12-08 NemesIIS fix, and Microsoft tells admins of possibly compromised
+    classic ASP.NET servers to check for stolen machine keys.
+  why: >-
+    Anyone running IIS with classic ASP.NET must patch and reboot again two days after Patch
+    Tuesday, and treat machine keys on exposed servers as possibly stolen.
+  background: >-
+    Classic ASP.NET on .NET Framework uses a machine key to sign and encrypt view state and
+    Forms authentication cookies. An attacker who steals it can forge those tokens, so access
+    survives patching until the key is rotated and the server investigated. BleepingComputer
+    reports the flaw is a path-equivalence weakness that needs Forms authentication with configuration-based
+    access rules, unlike NemesIIS, CVE-2026-142748, patched on 2026-12-08.
+  event: iis-cve-2026-105519-oob-zero-day
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/microsoft-releases-emergency-patch-for-new-iis-zero-day-exploited-in-attacks/
+- title: >-
     CISA adds Linux kernel BPF reuseport race CVE-2026-52910 to its Known Exploited Vulnerabilities
     catalog
   section: Security
@@ -222,6 +254,35 @@ stories:
     url: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50830140
+- title: >-
+    Grafana releases O11y-1 Flash, an Apache 2.0 fine-tune of Qwen3.8-27B for observability
+    agents
+  section: AI
+  category: AI
+  blurb: >-
+    Grafana Labs releases O11y-1 Flash, an Apache 2.0 LoRA fine-tune of Qwen3.8-27B that runs
+    LGTM observability agents on your own GPUs.
+  summary: >-
+    Grafana Labs released O11y-1 Flash in BF16 and FP8 checkpoints, a LoRA fine-tune of Qwen3.8-27B
+    trained on 11,976 agent-turn examples from Grafana Assistant sessions on synthetic data,
+    built to work with the Grafana MCP server. It solved 52 of 64 o11y-bench tasks in all
+    three attempts against 41 for the best Qwen3.8-27B leaderboard result, though the two
+    were served by different providers. The FP8 checkpoint is about 30.9 GB and has not finished
+    a full o11y-bench run.
+  why: >-
+    Teams that cannot send telemetry to a hosted model can now self-host a tuned agent model
+    for Loki, Tempo, Mimir and Grafana queries and dashboards.
+  background: >-
+    LoRA (Low-Rank Adaptation) trains small low-rank matrices added to a frozen base model's
+    weights, so a 27B model can be specialized cheaply and the result keeps the base license.
+    pass^3 counts a task as solved only when all three independent attempts succeed, a stricter
+    reliability measure than pass@k.
+  event: grafana-o11y-1-flash-release
+  sources:
+  - label: primary
+    url: https://grafana.com/blog/introducing-grafana-o11y-1-flash/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50843120
 - title: >-
     Claude Code 2.1.341 hides saved SSH and cloud logins from sandboxed commands and adds
     customHeadersHelper
@@ -482,6 +543,63 @@ stories:
   sources:
   - label: primary
     url: https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/
+- title: >-
+    ERSC deploys its jj version control instances with CUE-rendered manifests and Argo CD,
+    with no Kubernetes operator
+  section: Developer tools
+  category: Engineering post
+  blurb: >-
+    ERSC renders jj forge instance manifests with CUE, ships them to an OCI registry and lets
+    per-cluster Argo CD sync, with no operator.
+  summary: >-
+    East River Source Control's Nick Gerace describes how it deploys managed and self-hosted
+    instances from one architecture: only clusters are provisioned with tofu, clusters self-bootstrap
+    with Argo CD's app of apps pattern, and per-instance cloud resources are Config Connector
+    objects on GKE. ERSC replaced kustomize, bash, jq and kubeconform scripts with CUE, which
+    renders and validates every instance spec in CI and pushes plain manifests as an OCI artifact
+    that Argo CD reconciles, while third-party Helm charts render only inside Argo CD. It
+    rejects a custom operator so upgrades are just migrations plus new service revisions.
+  why: >-
+    It is a concrete pattern for running both SaaS and self-hosted versions of one product
+    on tofu, Argo CD and OCI artifacts, the same stack many small teams run.
+  background: >-
+    ERSC is the company of Jujutsu creator Martin von Zweigbergk, building version control
+    servers on jj. CUE is a configuration language that unifies types and values, so one file
+    can define schemas, defaults and constraints and export plain YAML. Argo CD can now pull
+    manifests from OCI registries as well as Git, which lets CI publish rendered output as
+    a versioned artifact.
+  event: ersc-cue-argocd-deployment-model
+  sources:
+  - label: primary
+    url: https://ersc.io/blog/deploying-managed-and-self-hosted-version-control-software
+- title: >-
+    Linux 7.5 queues a change that disables driver_override binding by default unless a driver
+    opts in
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Linux 7.5 is set to refuse driver_override binds to drivers that do not opt in, adding
+    a taint and a boot parameter to restore the old way.
+  summary: >-
+    A patch series by Uwe Kleine-König, merged into driver-core-next on 2026-12-06, makes
+    the kernel deny driver_override matches unless the driver sets support_driver_override,
+    since forcing mismatched drivers lets root oops the kernel. VFIO, PCI stub, UIO, spidev,
+    remoteproc, s390 CIO and a few others opt in. Booting with allow_driver_override restores
+    the old behavior and sets a new taint flag Z.
+  why: >-
+    Setups that bind devices with driver_override to drivers outside the opt-in list, beyond
+    VFIO passthrough, will see denied binds on 7.5 until they add the boot parameter.
+  background: >-
+    driver_override is a sysfs attribute that forces a device to match a named driver instead
+    of using bus ID tables, used mainly to hand PCI devices to vfio-pci for VM passthrough.
+    Phoronix ties the change to cutting noise from AI and fuzzing bug reports about unsupported
+    bindings.
+  event: linux-7-5-driver-override-default-off
+  sources:
+  - label: primary
+    url: https://git.kernel.org/pub/scm/linux/kernel/git/driver-core/driver-core.git/commit/?h=driver-core-next&id=d2178d2b1be55d8cbb8f0acb1db8e69fdf437d84
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-Disable-Driver-Override
 - title: >-
     PostgreSQL 19 autovacuum can vacuum indexes in parallel, but cost throttling erases most
     of the gain
