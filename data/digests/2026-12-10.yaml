@@ -1,5 +1,5 @@
 date: '2026-12-10'
-updated: 2026-12-10T04:24Z
+updated: 2026-12-10T07:08Z
 stories:
 - title: >-
     Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
@@ -360,6 +360,35 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50827147
 - title: >-
+    npm batch approval for staged publishing caps batches at 100 packages, and Babel and thi.ng
+    hit the limit
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    npm now approves up to 100 staged package versions with one 2FA prompt, but publishing
+    is not atomic and big monorepos exceed the cap.
+  summary: >-
+    GitHub released batch approval for npm staged publishing on 2026-11-30. On 2026-12-07
+    the thi.ng/umbrella maintainer, with over 200 packages, reported selecting each package
+    by hand, hitting the 100-package cap and an approval modal that stalled at 96 of 100,
+    and Babel's Nicolò Ribaudo said its roughly 150-package releases hit the same cap. npm
+    documents that each package in a batch publishes independently with no rollback, and GitHub
+    targets January 2027 to remove direct publishing for granular tokens that bypass 2FA.
+  why: >-
+    Monorepos that move to staged publishing before the January token change need to approve
+    releases in dependency order and plan for partially published batches.
+  background: >-
+    Staged publishing makes a CI upload wait in a staging area until a maintainer approves
+    it with two-factor authentication, so a stolen CI token cannot publish on its own. It
+    is npm's response to supply chain attacks that pushed malicious versions through legitimate
+    publishing credentials.
+  event: npm-staged-publishing-batch-approval
+  sources:
+  - label: primary
+    url: https://github.com/orgs/community/discussions/214955
+  - label: discussion
+    url: https://socket.dev/blog/npm-batch-approval?utm_medium=feed
+- title: >-
     PostgreSQL 19 autovacuum can vacuum indexes in parallel, but cost throttling erases most
     of the gain
   section: Infrastructure
@@ -405,6 +434,34 @@ stories:
     url: https://www.sqlite.org/changes.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50818487
+- title: >-
+    PostgreSQL 19 autovacuum orders tables by a threshold score and exposes it in pg_stat_autovacuum_scores
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Autovacuum in PostgreSQL 19 vacuums the tables furthest past their thresholds first, with
+    tunable weights and a view showing each score.
+  summary: >-
+    A PostgreSQL 19 commit by Nathan Bossart scores each table as the maximum ratio of its
+    insert, dead tuple, analyze and freeze-age counts to their thresholds, scales the score
+    aggressively for tables past failsafe wraparound ages, and has workers process tables
+    in score order instead of pg_class order. Five weights from 0.0 to 10.0, such as autovacuum_vacuum_score_weight,
+    change with a reload, and setting all to 0 restores the old order. Hubert Lubaczewski's
+    test shows the new pg_stat_autovacuum_scores view and autovacuum processing tables exactly
+    in score order.
+  why: >-
+    On databases with thousands of tables and few workers, the table nearest wraparound or
+    most bloated now gets vacuumed first, and monitoring can read scores instead of recomputing
+    thresholds.
+  background: >-
+    Autovacuum workers visit each database, collect tables whose dead, inserted or modified
+    tuple counts exceed a threshold built from a fixed base plus a scale factor times table
+    size, and vacuum or analyze them. Before version 19 they worked through that list in discovery
+    order, so a badly bloated table could wait behind many tables barely past their thresholds.
+  event: postgresql-19-autovacuum-table-prioritization
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9GF
 - title: >-
     GitHub's November report traces an Actions outage to retries that ignored rate limits
     in a new Azure region
@@ -485,6 +542,36 @@ stories:
   - label: primary
     url: https://foojay.io/today/build-enforced-rules-for-ai-written-java/
 - title: >-
+    Quarkus 4.0.1's experimental HTTP/3 leaves some requests hanging on lossy networks, a
+    benchmark finds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Nicolas Duminil benchmarks Quarkus 4's HTTP/3 extension and finds it conforms to spec
+    but stalls requests when packets are lost.
+  summary: >-
+    Quarkus 4.0 adds an experimental quarkus-http3 extension that serves HTTP/1.1, HTTP/2
+    and HTTP/3 on one HTTPS port, built on Vert.x 5.2.3, Netty 4.2.20 and Cloudflare's quiche.
+    Vert.x disables the QPACK dynamic table with no option to enable it, so HTTP/3 compresses
+    headers with only the static table and Huffman coding, while HTTP/2's HPACK uses a dynamic
+    table. The author documents defects in the extension and in quiche, and concludes it is
+    not ready for production mainly because some requests never complete on networks that
+    lose packets.
+  why: >-
+    Teams on Quarkus 4 should keep HTTP/3 out of production for now and expect larger response
+    headers over HTTP/3 than over HTTP/2.
+  background: >-
+    HTTP/3 keeps HTTP semantics but runs over QUIC on UDP, which multiplexes streams in the
+    transport so a lost packet delays only its own stream instead of every stream on a TCP
+    connection. HPACK, HTTP/2's header compression, assumes header blocks arrive in order,
+    which QUIC does not guarantee. QPACK replaces it by sending dynamic table insertions on
+    separate encoder and decoder streams, and an implementation may skip the dynamic table
+    entirely at the cost of compression.
+  event: quarkus-4-http3-benchmark
+  sources:
+  - label: primary
+    url: https://foojay.io/today/putting-http3-in-quarkus-4-to-the-test/
+- title: >-
     Sonar's Gitar team feeds review lessons into a ranked knowledge loop that checked one
     convention on 504 PRs
   section: Talks
@@ -506,6 +593,34 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=n-oer5Cg184
+- title: >-
+    Filip Pizlo explains how Fil-C makes C and C++ memory safe in LLVM without changing source
+    code
+  section: Videos
+  category: Video
+  blurb: >-
+    Fil-C pairs each pointer with a hidden capability, frees memory through a concurrent GC
+    and has built about 100 million lines of C and C++.
+  summary: >-
+    On Developer Voices, Pizlo says Fil-C instruments LLVM IR so every pointer carries a capability
+    with bounds, stored in a shadow allocation that program writes cannot reach, and out-of-bounds
+    or freed accesses panic with a stack trace. free() marks an object dead and a concurrent,
+    pauseless collector reclaims it, while system calls, variadic arguments, setjmp and inline
+    assembly pass through checks or an allowlist. It runs on Linux x86-64 and ARM64, needs
+    every library rebuilt with Fil-C, and he has compiled WebKit, LibreOffice, Emacs, Python
+    and a Linux user land.
+  why: >-
+    Fil-C offers a way to harden existing C and C++ services against memory corruption by
+    recompiling, at the cost of a separate ABI and a garbage collector.
+  background: >-
+    C pointers are plain addresses with no length or lifetime, so a missed bounds check or
+    a use after free lets an attacker read or write arbitrary memory. Earlier fixes either
+    changed the language, as Cyclone did, needed new hardware, as CHERI does, or gave probabilistic
+    protection, as Arm memory tagging does.
+  event: fil-c-pizlo-developer-voices
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=_SGloEchcog
 - title: >-
     Christopher Soghoian's case against letting the NSA pick post-quantum algorithms draws
     643 points on Hacker News
