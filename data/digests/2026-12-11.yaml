@@ -1,5 +1,5 @@
 date: '2026-12-11'
-updated: 2026-12-11T06:44Z
+updated: 2026-12-11T08:40Z
 stories:
 - title: >-
     GitHub traces its May 2026 breach to a malicious Nx Console extension that stole an employee's
@@ -414,6 +414,36 @@ stories:
   - label: primary
     url: https://lemire.me/blog/2026/12/09/the-x86-64-levels-do-not-match-the-hardware/
 - title: >-
+    Linux 7.5 kbuild queues modpost assembly descriptors that cut allmodconfig no-op builds
+    by about 80%
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Lorenzo Stoakes replaces 11,189 compiled .mod.c files with generated assembly, cutting
+    module finalization from 6,306 to 518 CPU seconds.
+  summary: >-
+    A commit queued in kbuild-for-next makes modpost emit each module's descriptor as a .mod.S
+    assembly file instead of a .mod.c file compiled with the full kernel C preamble. On a
+    128-thread Threadripper 9980X, an x86 allmodconfig no-op build drops from 12.7 s to 2.3
+    s with gcc, and a clean build drops 11% with gcc and 15% with clang. The emitted sections
+    were checked byte for byte against the C version across 8,135 modules, and Phoronix reports
+    further queued patches that cache relocation mismatch state and batch module finalization.
+  why: >-
+    Anyone building kernels or out-of-tree modules at scale gets much faster incremental and
+    CI builds from 7.5, and the .mod.c to .mod.S switch may touch custom build scripts.
+  background: >-
+    modpost is the kbuild step that runs after modules are compiled. It checks symbol references
+    and generates a small per-module file holding .modinfo strings, the __this_module struct,
+    export tables and symbol version CRCs. Until now that file was C, so each one paid the
+    full cost of compiling against hundreds of kernel headers plus objtool, which dominated
+    module finalization on large configs.
+  event: linux-7-5-kbuild-modpost-assembly-speedup
+  sources:
+  - label: primary
+    url: https://git.kernel.org/pub/scm/linux/kernel/git/kbuild/linux.git/commit/?h=kbuild-for-next&id=4894ced3e513ef5d0e5bec6bc2dd925480ab587d
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Faster-Builds
+- title: >-
     Wrangler 4.173.0 adds a federated_credentials binding so Workers call AWS, GCP, Anthropic
     or OpenAI without stored keys
   section: Infrastructure
@@ -487,6 +517,34 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9H5
+- title: >-
+    Cloudflare Cloud Workload Security enters beta, blocking AWS, Google Cloud and Cloudflare
+    API calls that break policy
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A locally deployed proxy checks each cloud API call against Rego policies and rejects
+    a public Redshift cluster or open SSH rule up front.
+  summary: >-
+    Cloudflare introduced Cloud Workload Security in beta on 2026-12-10, built on Kivera's
+    technology. It runs as a proxy inside the customer's environment, maps calls from CLIs,
+    Terraform, SDKs and pipelines to provider operations such as ec2:AuthorizeSecurityGroupIngress,
+    and evaluates request parameters with Open Policy Agent Rego policies. Blocked callers
+    get feedback inline, policies can also restrict which destination accounts a workload
+    may call, and events can be forwarded to SIEMs.
+  why: >-
+    Teams using OpenTofu or Terraform against AWS, GCP or Cloudflare can enforce configuration
+    guardrails at request time regardless of tool, instead of finding misconfigurations in
+    a later scan.
+  background: >-
+    IAM decides whether a caller may perform an operation, but not which parameter values
+    are acceptable, so an allowed call can still create a public or unencrypted resource.
+    Most cloud posture tools scan deployed resources after the fact. Rego is the declarative
+    policy language of Open Policy Agent, widely used for Kubernetes admission control.
+  event: cloudflare-cloud-workload-security-beta
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/introducing-cloud-workload-security/
 - title: >-
     Honeybadger sheds the customer whose traffic just grew and scales its fleet on every rejected
     request
