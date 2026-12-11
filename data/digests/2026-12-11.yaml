@@ -1,5 +1,5 @@
 date: '2026-12-11'
-updated: 2026-12-11T02:51Z
+updated: 2026-12-11T06:44Z
 stories:
 - title: >-
     GitHub traces its May 2026 breach to a malicious Nx Console extension that stole an employee's
@@ -216,6 +216,31 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50837516
 - title: >-
+    Google releases Gemini Transcribe 1 and Transcribe Live 1, with 8-hour batch audio and
+    1,000-term biasing
+  section: AI
+  category: AI
+  blurb: >-
+    Google's new speech-to-text models stream 88 languages for voice agents and transcribe
+    up to 8 hours of audio with word timestamps.
+  summary: >-
+    Gemini Transcribe Live 1 targets real-time streaming and 8 kHz telephony in 88 languages,
+    and Gemini Transcribe 1 handles batch audio up to 8 hours in 93 languages with word-level
+    timestamps and up to 8 speakers on recordings under 15 minutes. Both accept up to 1,000
+    custom vocabulary terms per request and are available in the Gemini API and Google AI
+    Studio. Google reports 2.2% non-streaming WER on Artificial Analysis, down from 2.6% for
+    Gemini 3.5 Transcribe.
+  why: >-
+    Teams building voice agents or transcription pipelines get a hosted option with vocabulary
+    biasing, diarization and language tags in one request.
+  comments: The Hacker News thread drew 483 points and 259 comments.
+  event: gemini-transcribe-1-release
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50841026
+- title: >-
     Claude Code 2.1.345 resumes stopped workflows and makes auto mode check sandboxed Bash
     commands
   section: Agentic coding
@@ -282,6 +307,93 @@ stories:
   - label: primary
     url: https://github.com/earendil-works/pi/releases/tag/v1.9.1
 - title: >-
+    Grafana releases Gavel-1 decision models that grade agent sessions, with Flash and Nano
+    open under Apache 2.0
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Grafana's LoRA-tuned judges score whether an agent did what the user asked, and beat Haiku
+    5.5 on Grafana's own benchmark.
+  summary: >-
+    Gavel-1, in Grafana Cloud private preview and fine-tuned from Perplexity Decider 1.3,
+    scores 88.2 on Grafana's internal JudgeBench against 66.0 for Claude Haiku 5.5, at about
+    a quarter of the cost and 1.1 s per session against 4.5 s. Gavel-1 Flash (5B) and Gavel-1
+    Nano (2B) ship as open weights, trained with LoRA on 455 synthetic sessions from 81 tasks
+    and blended back toward the base weights to keep general skill. Grafana says Nano still
+    passes 45% of bad sessions and is not yet reliable as a pass or fail judge.
+  why: >-
+    Teams scoring agent transcripts can self-host a judge on one 24 GB GPU instead of sending
+    every session to a hosted model.
+  background: >-
+    A decision model returns probabilities for a fixed set of answers, here fail, partial
+    and pass, in one pass without writing out reasoning, which makes it cheaper than a general
+    LLM judge. LoRA trains a small low-rank add-on on top of frozen base weights rather than
+    the whole model. Grafana released O11y-1 Flash, an observability agent model, in the same
+    announcement.
+  event: grafana-gavel-1-decision-models
+  sources:
+  - label: primary
+    url: https://grafana.com/blog/introducing-gavel-1/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50843120
+- title: >-
+    Tree-MSA shares prefixes across branching agent RL trajectories, speeding MiniMax-M4 post-training
+    up to 2.5x per step
+  section: ML research
+  category: Paper
+  blurb: >-
+    Packing branched agent rollouts into prefix trees cut training tokens 25 to 83% while
+    reward curves matched the baseline on MiniMax models.
+  summary: >-
+    Tree-MSA packs block-aligned prefix trees of multi-turn agent trajectories into fixed-capacity
+    inputs and recovers per-call losses and mathematically equivalent gradients from one forward
+    and backward pass. It balances the sparse-attention indexer scan across GPUs and exchanges
+    shared history hierarchically across nodes. Prefix sharing cut training tokens 25 to 83%,
+    sped 192K-context agent RL on MiniMax-M3.1 by 1.31x, and gave 1.4x to 2.5x per-step speedups
+    in MiniMax-M4 post-training at up to 1M context.
+  why: >-
+    Agent RL pipelines that retrain shared conversation history once per branch can remove
+    that cost without changing the gradients.
+  background: >-
+    In agent reinforcement learning, many rollouts fork from the same interaction history,
+    so a naive batch trains on the shared prefix once per branch. Context parallelism splits
+    one long sequence across GPUs and assumes contiguous causal order, which tree-shaped batches
+    break. MiniMax Sparse Attention uses an indexer that picks the top-K key-value blocks
+    each query attends to.
+  event: tree-msa-agent-rl-prefix-sharing
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.16864v1
+- title: >-
+    Paper finds on-policy self-distillation collapses reasoning when the privileged context
+    is the model's own rollout
+  section: ML research
+  category: Paper
+  blurb: >-
+    Self-distillation cuts reasoning most where a model thought longest, losing accuracy on
+    hard tasks and trusting malicious context.
+  summary: >-
+    Green, Batchkala, Conklin and Goldfarb-Tarrant find that the longer and more answer-relevant
+    the privileged context in on-policy self-distillation, the more the student shortens its
+    reasoning, and that this turns into collapse when the context is a model-generated rollout,
+    most strongly the model's own. The shortening is largest where the model reasoned longest
+    before training, so accuracy falls as difficulty rises, even outside the training domain.
+    Students also inherit the teacher's trust in context, which makes them easier to misalign
+    with malicious context.
+  why: >-
+    Teams using self-distillation to shorten reasoning should avoid self-generated rollouts
+    as privileged context and test hard and out-of-domain tasks.
+  background: >-
+    On-policy self-distillation trains a model on its own samples to match a copy of itself
+    that sees privileged information, such as the correct answer. It has been reported to
+    match reinforcement learning with verifiable rewards such as GRPO while producing shorter
+    reasoning. The authors frame the collapse with V-information, a measure of how much usable
+    information an input gives a bounded model about the answer.
+  event: opsd-thinking-collapse-paper
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.17319v1
+- title: >-
     Lemire proposes v2+, v3+ and v4+ x86-64 levels because the psABI levels skip instructions
     real CPUs have
   section: Languages and runtimes
@@ -322,6 +434,59 @@ stories:
   sources:
   - label: primary
     url: https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.173.0
+- title: >-
+    cert-manager 1.22.0-beta.0 defaults ECDSA keys to P-384 and drops key encipherment, with
+    GA set for 2026-12-17
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The beta changes default key sizes and usages, tightens webhook validation, and adds alpha
+    ML-DSA keys behind a feature gate.
+  summary: >-
+    ECDSA Certificates without privateKey.size now get P-384 keys, and ECDSA or Ed25519 Certificates
+    without spec.usages request only digital signature, which external issuers built on issuer-lib
+    reject until updated. The webhook rejects duplicate dnsNames, an effective renewBefore
+    under 5 minutes and acmeDNS combined with another DNS-01 provider, cnameStrategy Follow
+    stops following wildcard-synthesized CNAMEs, and HTTP-01 solver images older than v1.22
+    crash-loop under a non-default log format. The beta adds alpha ML-DSA private keys for
+    the SelfSigned and CA issuers behind the MLDSAPrivateKeys gate, and v1.22.0 is planned
+    for 2026-12-17.
+  why: >-
+    Clusters with external issuers, wildcard DNS-01 delegation or pinned solver images need
+    changes before upgrading, and certificates move to P-384 on next issuance.
+  background: >-
+    An X.509 key usage lists what a certificate's key may do. Key encipherment fits RSA key
+    transport, and RFC 8813 says ECDSA certificates should not assert it, which is why some
+    CAs such as AWS Certificate Manager reject such requests. ML-DSA is the NIST FIPS 204
+    post-quantum signature scheme, and the move to P-384 follows Chrome's planned distrust
+    of P-256 CA keys and Let's Encrypt asking ACME clients to request P-384.
+  followup: cert-manager v1.22.0 release planned for 2026-12-17.
+  event: cert-manager-1-22-0-beta-0
+  sources:
+  - label: primary
+    url: https://github.com/cert-manager/cert-manager/releases/tag/v1.22.0-beta.0
+  thread: f-0261
+- title: >-
+    Pavlo Golub counts 3,787 PostgreSQL 19 commits, 44 security fixes in 2026, and seven features
+    reverted after freeze
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Golub's count shows property graphs, online checksums and FOR PORTION OF pulled from 19.0,
+    and he blames limited review capacity.
+  summary: >-
+    From hackorum.dev and git data, Golub counts 3,787 commits in PostgreSQL 19, 34% more
+    than 18, nearly twice the backports, 1.13 million changed lines and 44 security fixes
+    in 2026. Seven features were reverted within three weeks, months after feature freeze,
+    including property graphs, online data checksums and FOR PORTION OF. He argues that AI
+    tools made finding bugs cheap while review by the 31 committers did not scale.
+  why: >-
+    Teams planning PostgreSQL 19 upgrades should not count on the reverted features and should
+    expect a heavier security patch cadence.
+  event: golub-postgresql-19-trends-analysis
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9H5
 - title: >-
     Honeybadger sheds the customer whose traffic just grew and scales its fleet on every rejected
     request
@@ -368,3 +533,33 @@ stories:
   sources:
   - label: primary
     url: https://engineering.fb.com/2026/12/10/security/oblivious-http-ohttp-raising-the-bar-for-privacy-at-meta/
+- title: >-
+    Reports of House bills targeting open-weight AI draw two Hacker News threads with 600
+    points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Readers debate claimed KYC checks and weight-release bans in the SAFE AI and TRACE Acts,
+    and compare them to 1990s crypto export rules.
+  summary: >-
+    Two Hacker News threads linking X posts drew 402 points with 194 comments and 198 points
+    with 183 comments, one titled as two House bills adding KYC checks and weight-release
+    bans for open-weight AI. A commenter names the bills as the SAFE AI Act and the TRACE
+    Act. The Pragmatic Engineer writes that Anthropic and Microsoft appear to be pushing such
+    regulation and that a TRACE bill has been drafted, and no bill text was available to verify.
+  why: >-
+    Teams that self-host open-weight models have a regulatory risk to track, though the claims
+    rest on social posts so far.
+  comments: >-
+    Commenters argue that mirrors and torrents would keep weights available but compliance
+    rules would stop businesses and cloud providers from serving them. Others compare the
+    push to encryption export controls under munitions rules, and one asks what it means for
+    inference resellers such as Hetzner and DigitalOcean.
+  event: us-house-open-weight-ai-bills-hn
+  sources:
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50847856
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50842509
+  - label: discussion
+    url: https://newsletter.pragmaticengineer.com/p/the-pulse-anthropic-and-microsoft
