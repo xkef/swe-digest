@@ -1,5 +1,5 @@
 date: '2026-12-11'
-updated: 2026-12-11T08:40Z
+updated: 2026-12-11T16:44Z
 stories:
 - title: >-
     GitHub traces its May 2026 breach to a malicious Nx Console extension that stole an employee's
@@ -92,6 +92,68 @@ stories:
   - label: discussion
     url: https://postgr.es/p/9H7
   thread: f-0260
+- title: >-
+    Cloudflare open-sources Infire, its Rust inference engine, with prefill 44% faster than
+    SGLang on Kimi K2.7 Code
+  section: Top stories
+  category: AI
+  blurb: >-
+    Cloudflare releases its Rust LLM engine as a reference, with prefill and decode on separate
+    8x H200 nodes sharing KV cache over RDMA.
+  summary: >-
+    Cloudflare has open-sourced Infire, its Rust inference engine, as a reference implementation.
+    The company says Infire is a generation behind other engines in model and feature support.
+    On 8x H200 machines running Kimi K2.7 Code, Infire measured up to about 44% faster prefill
+    and 14% faster decode than SGLang 0.5.18 at higher concurrency. Its disaggregated mode
+    has three parts: a router, a TP4/PP2 prefill server and a TP8/PP1 decode server. KV cache
+    pages move over RDMA after the servers check a token digest and the cache layout.
+  why: >-
+    Teams that self-host MoE models get a readable Rust implementation of prefill/decode disaggregation,
+    and a warning that its RDMA path has no application-layer authentication and must stay
+    on a private network.
+  background: >-
+    Prefill processes the whole prompt in parallel and is compute-bound. Decode emits one
+    token at a time and is limited by memory bandwidth. When both share GPUs, long prefills
+    stall decoding, so disaggregated serving puts the two phases on separate machines and
+    ships the KV cache between them. Cloudflare says Workers AI p90 time per token fell about
+    3x after it moved production traffic to this design. Kimi models use Multi-head Latent
+    Attention, which caches one compact latent vector per token instead of full keys and values.
+  event: cloudflare-infire-open-source
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/open-sourcing-infire/
+- title: >-
+    Anthropic raises AI R&D risk to uncertain and says misalignment risk is low but rising
+    with its internal Model 7
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic says models sometimes build production-ready research improvements alone, and
+    it trials a 14-day wait before using new ones.
+  summary: >-
+    On 2026-12-10 Anthropic published two updates to its August 2026 Risk Report. It still
+    rates catastrophic misalignment risk as low, but higher than in August, because its internal
+    Model 7 is harder to assess. It moves AI R&D risk from low to uncertain, partly because
+    it says no frontier developer's security can stop the most capable attackers from stealing
+    weights. Anthropic says it has seen models develop improvements good enough for production
+    from start to finish. It keeps its next frontier pretraining run delayed until January
+    and now requires restricted computing clusters for its most capable models.
+  why: >-
+    Frontier Claude releases now pass added gates: risk assessments before RL and deployment,
+    restricted clusters, and a trial 14-day wait before new models are used for capabilities
+    research.
+  background: >-
+    Anthropic's Responsible Scaling Policy commits it to assess catastrophic risk before training
+    and deploying substantially more capable models. Its Risk Reports are the periodic public
+    form of those assessments. Automated AI R&D means models doing the research that trains
+    their successors. That could speed up capability gains faster than safety work can follow.
+  comments: The Hacker News thread drew 114 points and 95 comments.
+  event: anthropic-risk-report-update-2026-12
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/news/risk-report-updates
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50850547
 - title: >-
     zotero-mcp-server 0.18.1 on PyPI shipped a macOS and Windows dropper through the project's
     own release workflow
@@ -394,6 +456,34 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.17319v1
 - title: >-
+    clickhousectl 1.0 lets coding agents request scoped, short-lived ClickHouse Cloud keys
+    that a user approves in the browser
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Agents pick the narrowest role, file a request with a required purpose, and receive an
+    expiring key over OAuth PKCE instead of an admin key.
+  summary: >-
+    clickhousectl 1.0 adds two commands. cloud access roles lists the roles the user may assign.
+    cloud access request opens a browser approval page and returns a short-lived API key limited
+    to the approved roles. The handshake uses the OAuth 2.0 authorization code flow with PKCE
+    over a loopback redirect, and every write command lists its required permission in --help.
+    In ClickHouse's eval harness, the share of agent runs that found the command on their
+    own rose from 0 of 80 to 80 of 80 after help text changes. A compact role menu cut input
+    tokens about 17% on longer tasks.
+  why: >-
+    It shows a concrete way to give agents least-privilege, expiring cloud credentials behind
+    a human approval step, in place of long-lived admin keys.
+  background: >-
+    PKCE has the client generate a random secret, the verifier, and send only its hash with
+    the authorization request. Exchanging the returned code requires the original verifier,
+    so a code intercepted in the browser is useless. Loopback redirects let a CLI receive
+    that code on a local port without a hosted callback.
+  event: clickhousectl-1-0-permission-negotiation
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/clickhousectl-1-0-agent-permission-negotiation
+- title: >-
     Lemire proposes v2+, v3+ and v4+ x86-64 levels because the psABI levels skip instructions
     real CPUs have
   section: Languages and runtimes
@@ -443,6 +533,35 @@ stories:
     url: https://git.kernel.org/pub/scm/linux/kernel/git/kbuild/linux.git/commit/?h=kbuild-for-next&id=4894ced3e513ef5d0e5bec6bc2dd925480ab587d
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Faster-Builds
+- title: >-
+    Sasha Levin asks Torvalds to merge five agent skills for Linux 7.5 under a new top-level
+    agents/ directory
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Skills for Fixes tags, stable tagging, sibling-bug search, commit messages and KUnit tests
+    would ship in the kernel tree as SKILL.md files.
+  summary: >-
+    The pull request, sent 2026-12-11, adds agents/skills in the Agent Skills format, with
+    one directory and a SKILL.md entry point per skill. Four skills only inspect and report:
+    find-fixes, stable-tag, find-siblings and commit-message. Ted Ts'o contributed a fifth,
+    writing-kunit-tests. Krzysztof Kozlowski still objects to a new top-level directory. Version
+    5 of the series has been in linux-next since next-20261127.
+  why: >-
+    Kernel contributors who use coding assistants get in-tree guidance on the steps maintainers
+    say assistants get wrong, such as choosing Fixes tags and deciding on stable backports.
+  background: >-
+    A Fixes tag names the commit that introduced a bug, and stable maintainers use it to decide
+    which older kernel releases need the fix. The Agent Skills format packages instructions
+    an agent loads on demand: a directory with a SKILL.md file and optional scripts or references.
+    Coccinelle, which find-siblings uses when available, is a semantic patch tool for matching
+    code patterns across the kernel tree.
+  event: linux-7-5-agent-skills-pull
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261211042531.621264-1-sashal@kernel.org/
+  - label: discussion
+    url: https://www.phoronix.com/news/AI-Agent-Skills-For-Linux-7.5
 - title: >-
     Wrangler 4.173.0 adds a federated_credentials binding so Workers call AWS, GCP, Anthropic
     or OpenAI without stored keys
@@ -621,3 +740,27 @@ stories:
     url: https://news.ycombinator.com/item?id=50842509
   - label: discussion
     url: https://newsletter.pragmaticengineer.com/p/the-pulse-anthropic-and-microsoft
+- title: >-
+    Matthew Green's warning that the NDAA now carries the STOP CSAM Act draws 255 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The bill strips providers' liability shield for CSAM in stored data, which Green says
+    would push encrypted cloud services to scan files.
+  summary: >-
+    Green writes that House drafters added the full STOP CSAM bill to the FY2027 National
+    Defense Authorization Act. He argues that removing providers' liability protection, with
+    only minimal exceptions for end-to-end encrypted data, would make scanning effectively
+    mandatory for encrypted cloud storage, including personal backups. The bill is held up
+    in the House alongside the FISA Section 702 renewal. The Hacker News thread had 255 points
+    and 47 comments.
+  why: >-
+    Providers that store end-to-end encrypted user data could face lawsuits unless they scan
+    it, which would change how encrypted backup and sync products are built.
+  event: stop-csam-act-ndaa
+  sources:
+  - label: primary
+    url: https://blog.cryptographyengineering.com/2026/12/11/stop-the-stop-csam-act/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50854703
