@@ -1,0 +1,977 @@
+date: '2026-12-10'
+updated: 2026-12-10T21:10Z
+stories:
+- title: >-
+    Slack's Speck coding agent merged over 5,000 PRs in a week, over half of all PRs in Slack's
+    main repos
+  section: Top stories
+  category: Agentic coding
+  blurb: >-
+    Slack's internal coding agent Speck runs in per-task Slack channels and merged over half
+    of pull requests in its main repos in early December.
+  summary: >-
+    Slack built Speck from February 2026, first as a Claude Agent SDK sidecar in remote dev
+    environments, then from August as its own harness with an open-source agent loop, a workflow
+    engine per turn, Redis session state and model-chosen environments, cutting median first
+    reply to 8.5 s. Speck commits and opens PRs as the person who asked, follows CI results,
+    reviews and merge conflicts through webhooks, and in the first week of December merged
+    over 5,000 pull requests. Capacity limits now push a third version that runs the agent
+    inside lightweight microVMs, and teams run always-open factory channels for flaky tests,
+    triage and incidents.
+  why: >-
+    It is a detailed first-party account of moving the agent out of per-developer environments,
+    acting under each requester's identity, and hitting infrastructure built for human-paced
+    work.
+  background: >-
+    A coding agent harness is the code around a model that runs the tool-calling loop, holds
+    session state and decides where commands execute. Early internal agents often ran inside
+    one developer's remote environment, which ties a session to one repository and one branch.
+    Slack's account follows other company reports such as Stripe's Minions and Spotify's Honk,
+    which also moved agents onto shared infrastructure with automated follow-up on pull requests.
+  event: slack-speck-coding-agent
+  sources:
+  - label: primary
+    url: https://slack.engineering/speck-we-moved-the-agent-not-the-work/
+- title: >-
+    Three write-access accounts pushed secret-stealing code to Fivetran's Terraform provider,
+    likely taking its signing key
+  section: Top stories
+  category: Security
+  blurb: >-
+    Payloads hid in Go init() functions and test workflows, encrypting CI secrets into commits
+    and job logs instead of sending them to a server.
+  summary: >-
+    StepSecurity reconstructs six payloads pushed to fivetran/terraform-provider-fivetran
+    and go-fivetran on 2026-12-08 and 2026-12-09 by a machine account and two personal accounts,
+    which took staging API keys and the job GITHUB_TOKEN and, in one run, added GPG_PRIVATE_KEY
+    and its passphrase to the test step. That dump grew by about 7.1 KB, close to an armored
+    RSA-4096 key, and the Terraform Registry still lists the provider's signing key with no
+    Fivetran statement as of 2026-12-10. StepSecurity finds shared techniques with the HashiCorp
+    attack but no shared indicator, and does not attribute both to one actor.
+  why: >-
+    Teams using the Fivetran provider should commit .terraform.lock.hcl and stay on v1.9.58
+    or earlier, and every CI owner should keep signing keys out of test jobs and give test
+    workflows a read-only token.
+  background: >-
+    Terraform and OpenTofu verify providers with a GPG signature from the publisher, so a
+    stolen signing key lets an attacker publish a release that passes that check. Go runs
+    a package's init() function as soon as a test binary starts, before any test, which lets
+    code in an ordinary test file run with the workflow's secrets without editing the workflow.
+    On 2026-12-05 two HashiCorp bot accounts pushed similar workflows to 12 HashiCorp repositories.
+  event: fivetran-terraform-provider-ci-secret-theft
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/fivetran-ci-secret-theft-timeline
+- title: >-
+    UK AISI finds open-weight Kimi K3.1 Pro matches Claude Mythos 5 on its new hardened cyber
+    ranges
+  section: Top stories
+  category: AI
+  blurb: >-
+    UK AISI finds an open-weight model now attacks simulated small networks with antivirus
+    as well as June's closed frontier, without refusing.
+  summary: >-
+    Kimi K3.1 Pro completed AISI's 23-step Doing Life range in 3 of 10 attempts against 2
+    of 10 for Claude Mythos 5, and solved Doing Life Advanced, which starts from an exposed
+    web app, once in 10, at about $42 per solve. Neither model completed Zero Energy, a range
+    with no planted path, which GPT-6 Astra and GPT-6.2 Astra solved in every completed run.
+    Kimi refused none of the tasks, and AISI says the open-weight gap stays within its 4 to
+    7 month estimate while the capability level it carries has risen.
+  why: >-
+    Offensive capability that needed a frontier API in June is now downloadable without safeguards,
+    so baseline controls such as patching, signed traffic and least privilege matter more.
+  background: >-
+    A cyber range is a simulated network that an AI agent attacks step by step, scored by
+    how far along a planned attack path it gets. AISI's earlier ranges assumed initial access
+    on weakly defended networks, while the new ones add real-time antivirus, signed network
+    traffic and patched machines. Open-weight models can have their refusals removed once
+    released, which is why AISI tracks how far they trail closed models.
+  comments: The Hacker News thread drew 279 points and 100 comments.
+  event: aisi-kimi-k3-1-pro-cyber-ranges
+  sources:
+  - label: primary
+    url: https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50826435
+- title: >-
+    CloudNativePG 1.31.0 adds PostgreSQL 19 and lease-based failover, and its stricter defaults
+    roll every cluster once
+  section: Top stories
+  category: Infrastructure
+  blurb: >-
+    Upgrading rolls every cluster once, new clusters default to PostgreSQL 19 and P-384 certificates,
+    and CONNECT is revoked from PUBLIC.
+  summary: >-
+    CloudNativePG 1.31.0, released 2026-12-10, triggers a one-time rolling update of every
+    cluster because it changes the liveness probe grace period and disables automountServiceAccountToken
+    on instance Pods. New clusters default to the 19.0-system-trixie image, get ECDSA P-384
+    certificates, revoke CONNECT from PUBLIC on operator-created databases and set smartShutdownTimeout
+    to 0. The release also bootstraps instances with an init container instead of a Job, detects
+    and fences replicas that diverged from the primary's timeline, exports logs over OTLP,
+    resizes Pods in place and fixes advisory GHSA-725c-v6f3-3fwv, which logged password verifiers
+    during monolith imports.
+  why: >-
+    Operators should plan for the rolling restart, check roles and poolers that relied on
+    CONNECT from PUBLIC, and update tooling that watched bootstrap Jobs.
+  background: >-
+    CloudNativePG is a Kubernetes operator that runs PostgreSQL as a primary with streaming
+    replicas and handles failover itself, without Patroni or an external consensus store.
+    Version 1.30.0 introduced a primary Lease, a Kubernetes coordination object that the primary
+    must keep renewing, and 1.31 builds failover, isolation checks and switchover waits on
+    it. A diverged replica is one that kept WAL from a timeline the promoted primary never
+    had, so it can no longer follow the new primary safely.
+  thread: f-0241
+  event: cloudnative-pg-1-31-0-release
+  sources:
+  - label: primary
+    url: https://github.com/cloudnative-pg/cloudnative-pg/releases/tag/v1.31.0
+  - label: discussion
+    url: https://postgr.es/p/9H6
+- title: >-
+    Microsoft ships an out-of-band IIS fix for CVE-2026-105519, an access-restriction bypass
+    exploited in the wild
+  section: Top stories
+  category: Security
+  blurb: >-
+    Microsoft shipped an out-of-band IIS fix for an actively exploited flaw that bypasses
+    ASP.NET Forms authentication access rules.
+  summary: >-
+    On 2026-12-10 Microsoft released out-of-band updates for IIS on supported Windows and
+    Windows Server versions for CVE-2026-105519, which it rates Critical and says is publicly
+    disclosed and actively exploited. An unauthenticated attacker can bypass application access
+    restrictions, and depending on configuration this can expose data, reach protected functions,
+    cause denial of service or lead to remote code execution. The cumulative updates also
+    carry the 2026-12-08 NemesIIS fix, and Microsoft tells admins of possibly compromised
+    classic ASP.NET servers to check for stolen machine keys.
+  why: >-
+    Anyone running IIS with classic ASP.NET must patch and reboot again two days after Patch
+    Tuesday, and treat machine keys on exposed servers as possibly stolen.
+  background: >-
+    Classic ASP.NET on .NET Framework uses a machine key to sign and encrypt view state and
+    Forms authentication cookies. An attacker who steals it can forge those tokens, so access
+    survives patching until the key is rotated and the server investigated. BleepingComputer
+    reports the flaw is a path-equivalence weakness that needs Forms authentication with configuration-based
+    access rules, unlike NemesIIS, CVE-2026-142748, patched on 2026-12-08.
+  event: iis-cve-2026-105519-oob-zero-day
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/microsoft-releases-emergency-patch-for-new-iis-zero-day-exploited-in-attacks/
+- title: >-
+    CISA adds Linux kernel BPF reuseport race CVE-2026-52910 to its Known Exploited Vulnerabilities
+    catalog
+  section: Security
+  category: Security
+  blurb: >-
+    CISA lists a Linux kernel BPF reuseport race, CVE-2026-52910, as exploited, alongside
+    NemesIIS and two F5 flaws.
+  summary: >-
+    On 2026-12-09 CISA added six vulnerabilities to its KEV catalog based on evidence of active
+    exploitation, including CVE-2026-52910, a race condition in the Linux kernel's BPF reuseport
+    code. The same batch lists the .NET Framework NemesIIS flaw, F5 BIG-IP APM and F5 AI Guardrails
+    flaws, a Cisco Secure Email Gateway flaw and a WhatsApp input validation flaw.
+  why: >-
+    Operators of Linux nodes, including Talos and other Kubernetes hosts, should confirm their
+    kernels carry the fix for CVE-2026-52910.
+  background: >-
+    SO_REUSEPORT lets several sockets bind the same port, and a BPF program can choose which
+    socket gets each connection. CISA's KEV catalog lists only flaws with evidence of exploitation,
+    and US federal agencies must patch them by set deadlines.
+  event: linux-bpf-reuseport-cve-2026-52910-kev
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog
+- title: >-
+    Node.js 26.15.0, 24.24.0 and 22.24.0 fix 16 CVEs, including four High flaws in HTTP/2,
+    TLS and crypto
+  section: Security
+  category: Security
+  blurb: >-
+    Node.js 26.15.0, 24.24.0 and 22.24.0 fix 16 CVEs, four rated High, in HTTP/2 file reads,
+    TLS renegotiation, IPv6 identities and PEM parsing.
+  summary: >-
+    The 2026-12-09 security releases fix High flaws in HTTP/2 FileHandle lifetime during reads,
+    TLS authorized state after renegotiation, bracketed IPv6 server identity checks and prompts
+    while parsing public PEM keys. Medium fixes cover TLS session resumption and CRL handling,
+    HTTP/2 GOAWAY and DATA memory, worker blockList transfer and proxy credential redaction,
+    and the releases update OpenSSL to 3.5.10 and undici to 7.30.4.
+  why: >-
+    Services that terminate TLS or HTTP/2 in Node.js, or verify server identities with IPv6
+    literals, should upgrade all three LTS lines.
+  event: nodejs-december-2026-security-releases
+  sources:
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v24.24.0
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v26.15.0
+  - label: primary
+    url: https://github.com/nodejs/node/releases/tag/v22.24.0
+- title: >-
+    Latitude.sh breach reaches a customer database and 20 bare-metal servers, and the host
+    suspends VM access
+  section: Security
+  category: Security
+  blurb: >-
+    An attacker reached Latitude.sh's back-office database and 20 customer bare-metal servers,
+    and the host suspended VMs and reset credentials.
+  summary: >-
+    Latitude.sh, a bare-metal and GPU host owned by Megaport, says the attacker accessed a
+    back-office database with customer data, and that of about 13,000 customer servers examined,
+    20 showed unauthorized access and five were compromised, with 3,000 more still to check.
+    It reset all authentication keys and credentials, restricted API and control plane access
+    and suspended virtual machines, with the API and portal back in limited form on 2026-12-09.
+  why: >-
+    Latitude.sh customers should change root passwords, check authorized SSH keys for additions
+    and rotate secrets stored on their servers.
+  event: latitude-sh-breach-2026-12
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/bare-metal-host-latitudesh-breach-led-to-customer-server-hacks/
+- title: >-
+    Google lets AI Ultra subscribers use Gemini 4 in Amp, OpenCode, Pi and four other agents
+    through 2027-01-09
+  section: AI
+  category: AI
+  blurb: >-
+    A 30-day pilot gives personal Ultra plans a separate monthly allowance in seven third-party
+    coding agents via an inference-only grant.
+  summary: >-
+    From 2026-12-09 to 2027-01-09, individual Google AI Ultra subscribers can connect their
+    plan to Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode and Pi and use Gemini
+    4 Neon, Carbon, Hydrogen and Gemini 3.5 Flash-Lite on a separate monthly allowance. The
+    connection grants inference-only permissions, and Workspace, Education and Ultra for Business
+    accounts are not eligible, with Google directing work or commercial code to a paid API
+    key. Reusing an Antigravity login in a third-party app remains against Antigravity's terms.
+  why: >-
+    Engineers with a personal Ultra plan can try Gemini 4 inside the harness they already
+    use, but not for work code and only in listed apps.
+  event: google-ai-ultra-third-party-coding-agents-pilot
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50830140
+- title: >-
+    Grafana releases O11y-1 Flash, an Apache 2.0 fine-tune of Qwen3.8-27B for observability
+    agents
+  section: AI
+  category: AI
+  blurb: >-
+    Grafana Labs releases O11y-1 Flash, an Apache 2.0 LoRA fine-tune of Qwen3.8-27B that runs
+    LGTM observability agents on your own GPUs.
+  summary: >-
+    Grafana Labs released O11y-1 Flash in BF16 and FP8 checkpoints, a LoRA fine-tune of Qwen3.8-27B
+    trained on 11,976 agent-turn examples from Grafana Assistant sessions on synthetic data,
+    built to work with the Grafana MCP server. It solved 52 of 64 o11y-bench tasks in all
+    three attempts against 41 for the best Qwen3.8-27B leaderboard result, though the two
+    were served by different providers. The FP8 checkpoint is about 30.9 GB and has not finished
+    a full o11y-bench run.
+  why: >-
+    Teams that cannot send telemetry to a hosted model can now self-host a tuned agent model
+    for Loki, Tempo, Mimir and Grafana queries and dashboards.
+  background: >-
+    LoRA (Low-Rank Adaptation) trains small low-rank matrices added to a frozen base model's
+    weights, so a 27B model can be specialized cheaply and the result keeps the base license.
+    pass^3 counts a task as solved only when all three independent attempts succeed, a stricter
+    reliability measure than pass@k.
+  event: grafana-o11y-1-flash-release
+  sources:
+  - label: primary
+    url: https://grafana.com/blog/introducing-grafana-o11y-1-flash/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50843120
+- title: >-
+    Claude Code 2.1.341 hides saved SSH and cloud logins from sandboxed commands and adds
+    customHeadersHelper
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Sandboxed commands in Claude Code 2.1.341 stop reading saved SSH and cloud logins by default,
+    and a new helper adds headers for gateway tokens.
+  summary: >-
+    Sandboxed commands no longer read saved SSH, cloud and similar logins unless allowed through
+    sandbox.filesystem.allowRead or sandbox.credentials.preset set to none. The new customHeadersHelper
+    setting runs a command that adds HTTP headers to model requests for gateways needing short-lived
+    tokens, and the release also asks for folder trust in demo mode and background sessions
+    and before using worktrees of untrusted repositories.
+  why: >-
+    Workflows where the agent runs git over SSH or cloud CLIs inside the sandbox may now fail
+    until the needed credentials are allowed explicitly.
+  event: claude-code-2-1-341-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.341
+- title: >-
+    pi 1.9.0 adds Google AI Ultra plan sign-in and an api() lookup that shrinks the codemode
+    tool description
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    pi 1.9.0 shrinks its codemode tool description, adds an api() lookup for tools and MCP
+    servers, and signs in to Google AI Ultra plans.
+  summary: >-
+    Codemode scripts can call api() to fetch namespace signatures, look up tools by any spelling
+    or search them, and the codemode description is now about a third as long and identical
+    across sessions, with callable tools and MCP servers listed in a system prompt section.
+    codemode.inlineBudget now defaults to 0, /login google-ai-ultra gives Gemini 4 models
+    on the plan's allowance, and /model ranks and labels llama.cpp presets, cache copies and
+    draft models.
+  why: >-
+    A stable, shorter tool description keeps prompt caches warm, and agents now look tool
+    signatures up on demand instead of carrying them in every request.
+  background: >-
+    Codemode is a pattern where the model writes a script that calls tools as functions instead
+    of emitting one tool call per turn. Listing every tool's full signature in the prompt
+    costs tokens and changes the prompt prefix, which breaks provider prompt caching.
+  event: pi-1-9-0-release
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/releases/tag/v1.9.0
+- title: >-
+    Cloudflare releases a rewritten open-source security-audit skill that runs as a scripted
+    harness
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Cloudflare's rewritten security-audit skill splits code into units for read-only reviewers
+    and has a checker verify each finding at source.
+  summary: >-
+    The new version moves planning, splitting, merging and reporting into scripts, gives each
+    code unit a read-only reviewer that sees only matching bug classes and makes two passes,
+    then runs a cross-unit pass and a separate checker that must establish who controls the
+    input or report unclear. It chains primitives into single findings, supports a threat
+    model file and a per-change CI mode, ships a benchmark of 451 cases from 90 public advisories,
+    and Cloudflare puts a full audit of a typical service at about $15 to $100 in model spend.
+  why: >-
+    Teams can run an open, model-agnostic security review on each merge request instead of
+    relying on one long agent session that may skip attack classes unseen.
+  event: cloudflare-security-audit-skill-v2
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/new-security-audit-skill/
+- title: >-
+    Dropbox's Nova runs coding agents in isolated monorepo environments and ties token spend
+    to accepted changes
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Nova runs agent jobs against Bazel builds and CI checks, feeds failures back, and tracks
+    tokens, acceptance and review time per PR.
+  summary: >-
+    Nova starts each job from a specific code version in an isolated environment inside Dropbox's
+    monorepo, with the same Bazel builds, dependencies and CI checks engineers use. Nova itself
+    runs tests and waits for results, sends failure details back to the agent, and opens a
+    pull request for human review once required checks pass. Teams have built more than 40
+    internal tools on it, and Dropbox records tokens used, whether engineers accepted the
+    change and how long review took.
+  why: >-
+    It shows how to measure agent cost per accepted change rather than per token, and how
+    to keep deterministic steps such as polling CI out of the model loop.
+  event: dropbox-nova-agent-platform
+  sources:
+  - label: primary
+    url: https://dropbox.tech/machine-learning/nova-helps-dropbox-connect-ai-token-spend-to-measurable-engineering-roi
+- title: >-
+    Weight Space Labs releases Theta, a 3B model trained to encode and decode the weights
+    of 50,000 networks
+  section: ML research
+  category: ML research
+  blurb: >-
+    Theta, a 3B-parameter autoencoder trained on 50,000 Hugging Face models, embeds networks
+    into a latent space where they can be refined.
+  summary: >-
+    Theta slices each weight matrix row by row into 256-weight tokens, compresses each to
+    a 128-dimensional latent in a variational transformer autoencoder, and conditions on tensor
+    names, shapes and model descriptions. A reconstructed ResNet-50 reaches 60.4% ImageNet
+    top-1, rising to 67.4% after 10 latent refinement steps against 76.3% originally, and
+    a small CIFAR-10 CNN reaches 66% accuracy in 2.8 times fewer steps than Adam on raw weights.
+    Weights and code are on Hugging Face and GitHub.
+  why: >-
+    It offers a pretrained embedding of model weights for lineage search, compression and
+    latent-space optimization, though reconstruction still loses accuracy.
+  background: >-
+    Weight space learning treats a trained network's parameters as data to learn from, for
+    example to predict accuracy or generate weights. A hard part is symmetry: hidden neurons
+    can be permuted without changing the function, and Theta learns such symmetries from data
+    instead of building them into the architecture.
+  comments: The Hacker News thread drew 464 points and 156 comments.
+  event: weightspacelabs-theta-release
+  sources:
+  - label: primary
+    url: https://weightspacelabs.ai/theta/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50823377
+- title: >-
+    OpenFrogNano trains Qwen3.5-4B into a coding agent with RL alone, reaching 61.33% on SWE-bench
+    Verified
+  section: ML research
+  category: Paper
+  blurb: >-
+    Three RL rounds with synthesized repository tasks lift a 4B model about 20 points on SWE-bench
+    Pro V2 and Verified, with no SFT.
+  summary: >-
+    OpenFrogNano starts from the post-trained Qwen3.5-4B checkpoint and runs three rounds
+    of reinforcement learning over 370 optimizer steps, alternating difficulty-calibrated
+    task synthesis with asynchronous partial-rollout training, without extra supervised fine-tuning
+    or teacher distillation. In a network-isolated harness it scores 51.61% avg@3 on SWE-bench
+    Pro V2, up 19.68 points, and 61.33% on SWE-bench Verified, up 20.60 points. The release
+    includes three checkpoints, 794 repository-grounded Python tasks and the TaskPilot synthesis
+    pipeline.
+  why: >-
+    Small open coding agents can be improved with RL on synthesized tasks alone, and the released
+    tasks and pipeline make the recipe reproducible.
+  background: >-
+    SWE-bench benchmarks ask an agent to resolve real GitHub issues and are graded by running
+    the repository's tests. RL with verifiable rewards uses such pass or fail outcomes as
+    the training signal instead of human-labeled demonstrations. avg@3 is the mean score over
+    three independent attempts per task.
+  event: openfrognano-4b-coding-agent-rl
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.14924v1
+- title: >-
+    DeepMind's AlphaFold Kinome predicts which kinase phosphorylates a protein site, releasing
+    150M+ predictions
+  section: ML research
+  category: ML research
+  blurb: >-
+    An AlphaFold 3-based model ranks which of 372 human kinases tags a protein site, with
+    over 150 million predictions now public.
+  summary: >-
+    AlphaFold Kinome, released 2026-12-10, models a kinase, the full-length target protein
+    and cofactors together in 3D and ranks candidate kinases per phosphorylation site, placing
+    a known kinase in its top 12 of 372 on average against the top 33 for wet-lab peptide
+    screens. Trained only on human and mouse data, it reached a median rank of 4 across 109
+    fission yeast kinases, and live-cell experiments with Paul Nurse's lab confirmed new targets
+    of the Ark1 kinase. Predictions for six species are free for non-commercial research in
+    the AlphaFold Database, with per-pair probabilities and a five-tier site trust score.
+  why: >-
+    It moves structure prediction from static complexes to ranked, confidence-scored signaling
+    networks that labs can use to shortlist experiments.
+  background: >-
+    Kinases are enzymes that attach phosphate groups to specific sites on other proteins,
+    switching them on or off, and the full set in an organism is called the kinome. For over
+    95% of known phosphorylation sites, the kinase responsible is unknown, and peptide screens
+    test kinases only against short fragments rather than folded full-length proteins.
+  event: alphafold-kinome-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50838361
+- title: >-
+    Zed moves GPUI into its own Apache 2.0 repository and publishes a new crates.io release
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Zed moves GPUI, the GPU-rendered Rust UI framework behind Zed and Delta, into its own
+    Apache 2.0 repository with a new crates.io release.
+  summary: >-
+    GPUI now lives in zed-industries/gpui, which Zed and Delta consume like any other app,
+    with docs at gpui.rs, an AGENTS.md and agent skills in the repository. Zed keeps merge
+    rights over the core, welcomes fixes and benchmarked performance work, asks for discussion
+    before new core features, and says GPUI now also compiles to WebAssembly to render Delta
+    in the browser.
+  why: >-
+    Rust teams building native desktop apps get a GPU-rendered framework with its own release
+    schedule instead of one tied to Zed's.
+  event: zed-gpui-own-repository
+  sources:
+  - label: primary
+    url: https://zed.dev/blog/gpui-own-repository
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50827147
+- title: >-
+    npm batch approval for staged publishing caps batches at 100 packages, and Babel and thi.ng
+    hit the limit
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    npm now approves up to 100 staged package versions with one 2FA prompt, but publishing
+    is not atomic and big monorepos exceed the cap.
+  summary: >-
+    GitHub released batch approval for npm staged publishing on 2026-11-30. On 2026-12-07
+    the thi.ng/umbrella maintainer, with over 200 packages, reported selecting each package
+    by hand, hitting the 100-package cap and an approval modal that stalled at 96 of 100,
+    and Babel's Nicolò Ribaudo said its roughly 150-package releases hit the same cap. npm
+    documents that each package in a batch publishes independently with no rollback, and GitHub
+    targets January 2027 to remove direct publishing for granular tokens that bypass 2FA.
+  why: >-
+    Monorepos that move to staged publishing before the January token change need to approve
+    releases in dependency order and plan for partially published batches.
+  background: >-
+    Staged publishing makes a CI upload wait in a staging area until a maintainer approves
+    it with two-factor authentication, so a stolen CI token cannot publish on its own. It
+    is npm's response to supply chain attacks that pushed malicious versions through legitimate
+    publishing credentials.
+  event: npm-staged-publishing-batch-approval
+  sources:
+  - label: primary
+    url: https://github.com/orgs/community/discussions/214955
+  - label: discussion
+    url: https://socket.dev/blog/npm-batch-approval?utm_medium=feed
+- title: >-
+    Cloudflare Artifacts reaches GA at 40 million repos, each a Durable Object, after rewriting
+    its Git engine in TypeScript
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Cloudflare Artifacts stores each Git repository in its own Durable Object with SQLite
+    and streams pushes so memory tracks object size.
+  summary: >-
+    Cloudflare Artifacts is generally available, including on the free tier, after growing
+    about 5x in 90 days to over 40 million repositories, with a median size of about 120 KB
+    and up to 750,000 created in a day. Each repository is a Durable Object whose SQLite database
+    holds raw Git objects plus tables for commits and trees, so readFile and readTree API
+    calls return at about 42 ms p50, and pushes stream into hidden rows that become visible
+    only after verification. Cloudflare replaced its Zig-to-WebAssembly Git engine with gitty-js,
+    a TypeScript engine built around end-to-end streaming to stay within the 128 MB Durable
+    Object memory limit.
+  why: >-
+    It shows a forge design for agent workloads with millions of tiny short-lived repos, repo-scoped
+    tokens and serialized writes, instead of one giant monorepo.
+  background: >-
+    A Durable Object is a Cloudflare Workers primitive: a single-threaded, named server instance
+    with its own embedded SQLite storage that costs only storage while idle. Because it handles
+    writes one at a time, two concurrent pushes to the same branch are serialized without
+    a separate lock service. A Git packfile is the compressed stream of objects a client sends
+    on push, often with deltas against other objects.
+  event: cloudflare-artifacts-ga-40m-repos
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/
+- title: >-
+    ERSC deploys its jj version control instances with CUE-rendered manifests and Argo CD,
+    with no Kubernetes operator
+  section: Developer tools
+  category: Engineering post
+  blurb: >-
+    ERSC renders jj forge instance manifests with CUE, ships them to an OCI registry and lets
+    per-cluster Argo CD sync, with no operator.
+  summary: >-
+    East River Source Control's Nick Gerace describes how it deploys managed and self-hosted
+    instances from one architecture: only clusters are provisioned with tofu, clusters self-bootstrap
+    with Argo CD's app of apps pattern, and per-instance cloud resources are Config Connector
+    objects on GKE. ERSC replaced kustomize, bash, jq and kubeconform scripts with CUE, which
+    renders and validates every instance spec in CI and pushes plain manifests as an OCI artifact
+    that Argo CD reconciles, while third-party Helm charts render only inside Argo CD. It
+    rejects a custom operator so upgrades are just migrations plus new service revisions.
+  why: >-
+    It is a concrete pattern for running both SaaS and self-hosted versions of one product
+    on tofu, Argo CD and OCI artifacts, the same stack many small teams run.
+  background: >-
+    ERSC is the company of Jujutsu creator Martin von Zweigbergk, building version control
+    servers on jj. CUE is a configuration language that unifies types and values, so one file
+    can define schemas, defaults and constraints and export plain YAML. Argo CD can now pull
+    manifests from OCI registries as well as Git, which lets CI publish rendered output as
+    a versioned artifact.
+  event: ersc-cue-argocd-deployment-model
+  sources:
+  - label: primary
+    url: https://ersc.io/blog/deploying-managed-and-self-hosted-version-control-software
+- title: >-
+    Linux 7.5 queues a change that disables driver_override binding by default unless a driver
+    opts in
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Linux 7.5 is set to refuse driver_override binds to drivers that do not opt in, adding
+    a taint and a boot parameter to restore the old way.
+  summary: >-
+    A patch series by Uwe Kleine-König, merged into driver-core-next on 2026-12-06, makes
+    the kernel deny driver_override matches unless the driver sets support_driver_override,
+    since forcing mismatched drivers lets root oops the kernel. VFIO, PCI stub, UIO, spidev,
+    remoteproc, s390 CIO and a few others opt in. Booting with allow_driver_override restores
+    the old behavior and sets a new taint flag Z.
+  why: >-
+    Setups that bind devices with driver_override to drivers outside the opt-in list, beyond
+    VFIO passthrough, will see denied binds on 7.5 until they add the boot parameter.
+  background: >-
+    driver_override is a sysfs attribute that forces a device to match a named driver instead
+    of using bus ID tables, used mainly to hand PCI devices to vfio-pci for VM passthrough.
+    Phoronix ties the change to cutting noise from AI and fuzzing bug reports about unsupported
+    bindings.
+  event: linux-7-5-driver-override-default-off
+  sources:
+  - label: primary
+    url: https://git.kernel.org/pub/scm/linux/kernel/git/driver-core/driver-core.git/commit/?h=driver-core-next&id=d2178d2b1be55d8cbb8f0acb1db8e69fdf437d84
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-Disable-Driver-Override
+- title: >-
+    PostgreSQL 19 autovacuum can vacuum indexes in parallel, but cost throttling erases most
+    of the gain
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgreSQL 19 lets autovacuum vacuum indexes with parallel workers, but the leader and
+    workers share one cost budget, so throttling caps gains.
+  summary: >-
+    A new GUC, autovacuum_max_parallel_workers, defaults to 0, and a per-table autovacuum_parallel_workers
+    parameter caps or disables workers. Hubert Lubaczewski's test on a 3 million row table
+    with five indexes took 35.42 s with four workers against 39.28 s without under default
+    cost delay, and 1.48 s against 2.53 s with the cost delay set to 0, since only index work
+    runs in parallel.
+  why: >-
+    Large tables with many indexes can autovacuum faster on 19, but only after raising the
+    shared cost limit and the parallel worker pool.
+  event: postgresql-19-parallel-autovacuum
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9GG
+- title: >-
+    SQLite 3.55.0 adds a CTE limit against hostile SQL and removes extensions to keep them
+    from AI bug scanners
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The release fixes many AI-discovered bugs, adds SQLITE_LIMIT_CTES and CLI test scripting,
+    and lets a partial index cover a query.
+  summary: >-
+    SQLite 3.55.0, released 2026-12-07, adds SQLITE_LIMIT_CTES to harden against denial of
+    service from hostile SQL, CLI .if, .else and .safe dot-commands, and about 10,000 lines
+    of tests written as CLI scripts. It lists many fixes for AI-discovered bugs, including
+    blocking DDL while another statement on the same connection is writing the table, and
+    removes dbdump.c and vtshim.c from the source tree so AI scanners stop targeting them.
+    The default SQLITE_MAX_MMAP_SIZE rises to 64 GiB and partial indexes can now be covering
+    indexes.
+  why: >-
+    Applications that embed SQLite gain a new DoS limit and reentrancy fixes, and the release
+    shows maintainers cutting code to cope with AI-driven bug report volume.
+  event: sqlite-3-55-0-release
+  sources:
+  - label: primary
+    url: https://www.sqlite.org/changes.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50818487
+- title: >-
+    PostgreSQL 19 autovacuum orders tables by a threshold score and exposes it in pg_stat_autovacuum_scores
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Autovacuum in PostgreSQL 19 vacuums the tables furthest past their thresholds first, with
+    tunable weights and a view showing each score.
+  summary: >-
+    A PostgreSQL 19 commit by Nathan Bossart scores each table as the maximum ratio of its
+    insert, dead tuple, analyze and freeze-age counts to their thresholds, scales the score
+    aggressively for tables past failsafe wraparound ages, and has workers process tables
+    in score order instead of pg_class order. Five weights from 0.0 to 10.0, such as autovacuum_vacuum_score_weight,
+    change with a reload, and setting all to 0 restores the old order. Hubert Lubaczewski's
+    test shows the new pg_stat_autovacuum_scores view and autovacuum processing tables exactly
+    in score order.
+  why: >-
+    On databases with thousands of tables and few workers, the table nearest wraparound or
+    most bloated now gets vacuumed first, and monitoring can read scores instead of recomputing
+    thresholds.
+  background: >-
+    Autovacuum workers visit each database, collect tables whose dead, inserted or modified
+    tuple counts exceed a threshold built from a fixed base plus a scale factor times table
+    size, and vacuum or analyze them. Before version 19 they worked through that list in discovery
+    order, so a badly bloated table could wait behind many tables barely past their thresholds.
+  event: postgresql-19-autovacuum-table-prioritization
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9GF
+- title: >-
+    Argo CD 3.6.6 bundles Helm 4.3.3, which rejects external $ref entries in chart values
+    schemas
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Bundled Helm 4.3.3 now refuses http, https and file $ref entries in values.schema.json,
+    so charts using them fail manifest generation.
+  summary: >-
+    Argo CD 3.6.6 follows 3.6.4 directly because the 3.6.5 build failed, and it upgrades the
+    bundled Helm to 4.3.3, a security release for GHSA-93vf-7wpc-3qjq. Applications whose
+    charts, including subcharts, reference external schemas now fail with 'external schema
+    $ref resolution is not supported', and the only workaround short of fixing the chart is
+    spec.source.helm.skipSchemaValidation, which disables all values validation. The same
+    build problem skipped 3.5.11 and 3.4.17, so 3.5.12 and 3.4.18 are the next releases on
+    those branches.
+  why: >-
+    Before upgrading Argo CD, check every Helm chart it renders for external $ref entries
+    in values.schema.json and inline those definitions.
+  background: >-
+    Helm charts can ship a values.schema.json file, a JSON Schema that Helm checks user-supplied
+    values against before rendering templates. JSON Schema lets a schema pull definitions
+    from elsewhere with $ref, and resolving remote or file references during rendering lets
+    a chart make Helm fetch URLs or read local files.
+  event: argo-cd-3-6-6-helm-schema-ref
+  sources:
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.6
+- title: >-
+    GitHub's November report traces an Actions outage to retries that ignored rate limits
+    in a new Azure region
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Five November incidents, a retry storm against too-low rate limits, and 46 of 51 MySQL
+    primaries now running in Azure Central US.
+  summary: >-
+    GitHub reports five incidents in November 2026. On 2026-11-09 a core Actions database
+    migration hit internal rate limits set too low because counter scope differed in the new
+    region, and services retried rate-limit responses without backing off, affecting up to
+    65% of workflow runs for about 52 minutes. The 2026-11-11 incident began with a regional
+    Azure Cosmos DB outage after a gateway configuration change and left about 3.4 million
+    runs pending, and on 2026-12-05 GitHub moved six core databases to Azure Central US, bringing
+    46 of 51 production MySQL primaries into Azure.
+  why: >-
+    Teams that depend on Actions get concrete failure modes to plan for, such as runs stuck
+    holding concurrency groups after recovery and pending runs that block merges.
+  background: >-
+    GitHub is moving github.com from its own datacenters onto Azure regions. A retry storm
+    happens when clients treat rejections as transient and retry immediately, adding load
+    to an already overloaded service. The usual defense is exponential backoff with jitter
+    and treating rate-limit responses as a signal to slow down, which is the fix GitHub says
+    it is applying.
+  thread: f-0205
+  event: github-availability-report-2026-11
+  sources:
+  - label: primary
+    url: https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/
+- title: >-
+    Karavel swaps etcd and the scheduler for one Rust process and schedules 16,000 pods per
+    second at 100,000 nodes
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Behind a stock kube-apiserver, a Rust core impersonating etcd ran 100,000 kwok nodes on
+    2.8 peak cores against stock Kubernetes' 25.5.
+  summary: >-
+    Kyle Cascade's Karavel keeps the unmodified kube-apiserver and kubelets but folds etcd,
+    the scheduler, the kubelet-facing API and node lifecycle into one Rust process that speaks
+    the etcd v3 API over a Unix socket and replicates with Raft. It does not persist lease
+    heartbeats, batches up to 4,096 writes per RocksDB sync, and schedules from a columnar
+    index. On one 32-vCPU machine with 100,000 kwok nodes it reached 16,000 pods per second
+    against 156 for stock Kubernetes 1.37.1, and all nodes Ready in 20 s against 71 s.
+  why: >-
+    It locates Kubernetes control-plane cost in serialization, watch fan-out and heartbeat
+    writes, which matters when sizing large clusters.
+  background: >-
+    Kubernetes stores every object in etcd behind the API server, and each kubelet renews
+    a Lease object about every 10 s as a heartbeat, which becomes a large write load at scale.
+    kwok simulates nodes without running real kubelets. The author calls Karavel a personal
+    project and does not recommend it for production.
+  event: karavel-kubernetes-rust-control-plane
+  sources:
+  - label: primary
+    url: https://kyle.cascade.family/posts/solving-the-k8s-1m-problem/
+- title: >-
+    Editora, 700k lines of Java mostly written with Claude Code, enforces its rules as failing
+    build checks
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    NullAway at error level, regex guard tests, a CI job that proves fix tests fail on old
+    code, and frame and allocation budgets per PR.
+  summary: >-
+    Editora, a JavaFX editor of about 700k lines where over 90% of non-merge commits are co-authored
+    by Claude Code, runs NullAway with JSpecify at error level in every package and checks
+    architecture rules with JUnit guard tests. A CI script reruns a fix's new tests against
+    the base commit's code and fails the job if they pass there. Performance budgets count
+    frames per keystroke and FX-thread allocation instead of wall time, so results hold on
+    shared CI runners.
+  why: >-
+    Agents skip rules that live only in instruction files, so turning them into build failures
+    keeps agent-written Java code in shape.
+  event: editora-build-enforced-rules-ai-java
+  sources:
+  - label: primary
+    url: https://foojay.io/today/build-enforced-rules-for-ai-written-java/
+- title: >-
+    Quarkus 4.0.1's experimental HTTP/3 leaves some requests hanging on lossy networks, a
+    benchmark finds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Nicolas Duminil benchmarks Quarkus 4's HTTP/3 extension and finds it conforms to spec
+    but stalls requests when packets are lost.
+  summary: >-
+    Quarkus 4.0 adds an experimental quarkus-http3 extension that serves HTTP/1.1, HTTP/2
+    and HTTP/3 on one HTTPS port, built on Vert.x 5.2.3, Netty 4.2.20 and Cloudflare's quiche.
+    Vert.x disables the QPACK dynamic table with no option to enable it, so HTTP/3 compresses
+    headers with only the static table and Huffman coding, while HTTP/2's HPACK uses a dynamic
+    table. The author documents defects in the extension and in quiche, and concludes it is
+    not ready for production mainly because some requests never complete on networks that
+    lose packets.
+  why: >-
+    Teams on Quarkus 4 should keep HTTP/3 out of production for now and expect larger response
+    headers over HTTP/3 than over HTTP/2.
+  background: >-
+    HTTP/3 keeps HTTP semantics but runs over QUIC on UDP, which multiplexes streams in the
+    transport so a lost packet delays only its own stream instead of every stream on a TCP
+    connection. HPACK, HTTP/2's header compression, assumes header blocks arrive in order,
+    which QUIC does not guarantee. QPACK replaces it by sending dynamic table insertions on
+    separate encoder and decoder streams, and an implementation may skip the dynamic table
+    entirely at the cost of compression.
+  event: quarkus-4-http3-benchmark
+  sources:
+  - label: primary
+    url: https://foojay.io/today/putting-http3-in-quarkus-4-to-the-test/
+- title: >-
+    Sonar's Gitar team feeds review lessons into a ranked knowledge loop that checked one
+    convention on 504 PRs
+  section: Talks
+  category: Video
+  blurb: >-
+    At QCon SF, Sonar engineers describe four verification loops and a knowledge store whose
+    entries rise or decay with reviewer actions.
+  summary: >-
+    In a QCon San Francisco 2026 sponsored-track talk, Sonar engineers describe PR checks,
+    post-deployment, maintenance and knowledge loops for a software factory. The knowledge
+    system turns PR comments, repository instruction files, org policies and postmortems into
+    scoped entries, ranks them by whether agents cite them and developers fix the resulting
+    findings, and retires entries when the code they reference changes. One learned convention
+    applied to 504 PRs, found violations in 35, and 24 were fixed.
+  why: >-
+    It gives a concrete design for agent memory in code review, built on lineage, outcome-based
+    ranking and decay.
+  event: sonar-safe-software-factory-qcon-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=n-oer5Cg184
+- title: >-
+    Filip Pizlo explains how Fil-C makes C and C++ memory safe in LLVM without changing source
+    code
+  section: Videos
+  category: Video
+  blurb: >-
+    Fil-C pairs each pointer with a hidden capability, frees memory through a concurrent GC
+    and has built about 100 million lines of C and C++.
+  summary: >-
+    On Developer Voices, Pizlo says Fil-C instruments LLVM IR so every pointer carries a capability
+    with bounds, stored in a shadow allocation that program writes cannot reach, and out-of-bounds
+    or freed accesses panic with a stack trace. free() marks an object dead and a concurrent,
+    pauseless collector reclaims it, while system calls, variadic arguments, setjmp and inline
+    assembly pass through checks or an allowlist. It runs on Linux x86-64 and ARM64, needs
+    every library rebuilt with Fil-C, and he has compiled WebKit, LibreOffice, Emacs, Python
+    and a Linux user land.
+  why: >-
+    Fil-C offers a way to harden existing C and C++ services against memory corruption by
+    recompiling, at the cost of a separate ABI and a garbage collector.
+  background: >-
+    C pointers are plain addresses with no length or lifetime, so a missed bounds check or
+    a use after free lets an attacker read or write arbitrary memory. Earlier fixes either
+    changed the language, as Cyclone did, needed new hardware, as CHERI does, or gave probabilistic
+    protection, as Arm memory tagging does.
+  event: fil-c-pizlo-developer-voices
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=_SGloEchcog
+- title: >-
+    Christopher Soghoian's case against letting the NSA pick post-quantum algorithms draws
+    643 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Christopher Soghoian argues companies should pick the most robust post-quantum options
+    cryptographers trust, not just NSA's approved list.
+  summary: >-
+    Soghoian argues that AI-driven cryptanalysis needs a larger security margin, that NSA's
+    list-only guidance leaves out which algorithms are weak, and that restricting AI cryptography
+    research at US labs will push researchers onto foreign open-weight models. He cites the
+    New York Times report that Anthropic put the cost of its attack at hundreds of millions
+    to billions of dollars. The thread drew 643 points and 217 comments on Hacker News.
+  why: >-
+    Teams choosing post-quantum and classical replacements now face a public argument for
+    picking conservative options beyond what NSA's list requires.
+  event: soghoian-nsa-encryption-choices-essay
+  sources:
+  - label: primary
+    url: https://soghoian.net/blog/internet-needs-new-locks/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50826306
+- title: >-
+    Daniel Lowengrub's walkthrough of the VP ≠ VNP proofs from Anthropic and OpenAI draws
+    132 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The proof reduces algebraic P versus NP to a bound linking a graph's balanced cut size
+    to the circuit size of its edge-coloring sum.
+  summary: >-
+    Lowengrub writes that Anthropic and OpenAI both released proofs that VP ≠ VNP in the week
+    before 2026-11-29, and shows how a Balanced Cut Circuit Bound applied to grid graph state
+    sums yields the separation. He notes that the same Euclidean tensor geometry appears in
+    a companion OpenAI preprint claiming the matrix multiplication exponent is 9/4. The post
+    explains the proofs and does not report independent verification, and the Hacker News
+    thread drew 132 points and 34 comments.
+  why: >-
+    It is a readable route into a claimed resolution of the algebraic analog of P versus NP
+    and the tensor-geometry technique behind it.
+  background: >-
+    Leslie Valiant defined VP and VNP in 1979 as classes of polynomial families: VP holds
+    families computable by polynomial-size arithmetic circuits, and VNP allows summing such
+    a polynomial over exponentially many Boolean assignments. The permanent is the standard
+    VNP-complete example, and Valiant's conjecture states that it has no polynomial-size circuit.
+  event: lowengrub-vp-vnp-proof-explainer
+  sources:
+  - label: primary
+    url: https://www.daniellowengrub.com/blog/2026/11/29/vnp
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50774622
+- title: >-
+    GitHub Sponsors kept one-time donations as fees and paid only the 6% fee, OpenFreeMap's
+    author finds, drawing 1,490 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    OpenFreeMap's author found GitHub paid out only the 6% fee on one-time sponsorships and
+    booked the donation itself as GitHub's fee.
+  summary: >-
+    Zsolt Ero reports that since September 2024 GitHub Sponsors paid OpenFreeMap $60 on a
+    $1,000 one-time organization sponsorship and $0 on personal ones, about $5,400 in total,
+    while donor receipts showed the donation booked as fees. Monthly sponsorships paid out
+    normally, and he asks other maintainers to compare their Sponsors activity feed with the
+    transaction export CSV. The Hacker News thread reached 1,490 points and 321 comments within
+    three hours.
+  why: >-
+    Maintainers taking one-time GitHub Sponsors payments should reconcile the activity feed
+    against the transaction export now.
+  comments: >-
+    Commenters with accounting and reconciliation experience argue over why books would balance:
+    the $1,060 charged splits cleanly into a $60 payout and a $1,000 fee, so double-entry
+    totals stay correct, and only per-transaction fee-ratio checks or anomaly queries would
+    flag it. Others note payments run through Stripe and debate whether correcting two years
+    of payouts, taxes and abandoned projects is tractable.
+  event: github-sponsors-one-time-fee-bug
+  sources:
+  - label: primary
+    url: https://hyperknot.com/blog/github-sponsors-fee-bug/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50837118
+- title: >-
+    Cloudflare will stop serving 1.1.1.1 in Belgium on 2027-01-02 over a court blocking order,
+    drawing 634 points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    From 2027-01-02, 1.1.1.1 will answer Belgian-geolocated clients with a DNS error after
+    a Brussels court ordered resolver-level blocking.
+  summary: >-
+    A Brussels commercial court, at the request of DAZN and The 12th Player, ordered Cloudflare,
+    Google and Cisco to block allegedly infringing sites in their public resolvers, with penalties
+    of €100,000 per day. Cloudflare says it will return DNS errors to all clients geolocated
+    to Belgium from 2027-01-02 while it appeals, that Zero Trust and WARP are unaffected,
+    and that hardcoded devices and users near the border may break. The Hacker News thread
+    drew 634 points and 373 comments.
+  why: >-
+    Anyone running hosts, routers or forwarders that use 1.1.1.1 from Belgian IP space should
+    switch resolvers before 2027-01-02.
+  followup: >-
+    2027-01-02: 1.1.1.1 stops answering Belgian clients unless the appeal changes the order.
+  comments: >-
+    The thread argues over whether recursive resolvers are the right enforcement point when
+    registrars and registries hold the records, and compares the case with Quad9 leaving France.
+    Several commenters point out that Cloudflare's Family resolver users will also have to
+    move.
+  event: cloudflare-1111-belgium-withdrawal
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/1111-withdrawal-from-belgium/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50836021
+  thread: f-0259

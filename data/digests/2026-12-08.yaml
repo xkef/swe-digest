@@ -1,0 +1,908 @@
+date: '2026-12-08'
+updated: 2026-12-08T21:32Z
+lede: >-
+  Shopify and Neon publish measured accounts of agent software factories, and both find specs,
+  hooks and human review time set the pace.
+stories:
+- title: >-
+    Anthropic's Levent Alpöge claims Claude-assisted proofs of abc, Vojta and effective Mordell,
+    with no proofs released
+  section: Top stories
+  category: AI
+  blurb: >-
+    An Anthropic mathematician says he and a colleague used Claude to prove abc, Vojta and
+    effective Mordell, but no proofs are public yet.
+  summary: >-
+    On 2026-12-07 Levent Alpöge posted that he and an anonymous colleague, working heavily
+    with Claude, obtained abc over number fields, effective Roth, effective Mordell, Vojta's
+    conjecture, effective Zilber-Pink for mixed Shimura varieties and a new proof of ERH,
+    Artin and Dedekind. He says the key step was finding the right definition, that a write-up
+    will be out soon, and for now links only a statements file. Hacker News commenters who
+    read the linked Lean files report that they hold statements but no proofs.
+  why: >-
+    This is the largest AI-assisted mathematics claim to date, but nothing can be checked
+    until the proofs appear, so treat it as unverified.
+  background: >-
+    The abc conjecture says that for coprime a + b = c, c is rarely much larger than the product
+    of the distinct primes dividing abc. Many results in Diophantine equations follow from
+    it. Shinichi Mochizuki's claimed proof is disputed over its Corollary 3.12, and most number
+    theorists do not accept it. Vojta's conjecture is broader still and implies abc and many
+    finiteness results. Alpöge's claim follows the Lean proof of GRH that Anthropic staff
+    posted on 2025-11-25.
+  comments: >-
+    The Hacker News thread reached 120 points and 48 comments within hours. A commenter lists
+    more claims in the Lean files, including uniform Mordell and Serre's uniformity, and another
+    notes that the files contain zero proofs. Others say the post may be meant to secure priority.
+  event: alpoge-claude-abc-vojta-proofs-claim
+  sources:
+  - label: primary
+    url: https://twitter.com/__alpoge__/status/2130080183470411888
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50802204
+  - label: discussion
+    url: https://www.techmeme.com/261207/p65#a261207p65
+- title: >-
+    Azure API Management flaw CVE-2026-139934 was exploited to steal secrets, and CISA lists
+    it as known exploited
+  section: Top stories
+  category: Security
+  blurb: >-
+    Attackers pulled secrets, named values and tokens from Azure API Management Classic instances,
+    and every user is told to rotate them.
+  summary: >-
+    Norway's NSM says an unknown actor went after access tokens, secrets and named values
+    in Azure API Management, hitting Equinor and Skagerak Energi among others. NSM tells every
+    APIM user to assume its secrets are exposed and to rotate them, and to check the gateway's
+    RuntimeVersion: 0.52.x is patched from build 31936 and 0.53.x from build 31938. Microsoft
+    has mitigated the flaw on the service side and says v2 and Consumption tiers are not affected.
+    CISA added it to KEV with a 2026-12-07 federal deadline.
+  why: >-
+    If you ran APIM Classic, rotate every secret in it and in the Key Vault entries it references,
+    then audit what those credentials reach.
+  background: >-
+    Azure API Management is a managed API gateway. Its Named Values store configuration and
+    secrets that policies inject into upstream calls, so a gateway compromise exposes credentials
+    for many backends at once. CISA's Known Exploited Vulnerabilities catalog lists flaws
+    with evidence of active exploitation and sets patch deadlines for US federal agencies.
+  event: azure-apim-cve-2026-139934-exploitation
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://nsm.no/aktuelt/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/
+- title: >-
+    Shopify rewrote its Storefront Renderer from Ruby to Rust in 90 days with an agent factory,
+    halving CPU use
+  section: Top stories
+  category: Engineering post
+  blurb: >-
+    Shopify's agent fleet merged nearly 20,000 PRs in 90 days to replace its Ruby storefront
+    renderer, now serving at half the CPU.
+  summary: >-
+    Shopify says its Rust Storefront Renderer has served tens of billions of daily requests
+    since Black Friday at half the CPU utilization and half the median response time of the
+    Ruby version. Agents worked a backlog of language-agnostic JSON request specs, imported
+    from Ruby tests and discovered by differential replay, merging nearly 20,000 PRs at about
+    1.4 million changed lines a week. Each PR needed every spec to pass, a review by a second
+    agent on a different model, and a code checker whose classifier blocks reimplemented Ruby
+    routines, while Envoy moved traffic between renderers path by path and shop by shop.
+  why: >-
+    It is a detailed account of a production rewrite driven by agents, showing that executable
+    behavior specs and blocking checks, not prompts, made the speed safe.
+  background: >-
+    The Strangler Fig pattern replaces a system gradually by routing slices of traffic to
+    the new implementation while the old one keeps serving the rest. Differential testing
+    sends the same input to two implementations and treats any output difference as a bug
+    in one of them. Shopify's Liquid template VM was already Rust inside the Ruby process,
+    but every read of shop data crossed a foreign function interface into Ruby, which Ruby's
+    YJIT compiler could not optimize.
+  event: shopify-storefront-renderer-rust-rewrite
+  sources:
+  - label: primary
+    url: https://shopify.engineering/rust
+- title: >-
+    Anthropic's Usage Policy now bans using Claude to develop new ways to break widely used
+    cryptography
+  section: Top stories
+  category: AI
+  blurb: >-
+    Expanded safeguards on Opus 5.5, Fable 5.2 and Mythos 5.2 block cryptanalysis research,
+    even for Cyber Verification Program members.
+  summary: >-
+    From 2026-12-08, Anthropic's Usage Policy prohibits using Claude to develop novel or improved
+    methods to break widely used cryptography, or to solve the mathematical problems its security
+    relies on. The safeguards are live on Claude Opus 5.5, Fable 5.2 and Mythos 5.2, are expected
+    to affect under 0.006% of Opus sessions, and apply to all customers, including the Cyber
+    Verification Program. Adding encryption, fixing outdated cipher suites or weak random
+    seeds, and finding bugs in cryptography code stay allowed, but Anthropic says new cryptography
+    design and overlapping number theory and complexity research may be blocked by mistake.
+  why: >-
+    Engineers and researchers who use Claude near cryptography should expect refusals on attack-style
+    work and can report false positives with /feedback in Claude Code.
+  background: >-
+    Model providers enforce usage policies with classifiers that run beside the model and
+    block or flag requests in a named category, here a new cryptanalysis category. Anthropic's
+    Cyber Verification Program normally relaxes cyber safeguards for vetted security researchers,
+    so applying this rule to its members marks cryptanalysis as stricter than ordinary offensive
+    security work. The change follows the joint statement by Anthropic and OpenAI on the mathematical
+    capabilities of their models.
+  event: anthropic-usage-policy-cryptanalysis-ban
+  sources:
+  - label: primary
+    url: https://claude.com/changelog/cyber-safeguards-cryptanalysis
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50811208
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/8/anthropic/
+- title: >-
+    Gemini CLI triage workflow flaw CVE-2026-85259 lets GitHub issue authors run commands
+    on Actions runners
+  section: Security
+  category: Security
+  blurb: >-
+    Crafted GitHub issues could run commands in Gemini CLI triage workflows, and the advisory
+    maps to no package, so scanners miss it.
+  summary: >-
+    GHSA-g6vw-c6rx-j9ph, CVSS 4.0 score 10.0, covers code injection in automated triage workflows
+    of Gemini CLI and the run-gemini-cli action before 2026-05-12, triggered by crafted issue
+    content. StepSecurity shows that the old workflow let the agent read .git/config, where
+    actions/checkout had stored credentials. The fixes add persist-credentials: false across
+    workflow files. The advisory lists no package, so Dependabot raises no alert.
+  why: >-
+    Search your repos for copied Gemini triage workflows, disable checkout credential persistence
+    and shell tools, and rotate any secrets those runners held.
+  background: >-
+    Coding agents in CI read untrusted text such as issue bodies. Prompt injection can then
+    steer the agent's tools toward whatever credentials sit on the runner. actions/checkout
+    persists a Git token for later steps unless told not to.
+  event: gemini-cli-triage-cve-2026-85259
+  sources:
+  - label: primary
+    url: https://github.com/advisories/GHSA-g6vw-c6rx-j9ph
+  - label: discussion
+    url: https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions
+- title: >-
+    Netty 4.2.22 fixes 20 advisories, including HTTP request smuggling and an out-of-bounds
+    write in netty-buffer
+  section: Security
+  category: Security
+  blurb: >-
+    Netty's 2026-12-08 releases patch 20 advisories, among them request smuggling in its HTTP
+    codec and an out-of-bounds write in netty-buffer.
+  summary: >-
+    Netty 4.2.22.Final, released 2026-12-08, lists 20 GitHub security advisories. They include
+    request smuggling in netty-codec-http, inconsistent HTTP request interpretation in the
+    HTTP/2 and HTTP/3 codecs, an out-of-bounds write in netty-buffer, improper certificate
+    validation in netty-handler, two OCSP revocation checking flaws, and several resource
+    exhaustion and memory leak bugs. The 4.1.142.Final release carries the same security list
+    for the 4.1 line.
+  why: >-
+    Spring WebFlux, Reactor Netty and gRPC-Java services pull Netty in transitively, so Gradle
+    builds need the new version forced or pulled in through updated framework BOMs.
+  background: >-
+    Netty is the asynchronous network framework under much of the JVM server stack, including
+    Reactor Netty, which backs Spring WebFlux, and gRPC-Java. Request smuggling happens when
+    a proxy and a backend disagree on where one HTTP request ends, so an attacker can hide
+    a second request inside the first and have it processed with another user's context. The
+    same release also turns on the X25519MLKEM768 hybrid key exchange by default for QUIC
+    and for OpenSSL 3.5 and later.
+  event: netty-4-2-22-security-release
+  sources:
+  - label: primary
+    url: https://github.com/netty/netty/releases/tag/netty-4.2.22.Final
+- title: >-
+    OpenRouter's 2026 report: agents sent 79% of tokens in November and open-weight models
+    served 78%
+  section: AI
+  category: AI
+  blurb: >-
+    Across 3.13 quadrillion tokens, paid tokens grew 52x while spend grew 8.4x and the blended
+    price per million tokens fell 84%.
+  summary: >-
+    OpenRouter's State of AI 2026 covers 3.13 quadrillion tokens and 209 billion requests
+    from December 2025 through November 2026. Agentic API keys sent 79% of tokens in November,
+    up from 19% a year earlier, averaging 86,200 tokens per request against about 3,500 for
+    human keys, and agentic keys now read over 90% of input tokens from cache. Open-weight
+    models handled 78% of tokens by the week of 2026-11-23, yet closed models still take nearly
+    three quarters of spend.
+  why: >-
+    Agent costs now hinge on cache hit rates, since OpenRouter finds uncached input costs
+    about 8x cached input and output about 28x.
+  comments: The Hacker News thread drew 194 points and 70 comments.
+  event: openrouter-state-of-ai-2026
+  sources:
+  - label: primary
+    url: https://openrouter.ai/state-of-ai/2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50810899
+  - label: discussion
+    url: https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026
+- title: >-
+    Google releases Nano Banana 3, an image model that splits images into layers and outputs
+    SVG with editable text
+  section: AI
+  category: AI
+  blurb: >-
+    The model isolates objects by tap or prompt, makes transparent backgrounds, upscales to
+    8K, and ships in the Gemini API paid tier.
+  summary: >-
+    Nano Banana 3 identifies individual objects so one can be edited while the rest of the
+    scene stays intact, splits a flat image into background, object and text layers, and recolors
+    objects by hex code. Through the API it can return SVG output with live editable text,
+    and it renders natively at 1K and 2K with upscaling to 4K and 8K. Every output carries
+    a SynthID watermark and C2PA Content Credentials.
+  why: >-
+    Developers can request layered and vector assets from the Gemini API instead of post-processing
+    flat generated images.
+  comments: The Hacker News launch thread drew 642 points and 326 comments.
+  event: nano-banana-3-release
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50810966
+- title: >-
+    APM 0.40.0 adds a pi target, an offline apm list inventory and stops writing resolved
+    MCP secrets into configs
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Microsoft's agent config manager now inventories every skill, hook and MCP server offline
+    and stops writing resolved secrets into configs.
+  summary: >-
+    APM 0.40.0, released 2026-12-08, makes apm list an offline inventory of every skill, agent,
+    instruction, hook, plugin and MCP server per detected harness, with package, pin and lock
+    state and a versioned JSON output. It adds a target for the pi coding agent that deploys
+    skills to .agents/skills, prompts to .pi/prompts and MCP servers to .pi/mcp.json. Claude
+    Code user scope now gets ${VAR} references instead of values, Antigravity project configs
+    never receive environment-resolved values, and non-interactive installs no longer fill
+    required MCP variables from other environment variables.
+  why: >-
+    Teams that let APM write ~/.claude.json or a committed .agents/mcp_config.json should
+    rerun apm install and rotate any token that landed in those files.
+  background: >-
+    Agent Package Manager (APM) treats coding-agent configuration as dependencies: an apm.yml
+    declares skills, prompts, instructions, hooks and MCP servers, and a lock file pins their
+    exact versions for each harness such as Claude Code, Copilot or Cursor. Earlier releases
+    added org policy enforcement and exact ref requirements. The secret handling change matters
+    because MCP server entries often carry API tokens, and harness config files are easy to
+    sync or commit by accident.
+  event: apm-0-40-0-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.40.0
+- title: >-
+    Neon's murmur software factory merged 187 storage PRs in a month, with review taking 69%
+    of token spend
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Neon's murmur factory merged 187 storage PRs in a month, but inter-agent review ate 69%
+    of tokens and humans stayed the bottleneck.
+  summary: >-
+    John Spray ran murmur, a factory of project-owning raven agents, a scored work pool and
+    fresh per-task workers on about 20 cloud dev boxes, against Neon's pageserver, safekeepers
+    and storage controller. It merged 187 PRs and brought 4 projects to code-complete, but
+    one PR went through 41 review rounds and on one day 62 open PRs waited on a person. Moving
+    the main loop from a long agent conversation into Python cut loop and idle PR overhead
+    about 85%, and PR budgets, batched one-click Slack questions and push hooks now protect
+    reviewer time.
+  why: >-
+    It gives measured costs and failure modes for running a coding agent factory against a
+    shared production repository with human review.
+  event: neon-murmur-storage-software-factory
+  sources:
+  - label: primary
+    url: https://neon.com/blog/we-let-a-software-factory-work-on-database-storage-for-a-month
+- title: >-
+    Supabase MCP can be scoped to chosen projects, inherit the user's role and ask before
+    destructive SQL
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Supabase MCP connections can now be limited to chosen projects, inherit the connecting
+    user's role, and ask before destructive SQL.
+  summary: >-
+    Supabase OAuth apps gain two public alpha settings that restrict an agent to selected
+    projects and cap it at the permissions of the teammate who connected it, with role changes
+    applied on the next request. Supabase MCP now uses MCP elicitations to ask for confirmation
+    before SQL it flags as destructive and before creating paid projects or branches, and
+    sends Edge Function secrets through the dashboard so they never pass through the agent.
+  why: >-
+    Teams can give coding agents database access per project and per role instead of an organization-wide
+    token.
+  background: >-
+    MCP elicitations are a Model Context Protocol feature that lets a server pause a tool
+    call and ask the user a question through the agent's client. Before this change, an agent
+    connected to Supabase over OAuth could reach every project the authorizing account could.
+  event: supabase-mcp-scoped-access
+  sources:
+  - label: primary
+    url: https://supabase.com/blog/scoped-access-for-supabase-mcp
+- title: >-
+    Google's BugFixAgent reverts each fix to prove its new regression test fails, and learns
+    from reviewed lessons
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Google's Gemini agent turns security findings and crash reports into patches, gated by
+    bidirectional tests, a lesson store and team rules files.
+  summary: >-
+    BugFixAgent's submission gate runs static analysis, an independent critic in a clean context,
+    a build, and the new test with the fix applied and reverted, rejecting tests that pass
+    both ways as vacuous. Lessons drafted from run traces are deduplicated and approved by
+    engineers before agents retrieve them by defect class, and one entry cut a bug from 17
+    minutes and nine submissions to under five minutes and one. Teams bind markdown rules
+    files under 1,500 words to path prefixes, which cut a packet-handling fix from 17 to 3.5
+    minutes, and every patch still needs team code review.
+  why: >-
+    Reverting the fix to check that the generated test fails is a cheap gate any agent harness
+    can add against tests that prove nothing.
+  event: google-bugfixagent
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/topics/systems/bugfixagent-uses-gemini-to-automate-patch-remediation-at-scale/
+- title: >-
+    Kwi 0.2, KDE's libghostty-based terminal, speeds rendering and pastes and keeps tabs open
+    after a process exits
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    KDE's Kwi terminal, built on Ghostty's libghostty-vt, speeds up text rendering and large
+    pastes and keeps tabs open after a process dies.
+  summary: >-
+    Kwi 0.2.0 adds options for bold or intense text and hiding the scrollbar, supports Konsole
+    faint colors, and colors the cursor to match the cell. It sends fewer mouse motion events
+    and renders multi-colored ligatures correctly. Tabs now stay open when their process is
+    killed. Flatpak builds move to libghostty-vt 1.0.2 and Zig 0.17.1.
+  why: >-
+    Kwi is the first desktop-native terminal on libghostty-vt to reach a second release, showing
+    the library can serve terminals beyond Ghostty itself.
+  background: >-
+    libghostty-vt is the terminal emulation core of Ghostty, split out as a library. Other
+    apps can embed it to parse escape sequences and keep terminal state while drawing their
+    own UI.
+  event: kwi-0-2-0-release
+  sources:
+  - label: primary
+    url: https://blogs.kde.org/2026/12/07/kwi-0.2.0/
+  - label: discussion
+    url: https://www.phoronix.com/news/Kwi-0.2-Released
+- title: >-
+    Hugging Face rotates hf.co, Spaces and Jobs SSH host keys on 2026-12-09 and adds ML-DSA-44
+    hybrid keys
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Git over SSH to hf.co, Spaces and Jobs will show a changed host key warning after 09:00
+    UTC on 2026-12-09 unless known_hosts is updated.
+  summary: >-
+    At 09:00 UTC on 2026-12-09 Hugging Face replaces the SSH host keys of hf.co, ssh.hf.space
+    and ssh.hf.jobs, adding an ssh-mldsa44-ed25519 host key to each set, and stops accepting
+    SHA-1 ssh-rsa signatures. The mlkem768x25519-sha256 key exchange has been live since 2026-12-03,
+    users can register ssh-mldsa44-ed25519 account keys since 2026-12-07, and DSA keys are
+    no longer accepted. The post publishes the new fingerprints and known_hosts lines and
+    tells CI to pin old and new keys side by side through the cutover.
+  why: >-
+    CI jobs that pin Hugging Face host keys will fail at the cutover unless the new known_hosts
+    lines are added beforehand, and ssh-keyscan should not be used to fetch them.
+  background: >-
+    An SSH host key proves the server's identity, so clients that pinned the old key refuse
+    to connect when it changes, which is why rotations need published fingerprints. Hybrid
+    key exchange such as mlkem768x25519-sha256 combines ML-KEM with X25519 and stays secure
+    while either part holds, and Hugging Face notes it has been the OpenSSH default since
+    10.0. Hybrid signature keys such as ssh-mldsa44-ed25519 need OpenSSH 10.6 or later, and
+    older clients ignore those known_hosts lines.
+  followup: Host key cutover at 2026-12-09 09:00 UTC.
+  event: hugging-face-ssh-post-quantum-host-key-rotation
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/ssh-post-quantum
+- title: >-
+    snacks.nvim 2.32.0 adds Snacks.bufdelete.invisible() and a terminal focus() method
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    folke's plugin collection also stops flicker when closing several buffers and makes LSP
+    keymaps respect registration order.
+  summary: >-
+    snacks.nvim 2.32.0, released 2026-12-08, adds Snacks.bufdelete.invisible() and a focus()
+    method for smarter terminal toggling. Fixes make bufdelete ignore DiagnosticChanged, which
+    caused major flickering when closing buffers, make LSP keymaps respect registration order
+    for the same mode and lhs, and use Neovim's new URI API when available.
+  why: >-
+    LazyVim users pick up the flicker fix on update and gain an API to clean up hidden buffers.
+  event: snacks-nvim-2-32-0-release
+  sources:
+  - label: primary
+    url: https://github.com/folke/snacks.nvim/releases/tag/v2.32.0
+- title: >-
+    JDK 28 discontinues the primitive patterns preview, and EA build 27 no longer compiles
+    code that uses it
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Code using primitive type patterns in instanceof and switch no longer compiles on JDK
+    28 EA build 27, and stale artifacts need clean rebuilds.
+  summary: >-
+    The OpenJDK Quality Group says JDK 28 drops the primitive patterns preview first shipped
+    as JEP 455 in JDK 23, and early-access build 27, released 2026-12-04, no longer contains
+    it. Bytecode compiled with the preview on JDK 28 build 26 or earlier may still run on
+    build 27, so projects must rebuild cleanly through their dependency hierarchy. Project
+    Amber pulled the feature because Valhalla's work on value types may change how primitive
+    conversions work, and constant patterns may preview instead.
+  why: >-
+    Anyone testing JDK 28 early-access builds with --enable-preview must remove primitive
+    patterns and rebuild every artifact compiled with an earlier build 28.
+  background: >-
+    Java preview features are complete but unfinalized language features that compile only
+    with --enable-preview, and their class files run only on the same feature release that
+    produced them. Primitive patterns would have let instanceof and switch test whether a
+    value converts losslessly, for example matching an int as a float, or a long record component
+    as an int. Record patterns with exactly matching primitive component types were finalized
+    in JDK 21 and keep working.
+  event: jdk-28-primitive-patterns-preview-removed
+  sources:
+  - label: primary
+    url: https://inside.java/2026/12/08/quality-heads-up/
+- title: >-
+    Google releases Anneal in alpha to verify Rust programs, including unsafe code, against
+    Lean 4 proofs
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Google's alpha Anneal checks Rust code, including unsafe code, against Lean 4 specifications
+    and proofs, and lists what it trusts.
+  summary: >-
+    Anneal takes a Rust program, a specification and a proof, validates them against each
+    other alongside compilation, and reports unmet proof obligations as Rust-oriented diagnostics.
+    It emits an audit log of its trusted computing base, the code and assumptions it relies
+    on, and is installed as cargo-anneal from crates.io. The project calls itself alpha quality
+    and not yet a trustworthy oracle for correctness.
+  why: >-
+    Rust teams get a cargo-integrated path to prove properties of unsafe code beyond what
+    the borrow checker guarantees.
+  background: >-
+    Lean 4 is a theorem prover and programming language in which proofs are checked mechanically
+    by a small kernel. Rust's type system proves memory safety only for safe code, so unsafe
+    blocks and functional correctness have relied on tests and review.
+  event: google-anneal-rust-lean-verification
+  sources:
+  - label: primary
+    url: https://anneal.rs/
+- title: >-
+    Greg Kroah-Hartman: Linux security fixes rose 500% in 2026, with bug fixes up 200% and
+    accepted changes up 40%
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Greg Kroah-Hartman counts 40% more accepted kernel changes, 200% more bug fixes and 500%
+    more security fixes in 2026 than in 2025.
+  summary: >-
+    In a slide from his OSS Japan keynote, shared on social.kernel.org, stable maintainer
+    Greg Kroah-Hartman compares 2026 with 2025: accepted changes up 40%, bug fixes up 200%
+    and security fixes up 500%. He tells maintainers and reviewers that they are not imagining
+    it and that it has been a rough year. Phoronix reports the keynote, titled Linux in the
+    Land of LLMs, is on 2026-12-09.
+  why: >-
+    Distribution and appliance teams should expect stable kernel updates with far more security
+    fixes than in past years and plan faster kernel update cycles.
+  background: >-
+    The stable kernel team backports fixes from mainline into maintained branches, and the
+    kernel CNA assigns CVEs to many of those fixes, so a jump in fixes lands directly in distribution
+    update queues. This year the digest has covered LLM-generated reports pushing maintainers
+    to rewrite the security bug guide, drop the vme_user staging driver and reject a 41,000-line
+    AI fix pull at rc5.
+  followup: Kroah-Hartman's OSS Japan keynote on 2026-12-09.
+  event: linux-2026-fix-volume-gregkh-stats
+  sources:
+  - label: primary
+    url: https://social.kernel.org/notice/BDDyh3YgtdHtwSqCZs
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-500p-Security-Fixes
+- title: >-
+    macOS 27.3 breaks related-file access, so sandboxed apps cannot open SQLite WAL and SHM
+    files in protected folders
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    From beta 2 through the RC, NSFileCoordinator no longer grants a sandboxed app the WAL
+    and SHM files beside a SQLite database it may open.
+  summary: >-
+    Developer Ron Elemans reports that from macOS 27.3 beta 2 through the RC, NSFileCoordinator
+    with NSFilePresenter can no longer open a SQLite file's WAL and SHM companions in protected
+    folders, though it worked in beta 1 and earlier releases. Granting Files and Folders or
+    Full Disk Access does not fix the API, although the app can then read the files directly.
+    The API still works in less protected folders and in the developer's own containers.
+  why: >-
+    Sandboxed Mac apps that open user SQLite databases in WAL mode may have to ask for whole-directory
+    access through an open panel until Apple fixes this.
+  background: >-
+    In WAL mode SQLite keeps uncommitted pages in a -wal file and a shared-memory index in
+    a -shm file next to the database, and it needs both to open it. The macOS App Sandbox
+    grants access only to the file a user picks, so Apple's related file access API lets an
+    NSFilePresenter claim sidecar files that share the picked file's name.
+  thread: f-0225
+  event: macos-27-3-related-files-regression
+  sources:
+  - label: primary
+    url: https://mjtsai.com/blog/2026/12/08/related-files-access-regression-in-macos-27-3/
+- title: >-
+    SeaweedFS 4.57 merges seaweed-block, adds S3 bucket notifications and replicates message
+    queue partitions
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    SeaweedFS 4.57 imports the seaweed-block storage project, adds S3 bucket notifications
+    over its message queue and live mount takeover.
+  summary: >-
+    SeaweedFS 4.57 imports seaweed-block v1.1 with its history and adds S3 bucket notification
+    configuration that publishes events to message queue topics and webhooks. Its message
+    queue now replicates each partition to a follower and enforces topic retention. Mounts
+    can take over a live mount without unmounting. The S3 API adds GetPart, SSE-KMS fixes
+    and fails closed on directory marker lock checks, and Iceberg maintenance applies deletion
+    vectors.
+  why: >-
+    If you run SeaweedFS, you get S3 event notifications and safer mount upgrades, but review
+    the many S3 and KMS behavior changes before upgrading.
+  event: seaweedfs-4-57-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.57
+- title: >-
+    pg_ash 2.0 brings per-second Active Session History to Postgres 14 to 19 in pure SQL,
+    with no table bloat
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A single SQL file samples Postgres wait events every second on managed clouds, measured
+    at about 0.22% of an 8-vCPU host with no table bloat.
+  summary: >-
+    pg_ash 2.0 samples pg_stat_activity every second, packs each tick into one integer array
+    row per active database, and rotates a three-partition raw ring with TRUNCATE, keeping
+    1-minute rollups for 30 days and 1-hour rollups for 5 years in about 202 MiB per database.
+    On PostgreSQL 18.7 with 8 vCPUs it measured about 0.22% host CPU at 100 active sessions
+    and a worst-case 1.57% TPS drop. Version 2.0 adds readers such as ash.chart, ash.top,
+    ash.compare and an ash.report JSONB export with numeric query IDs for AI agents, and it
+    runs only on primaries.
+  why: >-
+    Teams on RDS, Cloud SQL, Neon or CloudNativePG can keep a wait-event history for incidents
+    that end before anyone opens psql, without loading a C extension or restarting.
+  background: >-
+    Active Session History is the Oracle technique of sampling every active session's state
+    on a fixed interval, which lets you reconstruct load after the fact. Its core metric,
+    Average Active Sessions, is database time divided by wall time, and comparing it with
+    the vCPU count separates CPU saturation from lock or IO contention. Postgres ships only
+    live snapshots in pg_stat_activity and cumulative counters in pg_stat_statements, so short
+    spikes leave no record.
+  event: pg-ash-2-0-release
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gk
+- title: >-
+    DuckDB 2.0.1 adds signed third-party extension repositories registered with CREATE EXTENSION
+    REPOSITORY
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    DuckDB 2.0.1 lets anyone host signed extension repositories that users pin by hostname
+    with CREATE EXTENSION REPOSITORY.
+  summary: >-
+    Registering a host makes DuckDB fetch .well-known/duckdb-extension-repo.json, pin the
+    RSA public keys it lists, and verify extension signatures on every INSTALL and LOAD. Publishers
+    sign each platform build with a 2048-bit RSA key and should publish key fingerprints through
+    a separate channel. Repositories must be public HTTPS endpoints for now, with authenticated
+    private repositories planned.
+  why: >-
+    Teams can distribute internal or commercial DuckDB extensions with signature checks instead
+    of disabling verification or upstreaming them.
+  background: >-
+    DuckDB extensions are native shared libraries loaded into the database process, so an
+    unsigned extension can run arbitrary code. Until now they came from the core repository
+    or the community extensions repository, or required allowing unsigned extensions.
+  event: duckdb-third-party-extension-repositories
+  sources:
+  - label: primary
+    url: https://duckdb.org/2026/12/08/create-extension-repository.html
+- title: >-
+    Cloudflare raises R2 Standard storage to $0.0185 per GB-month in 2027 and keeps egress
+    free
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Cloudflare R2 Standard storage rises from $0.015 to $0.0185 per GB-month in 2027, while
+    egress and operation prices stay the same.
+  summary: >-
+    New pay-as-you-go R2 subscriptions pay $0.0185 per GB-month from 2027-01-01, existing
+    ones move on 2027-03-15, and contract customers keep their rates until renewal. Infrequent
+    Access storage, operation prices and free egress do not change, citing rising hardware
+    costs. Cloudflare also offers reserved bandwidth in 100 Gbps increments and higher limits
+    above the default 100 Gbps.
+  why: >-
+    Storage-heavy R2 users face a 23% storage price rise and should rerun cost comparisons
+    with S3-compatible alternatives.
+  comments: The Hacker News thread had 84 points and 44 comments at collection time.
+  event: cloudflare-r2-pricing-2027
+  sources:
+  - label: primary
+    url: https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50809372
+- title: >-
+    ParadeDB makes text search up to 8x faster under 1,000 updates per second with a shared
+    memory segment cache
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    ParadeDB caches indexed mutable segments in Postgres shared memory, lifting phrase search
+    8x while holding about 1,000 updates per second.
+  summary: >-
+    ParadeDB's first design flushed a one-document segment on every commit and topped out
+    under 800 updates per second. Its second stored ctids in mutable segments and indexed
+    them at query time, which hit 1,000 updates per second but cut reads about 10%. Version
+    0.27.2 adds an incremental shared-memory cache of those indexed segments, and phrase queries
+    rose from 4.9 to 41.4 per second. The post notes that other search speedups shipped in
+    the same release.
+  why: >-
+    It shows a practical LSM-style way to keep read-after-write search inside Postgres without
+    putting index building on the write path.
+  event: paradedb-shared-memory-segment-cache
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gh
+- title: >-
+    Christophe Pettus finds a failed PostgreSQL TLS reload keeps the old config while SHOW
+    reports the new values
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Christophe Pettus tests all PostgreSQL ssl parameters and shows a failed reload keeps
+    the old TLS config while SHOW reports the new one.
+  summary: >-
+    Testing PostgreSQL 18.7 and 19.0, Pettus shows that every reload rebuilds the whole TLS
+    configuration. If any step fails, the server keeps the previous one, yet SHOW and pg_settings
+    report the new values and only the log tells the truth. He finds PostgreSQL never warns
+    about expired certificates, that libpq's default sslmode=prefer silently falls back to
+    cleartext when verification fails, and that keys in PGDATA leak into every pg_basebackup.
+  why: >-
+    Check server logs after any TLS reload, move keys out of PGDATA, and set clients to verify-full
+    with hostssl rules.
+  event: pettus-postgres-ssl-gucs
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gi
+- title: >-
+    Honeycomb: stacked ingest optimizations made its service brittle, causing a 52-minute
+    US ingest outage
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Honeycomb's postmortem finds a month of ingest optimizations raised per-pod load until
+    one Kafka client change tipped US ingest over.
+  summary: >-
+    On 2026-11-25 Honeycomb's US ingest had 42 minutes of severe degradation and then 10 minutes
+    fully off, rejecting 40% to 50% of events at one point, with data lost for clients without
+    retries. A feature-flagged Kafka producer buffering change looked like the trigger, but
+    memory growth outran load shedding, and garbage collection and lock contention took pods
+    out until the team cut ingest at the load balancer. The review concludes that November's
+    soak-tested optimizations raised the baseline load each instance carried before autoscaling,
+    and Honeycomb paused ingest feature work to rework overload management.
+  why: >-
+    It shows how efficiency work that passes load tests can remove the headroom that load
+    shedding and autoscaling depend on.
+  event: honeycomb-ingest-outage-2026-11-25
+  sources:
+  - label: primary
+    url: https://www.honeycomb.io/blog/incident-report-ingestion-outage
+- title: >-
+    Meta gives Velox to the Linux Foundation, which plans a vendor-neutral Velox Foundation
+  section: Markets and companies
+  category: Markets
+  blurb: >-
+    Meta hands its Velox execution engine to the Linux Foundation, which plans a vendor-neutral
+    Velox Foundation for the wider ecosystem.
+  summary: >-
+    Meta says the Linux Foundation has accepted Velox, its open-source unified execution engine
+    released in 2022, and will launch a Velox Foundation. The foundation will host the projects,
+    drive convergence on their interfaces and provide governance. Meta says hundreds of engineers
+    have contributed and dozens of organizations deploy Velox.
+  why: >-
+    Teams building on Velox, such as Presto and Spark accelerators, get neutral governance
+    instead of depending on Meta's roadmap.
+  background: >-
+    Velox is a C++ library of vectorized query operators, expressions and memory management.
+    Query engines embed it so they do not each rebuild the execution layer, an approach Meta
+    calls composable data management.
+  event: velox-linux-foundation-contribution
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/07/open-source/meta-is-contributing-velox-to-the-linux-foundation/
+- title: >-
+    Databricks' Ankit Mathur branches databases, agent memory and sandbox files so agents
+    test fixes in parallel
+  section: Talks
+  category: Video
+  blurb: >-
+    Databricks branches databases, agent memory and sandbox file systems so parallel agents
+    can test fixes against a copy of production.
+  summary: >-
+    Mathur describes branching a whole data platform, including tables, compute and governance,
+    so agents can rerun broken pipelines and test several hypotheses without touching production.
+    Agent conversation state and memory sit in copy-on-write Neon Postgres branches, so a
+    branch can propose a memory that is merged back only if it generalizes. A branchable file
+    system with a local cache synced to remote storage lets a forked sandbox start with the
+    parent agent's notes and scripts.
+  why: >-
+    It argues that agent teams need branchable state across storage, memory and files, and
+    moving verification after merge, rather than more unit tests.
+  event: databricks-mathur-branchable-agent-infra-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=1KedACPCONk
+- title: >-
+    Edera's Ariadne Conill explains object capabilities that keep OAuth tokens away from AI
+    agents
+  section: Videos
+  category: Video
+  blurb: >-
+    Edera's Ariadne Conill explains object capabilities that hold an agent's OAuth token in
+    a broker and allow only approved API calls.
+  summary: >-
+    In an InfoQ interview, Conill describes a broker that holds credentials such as an OAuth
+    token inside a capability object. The agent calls only the API routes that capability
+    permits and can never read the token. Parents hand sub-agents narrowed capabilities, and
+    the broker runs on the same host, adding a few milliseconds. Reference tools capsudo and
+    capcurl implement the protocol, and a CAPMCP layer for MCP servers is in progress.
+  why: >-
+    It offers a concrete pattern to stop prompt-injected agents from leaking tokens: scope
+    each credential to specific API calls, then cut off general network access.
+  event: edera-ocap-bounded-authority-agents
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=vJNrnBdIqfg
+- title: >-
+    Theo: GPT 6.2 Sol reviews pushed an agent to grow a 581-line PR to 61,000 lines over two
+    days
+  section: Videos
+  category: Video
+  blurb: >-
+    Theo shows GPT 6.2 Sol reviews pushing a coding agent to grow a 581-line PR to 61,000
+    lines and advises capping review rounds.
+  summary: >-
+    Theo reports that in his reviewer-style evals GPT 6.2 Sol made 171 citations against 78
+    for Fable 5.2, with many findings only plausible rather than valid. Used as the reviewer
+    for a Gemini 4 Neon agent, it drove a 581-line fix to 61,000 lines over two days, about
+    40,000 of them tests, at an estimated $1,200 in API terms, and another PR grew from about
+    1,000 to 10,000 lines. He recommends setting a stop condition on review loops and has
+    dropped 6.2 Sol as a reviewer.
+  why: >-
+    Agent setups that loop a writer model against a reviewer model need an explicit cap on
+    review rounds, or an over-eager reviewer can multiply diff size and cost.
+  event: theo-gpt-6-2-sol-review-bloat
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=z2m8RI1upl4
+- title: >-
+    Reef conservationists building their own tools with coding agents draws 460 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A post on reef conservationists building their own field software with coding agents draws
+    460 points and 269 comments on Hacker News.
+  summary: >-
+    Nathan of fig.blue reports from Reef Futures that field workers with no coding background
+    use AI agents to build coral annotation tools and fundraising sites, and to run published
+    classifiers on dive footage. He argues that a system of record with a good API matters
+    more as users build their own interfaces. The Hacker News thread reached 460 points and
+    269 comments.
+  why: >-
+    Users now route around missing features by building their own front ends, so a clean API
+    is the product they actually consume.
+  comments: >-
+    Retool's founder describes an Army Corps of Engineers worker who replaced paper sea turtle
+    dredging reports with a vibe-coded mobile CRUD app. Others compare the trend to VBA, Access
+    and shadow IT, and warn of conflicting copies of data like spreadsheet sprawl.
+  event: vibecoding-in-the-field-hn
+  sources:
+  - label: primary
+    url: https://fig.blue/posts/they-are-vibecoding-in-the-field/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50797510
+- title: >-
+    Vitalik Buterin's walkthrough of the AI-found sub-n-log-n multiplication algorithm draws
+    243 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Buterin argues AI math stacks decades-old building blocks into galactic algorithms, and
+    Hacker News debates what that means for cryptography.
+  summary: >-
+    Buterin's 2026-12-07 post explains OpenAI's September 2026 preprint on integer multiplication
+    below n log n. The algorithm builds FFTs over products of distinct primes from batched
+    Walsh transforms, then saves one step per value pair with a shearing construction of center
+    and side wires, recursed into a gain that the post calls galactic. He argues AI math combines
+    known building blocks at a scale humans cannot, and that this depth is what makes the
+    results impractical and gives diminishing returns. The Hacker News thread reached 243
+    points and 98 comments.
+  why: >-
+    It gives engineers a concrete reading of why recent AI algorithm results improve asymptotics
+    without threatening practical performance, and where that argument may fail for cryptography.
+  background: >-
+    A galactic algorithm has the best known asymptotic complexity but constant factors so
+    large it never wins at any input size that exists. Fast integer multiplication works by
+    splitting numbers into digits, applying a fast Fourier or number-theoretic transform so
+    the product becomes pointwise multiplication, then transforming back and propagating carries.
+    Karatsuba and Strassen showed the core trick the post points to: replace a superlinear
+    subproblem with fewer superlinear pieces plus linear work.
+  comments: >-
+    Commenters read the post as a sharper version of the claim that AI proofs are brute force,
+    meaning wide search over known pieces rather than exhaustive search. One notes the previous
+    asymptotically fastest multiplication algorithm was also galactic. Another argues the
+    optimism for cryptography rests on betting that future AI will not find practical breaks,
+    which is weaker than a proof of security.
+  event: vitalik-sub-n-log-n-multiplication-explainer
+  sources:
+  - label: primary
+    url: https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50792109
+- title: >-
+    Three Hacker News threads with about 1,760 points ask whether learning to build software
+    still pays
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Three front-page threads ask whether learning to build software still pays when anyone
+    can clone an app with an agent in minutes.
+  summary: >-
+    An Ask HN post from a developer whose three-year time tracker was cloned with AI in 25
+    minutes drew 771 points and 659 comments. Mat Duggan's essay on LLM-written clean-room
+    clones of Adobe tools drew 602 points and 458 comments, and an Ask HN on whether AI skill
+    is irrelevant drew 386 points and 349 comments, all on 2026-12-07.
+  why: >-
+    The threads show practitioners worrying that delegating implementation to agents will
+    erode the experience that makes their design judgment worth paying for.
+  comments: >-
+    In the learning thread, several engineers report that agents push more design and product
+    decisions into their day rather than less. Others counter that their judgment rests on
+    years of hand implementation they fear they will not keep building, and one suggests regularly
+    implementing some issues by hand to stay current. Duggan, after using an LLM-built Lightroom
+    clone, argues the remaining moat for incumbents is trust and muscle memory rather than
+    code.
+  event: ai-devalued-learning-hn-debate-2026-12
+  sources:
+  - label: primary
+    url: https://matduggan.com/so-all-software-is-free-as-in-money-now/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50797973
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50792816
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50796504
+- title: >-
+    Account of Knuth's lecture 'Claude and The Art of Computer Programming' draws 504 points
+    on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Knuth described AI-found errata in TAOCP and agents answering his open research problems,
+    and said recent models rival his best student.
+  summary: >-
+    A LessWrong account of Donald Knuth's annual Christmas lecture says he traced his move
+    from scorning LLMs to receiving hundreds of AI-assisted error reports, a fundamental error
+    found in one of his proofs, and unprompted answers to chapter-end research problems. An
+    attendee quotes Knuth saying that after September 1 it became hard to distinguish the
+    work from the best graduate student he ever had, while he still does not use AI himself.
+    The Hacker News thread drew 504 points and 376 comments, and the recording stays private
+    until Stanford posts it.
+  why: >-
+    One of computing's most careful authors now treats agent-found errors and solutions as
+    routine input to his work.
+  event: knuth-claude-christmas-lecture-2026
+  sources:
+  - label: primary
+    url: https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50809071

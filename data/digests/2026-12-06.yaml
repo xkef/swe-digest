@@ -1,5 +1,5 @@
 date: '2026-12-06'
-updated: 2026-12-06T14:37Z
+updated: 2026-12-06T23:37Z
 stories:
 - title: >-
     Anthropic and OpenAI say unreleased models found weaknesses in deployed cryptography,
@@ -96,6 +96,90 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/mixpanel-discloses-new-security-breach-impacting-customers/
 - title: >-
+    Microsoft releases MAI Transcribe 2.5 with 10,000-term keyword biasing, 65 languages and
+    $0.10 per audio hour
+  section: AI
+  category: AI
+  blurb: >-
+    Microsoft's new speech model claims a 23% lower word error rate than its predecessor and
+    transcribes an hour of audio in under six seconds.
+  summary: >-
+    MAI Transcribe 2.5 accepts up to 10,000 bias keywords per request, covers 65 languages
+    and costs $0.10 per hour of audio. Microsoft reports a 23% relative word error rate cut
+    over MAI Transcribe 2, a 66% lower word diarization error rate in complex meetings and
+    a 4.5% average WER on FLEURS across 64 languages. It is available through Microsoft Foundry,
+    OpenRouter and Vercel AI Gateway.
+  why: >-
+    Teams transcribing calls or meetings with domain vocabulary get a cheap hosted option
+    that takes a whole glossary per request.
+  comments: The Hacker News thread drew 364 points and 117 comments.
+  event: mai-transcribe-2-5-release
+  sources:
+  - label: primary
+    url: https://microsoft.ai/news/mai-transcribe-2-5/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50780836
+- title: >-
+    Gemini API previews mid-conversation system instructions and tool changes that keep the
+    prompt cache
+  section: AI
+  category: AI
+  blurb: >-
+    Agents on Gemini 4 can now change rules and add or remove function tools partway through
+    a session without paying to reprocess the history.
+  summary: >-
+    Google's Interactions API now accepts a system_input step before user_input on any turn,
+    with the same authority as the top-level system instruction, and earlier turns stay cached.
+    The step can carry added_tools and removed_tools for function tools, not MCP server tools,
+    and later instructions win on conflict. It is in public preview for all Gemini 4 models
+    on the v1beta endpoint and costs normal input token rates.
+  why: >-
+    Agent builders can switch permissions or modes mid-session without the old choice between
+    a weak user-message instruction and a full cache miss.
+  background: >-
+    Prompt caching reuses computation for an identical prompt prefix, so editing the system
+    prompt or tool list at the start of the context invalidates everything after it. Long-running
+    agents have worked around this by putting new rules in user messages, where users can
+    try to imitate them. Google still tells developers to authorize every function call on
+    the backend, because system_input steers the model and does not enforce anything.
+  event: gemini-api-mid-conversation-system-instructions
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50785466
+- title: >-
+    Hazy Research swaps hidden states between 12 LLMs using only a closed-form rotation and
+    one global scale
+  section: ML research
+  category: ML research
+  blurb: >-
+    A Procrustes rotation fit on under 5,000 facts lets one LLM use another's factual recall
+    keys, reaching 41% median transfer accuracy.
+  summary: >-
+    Stanford's Hazy Research fits an orthogonal Procrustes rotation plus a global scale to
+    map one model's subject-token hidden state into another's, across 20 pairs of 12 base
+    models from 1.5B to 27B parameters. Swaps reach a median 41% transfer accuracy against
+    55% for swapping within one model, chained rotations keep 99% of direct accuracy, and
+    256 principal components keep 74%. Rotated donor keys recover 18% of facts a recipient
+    stores but fails to recall, with no weight updates.
+  why: >-
+    It suggests knowledge transfer and latent communication between different model families
+    may need only a cheap linear map, not fine-tuning.
+  background: >-
+    The Platonic Representation Hypothesis holds that separately trained networks converge
+    toward a shared representation of the world. Interpretability work models factual recall
+    as a key-value lookup, where middle layers build a key at the subject token and MLP layers
+    retrieve the answer. Orthogonal Procrustes finds the rotation that best aligns two point
+    sets, computed in closed form with one SVD.
+  comments: The Hacker News thread drew 103 points and 34 comments.
+  event: hazy-research-platos-key-llm-rotation
+  sources:
+  - label: primary
+    url: https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50780294
+- title: >-
     OpenSSH adds composite ML-DSA-87 and ECDSA P-384 signatures as ssh-mldsa87-p384, not yet
     on by default
   section: Developer tools
@@ -172,6 +256,28 @@ stories:
   - label: primary
     url: https://www.phoronix.com/news/Linux-7.5-Zlib-Update
 - title: >-
+    PostgreSQL 19 adds COPY ON_ERROR SET_NULL, which nulls bad values instead of skipping
+    the row
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgreSQL 19's COPY FROM can now replace values that fail type conversion with nulls,
+    keeping the rest of the row instead of skipping it.
+  summary: >-
+    Peter Eisentraut committed ON_ERROR SET_NULL for COPY FROM on 2026-03-03, adding a third
+    mode next to stop and ignore from PostgreSQL 17. Hubert Lubaczewski's tests show it loads
+    all rows and nulls only the bad columns, while NOT NULL columns and NOT NULL domains still
+    fail the whole COPY, and domain CHECK failures count as conversion errors. It does not
+    work in binary format and does not cover wrong column counts, unique violations or table
+    check constraints.
+  why: >-
+    Bulk loads from sources you do not control can keep partially valid rows in PostgreSQL
+    19 instead of dropping them or failing.
+  event: postgresql-19-copy-on-error-set-null
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9G7
+- title: >-
     Radim Marek explains why PostgreSQL refuses to clone a live database and branches it with
     ZFS or a paused replica
   section: Engineering posts
@@ -229,6 +335,65 @@ stories:
   - label: primary
     url: https://postgr.es/p/9G5
 - title: >-
+    Kill tests: Patroni at default settings stalls client writes 22 s and lost one acknowledged
+    write in 2 of 30 runs
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Killing a PostgreSQL primary 30 times shows the client outage under Patroni defaults is
+    set by the leader key TTL, not by promotion.
+  summary: >-
+    Sajish Krishnan killed the primary of five three-node clusters 30 times each with kill
+    -9 and measured outages from the client. With PostgreSQL 17.12 and Patroni 4.1.5 at defaults,
+    the median write outage was 22.38 s, of which promotion and reconnection took about 0.1
+    s, and one acknowledged write was lost in 2 of 30 runs under asynchronous replication.
+    MongoDB waited 10.45 s, MySQL Group Replication 21.49 s and Redis Sentinel 30.92 s with
+    no lost acknowledged writes, and CockroachDB stalled one write 4.27 s.
+  why: >-
+    Failover budgets for Patroni should be planned around ttl, loop_wait and primary_start_timeout,
+    not server-side promotion timestamps.
+  background: >-
+    Patroni keeps a leader key with a time to live in a distributed configuration store such
+    as etcd, and replicas may only promote after that key expires. If the Patroni agent dies
+    with PostgreSQL, nothing renews or releases the key, so the cluster waits out the remaining
+    TTL. With asynchronous streaming replication the primary acknowledges a commit before
+    any replica has received it, so a crash can lose the last acknowledged transactions.
+  comments: >-
+    The author notes the harness ran on one Mac over loopback with a single-member etcd, that
+    a postmaster-only kill at defaults restarts in place because primary_start_timeout is
+    300 s, and that a 10 s ttl did not shorten the agent-death case in four runs.
+  event: patroni-default-failover-client-outage-measurement
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9G6
+- title: >-
+    Forester 6 cuts a 2,430-tree build from 15.6 s to 1.4 s with OCaml 5 domains, caching
+    and top-down datalog
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A commit-by-commit account shows how parallel rendering on OCaml 5 domains, caches and
+    cheaper hashing made a static site tool 10x faster.
+  summary: >-
+    Kento Okura measures each optimization in Forester 6 on Jon Sterling's forest of 2,430
+    trees. Rendering across OCaml 5 domains with a per-domain copy of the non-thread-safe
+    datalog database cut build time 47.8%, and longest-processing-time-first chunking weighted
+    by Obj.reachable_words, cached rendered HTML, Marshal-cached foreign JSON, BLAKE2b instead
+    of SHA3 and top-down datalog took it further. A 16 MiB minor heap set through OCAMLRUNPARAM,
+    applied by re-exec so every domain gets it, saved another 11%.
+  why: >-
+    It is a measured playbook for parallelizing a single-threaded batch pipeline, including
+    load balancing by object size and per-worker copies of unsafe shared state.
+  background: >-
+    OCaml 5 added domains, which run OCaml code in parallel on separate cores, where earlier
+    versions had a global runtime lock. Longest-processing-time-first scheduling sorts jobs
+    by size and assigns each to the least-loaded worker, which keeps one large job from leaving
+    other workers idle.
+  event: forester-6-performance-10x
+  sources:
+  - label: primary
+    url: https://www.forester-notes.org/K9UX/
+- title: >-
     Baseten's Philip Kiely trains a cost-aware Opus and GLM router and argues kernel speedups
     need end-to-end profiling
   section: Talks
@@ -251,6 +416,36 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=u-Gy1PQ4dYw
+- title: >-
+    Anthropic's CJ Avilla bounds Claude Managed Agents between a base policy and a human-signed
+    ceiling
+  section: Talks
+  category: Video
+  blurb: >-
+    Each agent session starts from a minimal policy, asks for more access up to a signed ceiling,
+    and loses grants it stops using.
+  summary: >-
+    In an AI Engineer talk, Anthropic's CJ Avilla describes four trust layers: model, boundaries,
+    observation and response. Agents run under YAML policies with NVIDIA OpenShell that list
+    domains, paths, HTTP methods and executables. Agents can grow a session policy up to a
+    ceiling a human signs, and access they stop using shrinks back to the base. API keys sit
+    in a vault and are injected at egress so neither the agent loop nor the sandbox holds
+    them. He also covers MCP tunnels that keep tool traffic off the public internet, auto
+    mode in place of allow prompts, Claude Enterprise inference hooks that send each request
+    to your webhook before inference, offline session audits against a policy, OpenTelemetry
+    export, and signing a narrower ceiling to cut all network access during an incident.
+  why: >-
+    It gives a concrete pattern for sizing agent permissions from evidence instead of fixed
+    allowlists or per-call human approval.
+  background: >-
+    Agent sandboxes usually combine a filesystem and process boundary with a network egress
+    allowlist, and the hard part is choosing how much access to allow. Too little blocks the
+    task, and too much gives a prompt-injected agent room to exfiltrate secrets. Injecting
+    credentials at an egress proxy means the code the agent writes never sees the raw key.
+  event: cj-avilla-machine-trust-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=_uyN-ie7L9g
 - title: >-
     Hatchery finds agent SQL and full-text search over raw event logs beats tuned memory systems,
     drawing 301 points

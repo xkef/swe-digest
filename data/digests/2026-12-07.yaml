@@ -1,0 +1,555 @@
+date: '2026-12-07'
+updated: 2026-12-07T23:09Z
+stories:
+- title: >-
+    HashiCorp bot accounts pushed secret-stealing workflows to 12 repos, exposing release
+    and signing keys
+  section: Top stories
+  category: Security
+  blurb: >-
+    Two HashiCorp bot accounts pushed secret-stealing workflows to 12 repos including Vault
+    and the AWS, Google and Azure Terraform providers.
+  summary: >-
+    On 2026-12-05 the accounts hc-github-team-secure-vault-core and hashibot-web pushed branches
+    and pull requests to 12 hashicorp repositories carrying GitHub Actions workflows and Go
+    tests that exfiltrate CI/CD secrets and cloud OIDC tokens. Aikido reports credentials
+    left the CI/CD environment of at least six repos, including Vault, Packer, dev-portal,
+    and the AWS, Google and Azure providers, and that the exposed secrets appear to include
+    HashiCorp release keys, Signore signing credentials, an Artifactory token, a Terraform
+    Registry sync token and a Vercel token for the developer site. No malicious code was found
+    on any default branch, release branch, release, or production deploy at the time of writing.
+  why: >-
+    The stolen credentials are enough to build, sign and publish a release, so the next release
+    of Vault, Consul, Packer or the affected providers is the risk until HashiCorp confirms
+    rotation.
+  background: >-
+    HashiCorp maintains Terraform, Vault, Consul, Packer and Nomad, infrastructure tools installed
+    across much of the industry. Terraform provider releases are signed and Terraform verifies
+    the signature and the checksums in .terraform.lock.hcl on install, so a lock file still
+    protects versions already in use. Because signing credentials were among those taken,
+    a valid signature on a new release is no longer sufficient evidence on its own. The attacker
+    scoped each workflow to its own branch so jobs ran on push without touching default branches,
+    and deleted most branches and closed pull requests within minutes.
+  followup: >-
+    HashiCorp confirmation that release keys, Signore credentials and the Vercel token are
+    rotated, and whether any tampered release is found
+  event: hashicorp-github-release-keys-compromise
+  major: breach of a platform that developers build on
+  sources:
+  - label: primary
+    url: https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+  thread: f-0257
+- title: >-
+    serde_json 1.0.157 fixes RawValue validation bypass and an untrusted-input stack overflow
+  section: Security
+  category: Security
+  blurb: >-
+    Two advisories in the ubiquitous Rust JSON crate let crafted input skip RawValue validation
+    or overflow the stack, both fixed in 1.0.157.
+  summary: >-
+    RUSTSEC-2026-0649 reports that deserializing RawValue from a serde_json Map could leave
+    the RawValue holding content that is not a single valid JSON value, including embedded
+    commas or newlines, which is dangerous when a RawValue is spliced into a larger structure.
+    RUSTSEC-2026-0650 reports that crafted input using the $serde_json::private::RawValue
+    marker bypasses the deserializer's 128-level nesting limit and overflows the stack, a
+    denial of service. Both are patched in serde_json 1.0.157. Deserializing RawValue directly
+    from JSON text or from Value is not affected by the first bug.
+  why: >-
+    serde_json sits under most Rust services, so anyone parsing untrusted JSON into Value
+    or RawValue should bump to 1.0.157.
+  background: >-
+    serde_json is the standard JSON library in the Rust ecosystem, built on the serde framework.
+    RawValue is an opt-in type that captures a slice of raw, unparsed JSON for later or pass-through
+    handling, commonly embedded inside a larger serialized structure. The deserializer normally
+    caps nesting at 128 levels to prevent recursion from exhausting the stack.
+  event: serde-json-rawvalue-advisories-2026-12
+  sources:
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0649.html
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0650.html
+- title: >-
+    Linux CVE-2026-143532 lets unprivileged users hijack TCP ports on kernels since 4.11,
+    with a public PoC
+  section: Security
+  category: Security
+  blurb: >-
+    A cached bind check skips SO_BINDTODEVICE and IPV6_V6ONLY, so any local user can steal
+    new connections from a service on 0.0.0.0.
+  summary: >-
+    Juan Agustin Niccolini disclosed CVE-2026-143532 on 2026-12-07: a 2017 bind optimization
+    lets later SO_REUSEPORT sockets skip conflict checks, so an unprivileged process can listen
+    on another user's TCP port and receive its new connections while the victim keeps running.
+    The kernel CNA rates it CVSS 7.8, and a deterministic proof of concept is public. Fixes
+    are in 7.4-rc4 and stable releases 6.1.194, 6.6.164, 6.12.121, 6.18.67 and 7.3.8.
+  why: >-
+    Hosts that run untrusted local code next to services listening on 0.0.0.0 above port 1024
+    need the new stable kernels, because no general mitigation exists.
+  background: >-
+    SO_REUSEPORT lets several sockets bind the same address and port so the kernel can spread
+    incoming connections across them. Each bind normally checks the new socket against every
+    existing one on the port. The flawed shortcut cached one socket that already passed and
+    admitted later look-alike sockets without checking, ignoring interface binding and IPv6-only
+    mode. The attacker first binds a harmless IPv6-only socket, then dual-stack sockets pinned
+    to each interface and CPU, which match incoming connections better than the victim's socket.
+  comments: >-
+    The Hacker News thread drew 245 points and 45 comments within hours, and the write-up
+    also trended on Lobsters.
+  event: linux-tcp-port-hijack-cve-2026-143532
+  sources:
+  - label: primary
+    url: https://www.openwall.com/lists/oss-security/2026/12/07/3
+  - label: discussion
+    url: https://agus.red/writeups/tcp-port-hijack/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50800677
+- title: >-
+    GitHub Actions fails and delays workflows for about 40 minutes on 2026-12-07, with Pages
+    degraded
+  section: Outages
+  category: Outage
+  blurb: >-
+    GitHub Actions workflows failed or queued late for about 40 minutes on 2026-12-07, and
+    Pages ran degraded while GitHub mitigated.
+  summary: >-
+    GitHub opened an incident at 19:29 UTC on 2026-12-07 for failures and delays queueing
+    and running Actions workflows, and added degraded Pages performance at 19:33 UTC. Mitigations
+    were applied by 19:42 UTC, and the incident was resolved at 20:09 UTC with a root cause
+    analysis promised.
+  why: CI runs and Pages deploys that failed in that window may need a rerun.
+  comments: The Hacker News thread drew 83 points and 48 comments.
+  event: github-actions-pages-outage-2026-12-07
+  sources:
+  - label: primary
+    url: https://www.githubstatus.com/incidents/53t083fsgv4t
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50799396
+- title: >-
+    Cohere releases Transcribe 2 and a 450M Nano speech model under Apache 2.0, topping open
+    ASR leaderboards
+  section: AI
+  category: AI
+  blurb: >-
+    Cohere's 2B Transcribe 2 and 450M Nano ship under Apache 2.0 with word timestamps, language
+    detection and 4.39% English leaderboard WER.
+  summary: >-
+    Cohere released Transcribe 2, a 2B conformer encoder-decoder, and Transcribe 2 Nano at
+    450M parameters, both under Apache 2.0 with weights on Hugging Face and vLLM serving support.
+    Cohere reports 4.39% average English WER on the Open ASR Leaderboard, the best among open-weight
+    models, and 5.22% for Nano. Both add word-level timestamps, automatic language detection
+    across 14 languages, and verbatim or clean transcript modes.
+  why: >-
+    Teams self-hosting speech recognition get an Apache-licensed Whisper alternative, with
+    a Nano model small enough for on-device use.
+  background: >-
+    Word error rate counts substituted, inserted and deleted words as a share of the reference
+    transcript, so lower is better. Whisper large-v3 has long been the default open-weight
+    baseline, and Cohere puts it 3.45 points behind on the same English average. Microsoft
+    released its hosted MAI Transcribe 2.5 on 2026-12-06.
+  comments: >-
+    The Hacker News thread drew 171 points and 62 comments, and Simon Willison built a live
+    transcription web app around the models.
+  event: cohere-transcribe-2-release
+  sources:
+  - label: primary
+    url: https://cohere.com/blog/transcribe-2
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50799662
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/7/transcribe-2/
+- title: >-
+    GitHub makes Copilot Fusion generally available, routing each agent turn to a model, workflow
+    and effort
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Copilot Fusion picks Single, Cascade or Critique plans per turn and keeps one root model
+    to protect prompt cache hits, now on all plans.
+  summary: >-
+    Copilot Fusion, grown out of the Project HydraFusion preview, is now generally available
+    on all Copilot plans with Standard, High and Max effort levels. For each turn it chooses
+    a workflow (one model, a cheap model checked by a judge and repaired by a stronger one,
+    or a draft reviewed by critics from another model family) plus models and reasoning effort,
+    using versioned decision tables. GitHub says Fusion Max ranks first of 17 agents on the
+    Artificial Analysis Coding Agent Index with a score of 60 at $4.13 per task, and keeping
+    the root model by default cut root-model changes from 52% to 37% of turns.
+  why: >-
+    Multi-model routing inside one agent session is now a default product feature, and its
+    cost depends on prompt cache stability, not only on per-token prices.
+  background: >-
+    Model providers cache the processed prefix of a conversation and bill cached reads at
+    a fraction of the fresh price, so moving a long session to a different model re-bills
+    its whole history. That makes naive per-turn model switching expensive. A router therefore
+    has to weigh the expected quality gain of a stronger model against the cost of losing
+    the cache.
+  event: copilot-fusion-general-availability
+  sources:
+  - label: primary
+    url: https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/
+- title: >-
+    QEMU ends its ban on AI-generated contributions and adds an AI-used-for trailer for disclosure
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Small LLM-assisted fixes and generated tests are allowed with disclosure, while commit
+    messages and review replies must stay human-written.
+  summary: >-
+    A QEMU commit by Paolo Bonzini replaces the blanket ban on AI-derived code with a policy
+    that allows background assistance without disclosure, LLM-assisted bugfixes under about
+    10 lines with disclosure, and generated parts of larger patches such as tests. Large patches
+    where LLMs write most functional code stay disallowed, cover letters, commit messages
+    and review responses must be human-written, and the project's AGENTS.md now tells agents
+    to add the AI-used-for trailer.
+  why: >-
+    Contributors to QEMU and similar projects can now use coding agents for upstream work,
+    but must disclose it and keep human ownership of design and communication.
+  event: qemu-ai-contribution-policy-relaxed
+  sources:
+  - label: primary
+    url: https://github.com/qemu/qemu/commit/d16faf691ce428691e691dd700be0bb1f8980b17
+  - label: discussion
+    url: https://www.phoronix.com/news/QEMU-AI-Changes
+- title: >-
+    Claude Code 2.1.339 prompts on account switches, ships ahead-of-time binaries and flags
+    auto mode's ending check
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code now asks before a session continues under another account, ships ahead-of-time
+    binaries, and warns auto mode's check is ending.
+  summary: >-
+    Claude Code 2.1.339 prompts before a conversation continues on a different account or
+    organization, and warns direct and gateway sessions that auto mode's built-in safety check
+    is ending, including what changes for hooks that edit tool input. All platform binaries
+    are now compiled ahead of time, ignore most BUN_OPTIONS, and on Linux may fail to start
+    with vm.overcommit_memory=2 or low ulimit -d values. Remote Control now asks before turning
+    on by default, and the self-hosted runner has breaking changes to --trust-workspace false
+    and Kubernetes-mounted config.
+  why: >-
+    Teams running Claude Code on locked-down Linux hosts or the self-hosted runner should
+    check memory limits and runner config before updating.
+  event: claude-code-2-1-339-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.339
+- title: Shoal docks 463 ligands per second on one RTX 4090 with low GPU memory
+  section: ML research
+  category: Paper
+  blurb: >-
+    Shoal, a Python docking engine with CUDA and OpenCL backends, docks 463 ligands per second
+    on one RTX 4090 at low GPU memory.
+  summary: >-
+    Shoal is a molecular docking engine with OpenCL and CUDA backends that pairs rapid pose
+    exploration with low GPU memory use. Cooperating GPU threads refine each candidate pose
+    with an adaptive gradient optimizer using the Vina scoring function, while reusable receptor
+    interaction maps and small ligand batches keep memory down. Across 102 DUD-E targets its
+    early enrichment matched Uni-Dock detailed, and throughput-tuned configurations processed
+    5.3 to 10.1 times as many ligands per second as the fastest baseline across three GPU
+    models, reaching 463 ligands per second on a single RTX 4090. It also supports flexible
+    docking of selected receptor side chains.
+  why: >-
+    Low memory per search lets ultralarge virtual screens run many more docking jobs per GPU,
+    cutting the cost of screening billion-compound libraries.
+  background: >-
+    Molecular docking predicts how a small molecule binds a target protein and ranks compounds
+    for later experimental testing, the first filter in structure-based drug discovery. In
+    ultralarge virtual screening the calculation repeats across billions of compounds, so
+    time and cost dominate. GPUs raised throughput, but keeping many simultaneous pose searches
+    resident can exhaust GPU memory. AutoDock Vina's scoring function is a common standard
+    for pose quality.
+  event: shoal-gpu-docking-engine
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.07960
+- title: >-
+    Post-training DPLM generates foldable proteins 25x faster without repeat collapse
+  section: ML research
+  category: Paper
+  blurb: >-
+    Self-correction and RL post-training make the DPLM protein model generate foldable sequences
+    25x faster, without its repeat collapse.
+  summary: >-
+    Generative protein language models such as DPLM can collapse into full sequences of repeated
+    residues during generation. The authors apply self-correction and reinforcement learning
+    post-training, borrowing from natural-language work, and report a model that generates
+    quality, foldable proteins 25 times faster than DPLM without mode collapse. The same pipeline
+    improves sequence-only generation in ESM3. The self-correction step surgically changes
+    the predicted distribution at already-unmasked positions while leaving masked-position
+    predictions largely unchanged, matching natural protein statistics better, and as a drop-in
+    replacement inside the DISCO model it cut overgeneration of the most problematic amino
+    acids by 7%.
+  why: >-
+    It shows post-training, not just bigger pretraining, can make protein generators faster
+    and more realistic, and the fix drops into existing DISCO-style pipelines.
+  background: >-
+    Protein language models learn the statistics of amino-acid sequences and can generate
+    novel sequences for design. Diffusion-style models like DPLM generate by iteratively unmasking
+    positions. Degenerate collapse, where a model emits long repeats, is the protein analogue
+    of repetition loops in text decoders. ESM3 and DISCO are recent structure-and-sequence
+    generative models.
+  event: dplm-protein-lm-post-training-speedup
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.06694v1
+- title: >-
+    Tangled forge accepts post-quantum ML-DSA hybrid SSH keys for push, pull and commit signing
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Tangled accepts ssh-mldsa44-ed25519 and ssh-mldsa87-p384 keys for push, pull and commit
+    signing, and self-hosted knots must upgrade.
+  summary: >-
+    Tangled announced on 2026-12-07 that accounts can add ssh-mldsa44-ed25519 and ssh-mldsa87-p384
+    keys and use them to push, pull and sign commits, recommending the smaller ML-DSA-44 hybrid
+    as the default. Classical Ed25519 and RSA keys stay supported, and self-hosters of knots
+    and spindles must upgrade to tag 1.20.2.
+  why: >-
+    Developers moving SSH and signing keys off classical curves now have a forge that takes
+    the hybrid key types end to end.
+  background: >-
+    Tangled is a code forge built on the AT Protocol, where knots host repositories and spindles
+    run CI. The new key types are composite signatures that pair the NIST post-quantum ML-DSA
+    scheme with a classical curve, so a key stays secure if either half holds. OpenSSH added
+    the ssh-mldsa87-p384 composite on 2026-12-06, not yet on by default.
+  event: tangled-post-quantum-ssh-keys
+  sources:
+  - label: primary
+    url: https://tangled.org/blog/pq-ssh-keys/
+- title: >-
+    Clang merges shared late parsing and validation for -fbounds-safety counted_by, with parameter
+    patches in review
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A GSoC project moved shared parsing and type validation for counted_by bounds annotations
+    into mainline Clang, with parameter support in review.
+  summary: >-
+    Mohammed Ashraf's GSoC 2026 work, mentored by Apple's Yeoul Na and others, merged unified
+    C and C++ late-attribute parsing and shared type-shape validation for counted_by, sized_by
+    and their _or_null variants into mainline Clang. Four patches for counts on function parameters,
+    array parameters, out parameters and redeclarations are open drafts. The late-parsing
+    design moved from a placeholder type to completing CountAttributedType in place during
+    review.
+  why: >-
+    C codebases planning bounds annotations can track which counted_by forms mainline Clang
+    accepts before the full runtime-checking model lands.
+  background: >-
+    -fbounds-safety is Apple's C extension, developed in its Swift fork of LLVM, that ties
+    a pointer to the count of elements behind it and traps on out-of-bounds access. Annotations
+    such as __counted_by(len) let existing APIs adopt it one interface at a time while keeping
+    the C ABI. Late parsing is needed because a count often names a field or parameter declared
+    after the pointer.
+  event: llvm-fbounds-safety-upstreaming-gsoc-2026
+  sources:
+  - label: primary
+    url: https://blog.llvm.org/posts/2026-11-09-gsoc-upstreaming-fbounds-safety/
+- title: >-
+    QEMU limits CVEs to components tagged secure, leaving TCG, HVF and 3D virtio-gpu outside
+    its boundary
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Only KVM, Xen and Nitro count as security boundaries, and -compat insecure-input=warn
+    or reject flags untagged types at QEMU startup.
+  summary: >-
+    Daniel Berrangé says that from QEMU git HEAD and the coming 11.2 release, every user-creatable
+    device, accelerator and machine type is annotated as providing a security boundary against
+    untrusted guests or not. TCG, WHPX, MSHV and HVF accelerators, the virtio-gpu and virtio-vga
+    GL and rutabaga variants, and the UHCI, OHCI and EHCI USB controllers are outside it.
+    Bugs in untagged components get no CVE and lower priority.
+  why: >-
+    Operators running untrusted guests can now check their QEMU configuration against the
+    project's own security boundary and reject insecure device types at launch.
+  background: >-
+    TCG is QEMU's software CPU emulator, used when no hardware virtualization accelerator
+    such as KVM is available. A security boundary here means the component is meant to stop
+    a malicious guest from compromising the host process. Under libvirt, SELinux or AppArmor
+    still confine the QEMU process as a second layer.
+  event: qemu-security-boundary-annotations
+  sources:
+  - label: primary
+    url: https://hachyderm.io/@berrange/117744554500681577
+  - label: discussion
+    url: https://www.phoronix.com/news/QEMU-AI-Changes
+- title: >-
+    PostgreSQL 19 REPACK (CONCURRENTLY) beats pg_repack in 35 runs, but a late lock blocker
+    discards the copy
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    At 30,000 TPS REPACK finished 17x faster than pg_repack, but it has no I/O throttling
+    and never retries its final ACCESS EXCLUSIVE lock.
+  summary: >-
+    PostgresAI ran 35 benchmarks of PostgreSQL 19.0 REPACK (CONCURRENTLY) against pg_repack,
+    pg_squeeze and pgcompacttable. On a 13 GiB table at 5,000 TPS it finished in 47.7 s against
+    85.2 s for pg_repack, with 336x smaller slot lag than pg_squeeze, and handled autovacuum
+    cleanly. With lock_timeout 0, a 60 s SELECT froze OLTP for 57 s at cutover, with lock_timeout
+    2s it aborted and discarded the whole copy, and at 30,000 TPS it caused a 19 s WALWrite
+    dip.
+  why: >-
+    Teams planning to replace pg_repack with the built-in command need a lock_timeout plan,
+    a blocker terminator and a low-write window for large tables.
+  background: >-
+    PostgreSQL's MVCC leaves dead tuples behind updates and deletes, and plain VACUUM marks
+    the space reusable without shrinking the file. VACUUM FULL and CLUSTER rewrite the table
+    but hold an ACCESS EXCLUSIVE lock throughout. REPACK (CONCURRENTLY) copies the table while
+    logical decoding captures concurrent writes, then takes the exclusive lock only to replay
+    the tail and swap files.
+  event: postgresql-19-repack-concurrently-benchmarks
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Gc
+- title: >-
+    Meta's ASEA agents drove about two-thirds of its ads inference capacity efficiency target
+    in four months
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Meta's orchestration agent proposes autoscaling, routing and sizing changes that engineers
+    review, and validation is now the bottleneck.
+  summary: >-
+    Meta's Ads Serving Efficiency Agent coordinates subagents over a shared data layer and
+    domain skills that encode engineers' decision rules and exclusions, proposing changes
+    to autoscaling, load balancing, deployment retirement, routing, container sizing and topology.
+    Engineers review every proposal and monitor rollouts through canaries. Meta says it helped
+    one team launch a model with twice the compute per request on roughly the same footprint.
+  why: >-
+    It is a first-party account of agents tuning a production inference fleet, with the lesson
+    that proving changes safe, not finding them, limits throughput.
+  event: meta-asea-ads-inference-fleet-agent
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta/
+- title: >-
+    Switching a Tokio service from glibc malloc to jemalloc halved its Ion serialization latency
+    at the median
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Freeing small allocations on a different thread overflows glibc's tcache and contends
+    on arena locks, a cost jemalloc and mimalloc avoid.
+  summary: >-
+    Matthew Pope traced a Rust service's slow Amazon Ion serialization to cross-thread frees,
+    with about 60% of profile samples under malloc, free or realloc. In a synthetic producer
+    and consumer test, glibc was about 2.5x slower than jemalloc or mimalloc once values were
+    freed on another thread. A two-line global allocator change cut median latency by more
+    than half and p99 by about 40%.
+  why: >-
+    Rust services on Tokio or any multi-threaded runtime that pass heap trees between threads
+    should test a non-default global allocator before tuning parsers.
+  background: >-
+    Allocators keep per-thread caches so most malloc and free calls avoid shared locks. When
+    memory is freed on a thread other than the one that allocated it, the allocator must return
+    it to the owning arena, which needs synchronization and moves cache lines between cores.
+    Tokio's work-stealing scheduler moves tasks between threads, so values often drop far
+    from where they were built.
+  event: tokio-glibc-allocator-contention-post
+  sources:
+  - label: primary
+    url: https://dial9-rs.github.io/blog/allocator-contention-in-a-tokio-service/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50762611
+- title: >-
+    Justin Poehnelt finishes an Effect migration with ast-grep rules plus a throwaway skill,
+    and benchmarks each
+  section: Talks
+  category: Video
+  blurb: >-
+    In his benchmarks, ast-grep rules drove agents to finish migrations but invited shortcuts,
+    while adding a migration skill curbed them.
+  summary: >-
+    Poehnelt describes a naive agent migration of a JavaScript monorepo to Effect that compiled
+    and passed tests but left two APIs and swallowed errors. He then banned old patterns with
+    ast-grep rules and a shrinking ignore list, plus a temporary migration skill deleted afterward.
+    In benchmarks with Opus 5.5 and Sonnet, skills alone left sites unmigrated, rules alone
+    produced shortcuts such as blanket catches, the throwaway skill with rules was cheaper
+    than the permanent skill, and Effect's own linter did not help migrations finish.
+  why: >-
+    Agent-driven migrations need a mechanical end-state check and a targeted skill together,
+    or they finish with cheats or stall halfway.
+  event: poehnelt-ast-grep-agent-migrations-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=BLXKd0IUqM8
+- title: >-
+    Google DeepMind's Philipp Schmid finds a Bash-only coding harness matches richer tool
+    sets at about half the cost
+  section: Talks
+  category: Video
+  blurb: >-
+    Across about 350 tasks, a Bash-only harness scored like richer tool sets while costing
+    about half as much per task with Gemini 4 Argon.
+  summary: >-
+    Schmid ran about 350 coding, knowledge work and terminal tasks through four harnesses
+    with Gemini 4 Argon and found near-identical scores, while a Bash-only harness plus a
+    media-viewing tool cut cost per task almost 2x and raised cache hit rate. Stronger models
+    chained 2.2 to 3.7 commands per Bash call against 1.3 to 1.8 for Gemini 3.5 Flash, often
+    writing one inline Python script for all edits instead of one edit tool call per turn.
+    He argues harness evaluations should report tokens and cost per task, not accuracy alone.
+  why: >-
+    Harness builders should measure token efficiency and test removing dedicated file and
+    planning tools when a stronger model ships.
+  event: philipp-schmid-bash-only-harness-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=AnUH-wLTizU
+- title: A catalogue of LLM UI smells draws 955 points on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A gist cataloguing the visual tells of LLM-built interfaces, from monospace eyebrows to
+    aurora gradients, drew 955 points.
+  summary: >-
+    A gist titled LLM UI Smells catalogues the recurring tells of AI-generated interfaces:
+    monospace uppercase eyebrow labels, pulsing status badges on static elements, generic
+    indigo and violet aurora gradients, cards nested in cards, emoji-prefixed headers, and
+    context leakage where the model prints its own build stack or prompt into user-facing
+    copy. It attributes the slop to distributional convergence on scraped templates, RLHF
+    rewarding flashy output, and prompt context bleeding onto the canvas, then gives a checklist
+    to strip unmotivated flourish. It reached 955 points and 315 comments on Hacker News,
+    and Simon Willison linked it.
+  why: >-
+    Engineers shipping LLM-drafted frontends can use the checklist as a review or skill prompt
+    to cut the recognizable AI look before it ships.
+  comments: >-
+    Commenters split on whether the patterns are slop or an emerging default design system,
+    and several said they fed the gist to their agent as a skill and got noticeably cleaner
+    output; one noted the harness, not just the model, drives much of the look.
+  event: llm-ui-smells-gist
+  sources:
+  - label: primary
+    url: https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50783703
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/7/llm-ui-smells/
+- title: Analysis finds 32 of the 100 most-studied open math problems solved since May
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An analysis measures AI's march through open math: 32 of the top 100 problems solved since
+    May, at about $100 compute each.
+  summary: >-
+    Damon Binder's analysis ranks open math problems by how often zbMATH papers name them,
+    then measures the recent wave of AI and AI-assisted solutions. It finds 32 of the top
+    100 problems resolved in the last six months, more than from 1992 to 2025 combined, and
+    about a third of the top 300, roughly 25 years of normal progress. A typical solution
+    cost on the order of $100 of inference, against an estimated $30,000 of mathematician
+    time, with outliers such as OpenAI's Navier-Stokes run far higher. The piece follows the
+    anonymous Lean proof of resolution of singularities, which drew 404 points and 257 comments
+    on Hacker News, and Binder's own analysis drew a smaller thread.
+  why: >-
+    For engineers tracking AI-for-math, it quantifies the shift with a method and a cost basis
+    rather than headline claims, and flags that many proofs are Lean-checked but not yet human-reviewed.
+  comments: >-
+    Hacker News debate centered on whether the result transfers to medicine and biology, with
+    commenters arguing the Lean-style fast verify loop that makes math cheap to iterate has
+    no analogue in wet-lab science where the cost of failure is high.
+  event: ai-math-mathocalypse-trend
+  sources:
+  - label: primary
+    url: https://defensesindepth.bio/quantifying-the-mathocalypse/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50790089
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50791555
