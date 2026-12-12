@@ -1,5 +1,5 @@
 date: '2026-12-12'
-updated: 2026-12-12T15:47Z
+updated: 2026-12-12T20:58Z
 stories:
 - title: >-
     PostHog attacker chained an MCP server bug and SQL injection to take 329 AI provider keys
@@ -92,6 +92,45 @@ stories:
   - label: primary
     url: https://eprint.iacr.org/2026/3187
 - title: >-
+    OpenAI posts AI-made preprints claiming abc, Schanuel's conjecture and the extended Riemann
+    hypothesis
+  section: Top stories
+  category: Paper
+  blurb: >-
+    Twelve new OpenAI manuscripts apply its arithmetic tensor geometry to abc, Vojta, Schanuel
+    and ERH, and no independent check is reported.
+  summary: >-
+    OpenAI's math repository added twelve manuscripts on 2026-12-12: a transcendence family
+    including Schanuel's conjecture and the p-adic Schanuel conjecture, a Diophantine family
+    with an explicit bound for abc triples, effective Vojta and effective Zilber-Pink, and
+    a proof that the nontrivial zeros of every Dedekind zeta function lie on the critical
+    line. OpenAI says the work grows out of the Euclidean geometry of tensors from its 2026-11-24
+    release, and notes that Levent Alpöge announced Claude-assisted results on some of the
+    same problems on 2026-12-07. The release notes do not mention Lean formalizations or an
+    outside review for this batch.
+  why: >-
+    If these hold, AI labs are now producing results on the field's hardest open problems
+    faster than mathematicians can check them, so verification status matters more than the
+    claim.
+  background: >-
+    The abc conjecture says that for coprime a + b = c, c is rarely much larger than the product
+    of the distinct primes dividing abc. Shinichi Mochizuki's 2012 claimed proof is still
+    not accepted by most number theorists. The extended Riemann hypothesis carries the Riemann
+    hypothesis from the integers to every number field, and many algorithmic results in computational
+    number theory are conditional on it. Schanuel's conjecture would settle the algebraic
+    independence of numbers such as e and pi.
+  comments: >-
+    The Hacker News thread drew 335 points and 326 comments. Commenters point out that OpenAI's
+    tensor geometry overlaps with David Bryant and Paul Tupper's diversity theory without
+    credit, and one reports a sorry placeholder in the earlier VP versus VNP Lean challenge
+    file.
+  event: openai-math-abc-erh-schanuel-preprints
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/blob/main/history.md
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50867875
+- title: >-
     F5 BIG-IP APM flaw CVE-2026-145717 and an AI Guardrails SSRF were exploited as zero-days
     before patches
   section: Security
@@ -144,6 +183,31 @@ stories:
     url: https://developers.googleblog.com/whats-new-in-tensorflow-222/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50860741
+- title: >-
+    GitHub Copilot previews decision models that answer up to 32 structured questions per
+    call with probabilities
+  section: AI
+  category: AI
+  blurb: >-
+    Copilot SDK's decisions.ask and copilot -p --decision return probabilities per answer,
+    for routing and grading inside agent workflows.
+  summary: >-
+    GitHub put decision models in public preview on 2026-12-12 across all Copilot plans, for
+    programmatic and headless use only. The SDK's decisions.ask RPC takes up to 32 yes-no,
+    multiple-choice or scoring questions over shared context, and models.list exposes gpt-6-luna-decisions
+    and microsoft-decision-1-1. The CLI accepts --decision with piped input and returns text
+    or JSONL.
+  why: >-
+    Agent pipelines on Copilot can do classification, routing and output scoring in one cheap
+    pass instead of spending a chat turn.
+  background: >-
+    A decision model returns a probability for each answer in a fixed set instead of generating
+    free text. That makes it cheaper and easier to threshold than an LLM judge. Grafana released
+    its own Gavel-1 decision models for grading agent sessions on 2026-12-11.
+  event: github-copilot-decision-models-preview
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/
 - title: >-
     Claude Code 2.1.346 lets macOS sandboxed commands create git repos and marks failed turns
     as OpenTelemetry errors
@@ -290,6 +354,35 @@ stories:
   sources:
   - label: primary
     url: https://zellij.dev/news/rex-closed-source
+- title: >-
+    Neovim master drops libvterm and renders :terminal through libghostty-vt, built with Zig
+    0.17
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Neovim's :terminal now uses Ghostty's VT library for parsing and rendering, removing 11,868
+    lines and changing default ANSI colors.
+  summary: >-
+    Two commits merged on 2026-12-12 drive :terminal rendering, cursor, bell and title reporting
+    from Ghostty's render state, then delete the vendored libvterm sources and tests. The
+    bundled build pins the libghostty-vt 1.1.0 release tarball and needs Zig 0.17.x, and TermRequest
+    now fires for OSC, DCS and APC sequences. With termguicolors, the 16 ANSI colors use Ghostty's
+    default palette and colors 16 to 255 match xterm, unless g:terminal_color_x is set.
+  why: >-
+    Users of Neovim nightly get Ghostty's terminal emulation inside :terminal, and plugins
+    that set terminal colors or listen to TermRequest should be retested.
+  background: >-
+    libvterm is a small C library that emulates a VT220 and xterm-style terminal, and Neovim
+    vendored and forked it to back :terminal. libghostty-vt is the terminal emulation core
+    of the Ghostty terminal, written in Zig and exposed through a C API so other programs
+    can embed it. Follow-up commits the same day fix lost scrollback in narrow windows and
+    an OSC 52 hang.
+  event: neovim-terminal-libghostty-vt-migration
+  sources:
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/0828fb2061c76e4998ee35fbad0f9cb19ebcec46
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/35fe5de41dfea07c76426cc12fa0dc08088f852d
 - title: >-
     Cosmopolitan Libc 5.0 makes errno and signal numbers constants and adds restartable-sequence
     malloc
@@ -479,6 +572,34 @@ stories:
   - label: primary
     url: https://postgr.es/p/9Hk
 - title: >-
+    Canonical opens a PPA bringing OpenSSL 3.5 and hybrid ML-KEM TLS to Ubuntu 24.04 LTS,
+    with OpenSSH 10 to follow
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The noble-pq PPA makes X25519MLKEM768 the preferred TLS 1.3 group on 24.04 and aims for
+    backports, an SRU and a 22.04 PPA later.
+  summary: >-
+    Ubuntu's crypto team posted a testing PPA on 2026-12-11 that ships OpenSSL 3.5 for 24.04,
+    adding ML-KEM, ML-DSA and SLH-DSA and preferring hybrid X25519MLKEM768 key exchange by
+    default. Over the next six months it plans to add OpenSSH 10 and GnuTLS, then move the
+    packages into noble-backports and later the main archive through an SRU. A similar PPA
+    for 22.04 is planned.
+  why: >-
+    Fleets pinned to Ubuntu 24.04 get a supported path to post-quantum TLS without a distribution
+    upgrade, but should test the PPA off production first.
+  background: >-
+    Hybrid key exchange runs a classical X25519 exchange and an ML-KEM exchange together and
+    combines both secrets, so the session holds if either one stands. Canonical cites the
+    NSA's call for an immediate move to post-quantum cryptography against harvest-now, decrypt-later
+    attacks. Ubuntu 26.04 LTS already ships this support.
+  event: ubuntu-24-04-pqc-ppa
+  sources:
+  - label: primary
+    url: https://discourse.ubuntu.com/t/early-preview-post-quantum-cryptography-ppa-for-ubuntu-24-04-lts-noble/93084
+  - label: discussion
+    url: https://www.phoronix.com/news/Ubuntu-24.04-LTS-PQC-Preview
+- title: >-
     Amazon's Kiro Crew team merges over 3,000 PRs a week with six agent reviewers and an orchestrator
     agent
   section: Talks
@@ -581,3 +702,28 @@ stories:
     url: https://www.danshapiro.com/blog/2026/12/search-smuggling/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50863065
+- title: >-
+    Screens find seeded RNG output posing as data in hundreds of papers, drawing 482 points
+    on Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Two researchers matched figure, table and supplement values to seeded random generators
+    across about eight million Europe PMC papers.
+  summary: >-
+    Dan Elton ran a GPU search over tables, vector graphics and supplements of about eight
+    million Europe PMC papers and reports 419 papers whose data match unreported random number
+    generator output, such as NumPy with seed 42 or R with seed 1. Blacklight separately announced
+    about 500 papers, and Elton open-sourced his detector. The Hacker News thread drew 482
+    points and 145 comments, and Lobsters carried Blacklight's announcement.
+  why: >-
+    Fixed-seed example code is detectable at scale, which gives reviewers and data teams a
+    cheap check for fabricated or placeholder data.
+  event: rng-generated-data-in-papers-screen
+  sources:
+  - label: primary
+    url: https://moreisdifferent.blog/p/detecting-random-number-generator
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50859662
+  - label: discussion
+    url: https://blacklight.science/posts/papers-report-rng-data
