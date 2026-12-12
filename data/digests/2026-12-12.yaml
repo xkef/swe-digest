@@ -1,5 +1,5 @@
 date: '2026-12-12'
-updated: 2026-12-12T06:40Z
+updated: 2026-12-12T08:58Z
 stories:
 - title: >-
     PostHog attacker chained an MCP server bug and SQL injection to take 329 AI provider keys
@@ -120,6 +120,31 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/f5-patches-big-ip-apm-ai-security-flaws-exploited-as-zero-days/
 - title: >-
+    TensorFlow 2.22 ships, and Google limits future TensorFlow releases to critical fixes
+    and dependency updates
+  section: AI
+  category: AI
+  blurb: >-
+    Google steers new generative AI work to Keras 3, JAX and TorchTPU, and tells TensorFlow
+    Lite users to move to LiteRT.
+  summary: >-
+    TensorFlow 2.22, announced 2026-12-09, adds Python 3.14 support, NVIDIA tensorflow-cuda13
+    packages and cuDNN 9.10 and 9.12 and oneDNN v3.14.1 upgrades. Google says this and future
+    releases will focus exclusively on critical bug fixes, security fixes and dependency updates
+    such as new Python versions, and it will still accept critical community bug fixes.
+  why: >-
+    Teams with TensorFlow models keep a patched runtime but should plan new work and on-device
+    inference on Keras 3, JAX, PyTorch or LiteRT.
+  comments: >-
+    The Hacker News thread drew 104 points and 25 comments under the title 'TensorFlow Enters
+    Maintenance Mode'.
+  event: tensorflow-maintenance-mode
+  sources:
+  - label: primary
+    url: https://developers.googleblog.com/whats-new-in-tensorflow-222/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50860741
+- title: >-
     Claude Code 2.1.346 lets macOS sandboxed commands create git repos and marks failed turns
     as OpenTelemetry errors
   section: Agentic coding
@@ -188,6 +213,37 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50856699
 - title: >-
+    AMD's MOAT agents port 127 CUDA projects to ROCm, and maintainers merge 38 of 119 upstream
+    pull requests
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    AMD runs Claude Code or Codex through intake, plan, port, review and GPU validation roles,
+    and a person approves every upstream PR.
+  summary: >-
+    As of 2026-11-30, MOAT screened 587 repositories, forked 179 and finished 127 ports that
+    pass each project's own tests on AMD GPUs, using about 111 million tokens and 1,992 failed
+    builds. Of 119 upstream pull requests, 38 are merged or landed, including FAISS, COLMAP,
+    k2, PyTorch3D and a TornadoVM HIP backend. The work surfaced at least 70 latent bugs in
+    the projects, 45 ROCm issues and 8 LLVM compiler bugs, and its lessons ship as the moat-cuda-to-rocm
+    agent skill.
+  why: >-
+    It shows a workable fence for unattended porting agents: a person adopts projects and
+    approves PRs, and only tests passing on real wave64, wave32 and Windows hardware count
+    as done.
+  background: >-
+    CUDA is Nvidia's GPU programming model, and HIP is AMD's C++ GPU API on the ROCm stack,
+    which mirrors most CUDA names. CUDA groups threads into 32-lane warps, while AMD wavefronts
+    are 64 lanes on GCN and CDNA 1 to 4 and 32 lanes on RDNA and CDNA 5. Code that hard-codes
+    32 compiles fine on AMD but can write out of bounds, which is why validation, not compilation,
+    took most of the tokens.
+  event: amd-moat-cuda-to-rocm-agent-ports
+  sources:
+  - label: primary
+    url: https://rocm.blogs.amd.com/software-tools-optimization/moat-agent-ports/README.html
+  - label: discussion
+    url: https://www.phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code
+- title: >-
     Atuin 18.28.0 lets users reset their sync account with a new key and captures Grok Build
     2.0 sessions
   section: Developer tools
@@ -208,6 +264,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/atuinsh/atuin/releases/tag/v18.28.0
+- title: >-
+    Zellij calls Rex a closed-source VC product with no stated business plan, while adopting
+    its OSC 7501 protocol
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Zellij's maintainer says Rex adds polish but no capability Zellij lacks, and warns that
+    libghostty is steered by a Rex founder.
+  summary: >-
+    In a 2026-12-08 post, Zellij's Aram Drevekenin says Rex's multiplayer and integrated parsing
+    architecture already exist in Zellij and WezTerm, and that Rex's pledges of no telemetry
+    fall short without a stated business plan. Zellij has fully adopted Rex's OSC 7501 attention
+    protocol for its attention inbox, and the post notes libghostty is owned by a non-profit
+    but has a single final decision-maker who also founded Superlogical.
+  why: >-
+    Engineers choosing a terminal and multiplexer now weigh a governance split between community-funded
+    Zellij and VC-backed Rex, while OSC 7501 spreads across both.
+  background: >-
+    A terminal multiplexer such as tmux or Zellij keeps shell sessions running in a server
+    process and lets clients attach and detach. Running a multiplexer inside a terminal emulator
+    parses the program output twice, once for the multiplexer's screen state and once for
+    the outer terminal, which Rex and Zellij's new built-in terminal both try to avoid.
+  event: zellij-position-on-rex
+  sources:
+  - label: primary
+    url: https://zellij.dev/news/rex-closed-source
 - title: >-
     Cosmopolitan Libc 5.0 makes errno and signal numbers constants and adds restartable-sequence
     malloc
@@ -310,6 +392,57 @@ stories:
   sources:
   - label: primary
     url: https://github.com/prometheus/prometheus/releases/tag/v3.17.0
+- title: >-
+    DBLab 5 beta gives each coding agent a full-size Postgres clone with savepoints, rewind
+    and masked CDC
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    PostgresAI's DBLab 5 adds ZFS savepoints, Postgres 18 subclones inside one instance, and
+    logical replication with in-flight masking.
+  summary: >-
+    DBLab Engine v5.0.0-beta.0, released 2026-12-11 with a managed DBLab Cloud beta, lets
+    an agent take a named ZFS snapshot of its clone and rewind to it under the same DSN. It
+    adds subclones built with PostgreSQL 18's file_copy_method = clone inside one clone, continuous
+    CDC over pgoutput with DDL capture through event triggers, and one YAML masking policy
+    for the initial copy and live changes. LVM support is removed, and CDC requires wal_level
+    = logical and a replication slot on the source.
+  why: >-
+    Parallel agents can test migrations and query plans against production-sized data without
+    sharing a staging database, at the cost of CPU and IOPS isolation.
+  background: >-
+    ZFS clones are copy-on-write, so many clones share unchanged blocks and each one only
+    costs the data it writes. PostgreSQL cannot use a database as a CREATE DATABASE template
+    while sessions are connected to it, so cloning a live database needs filesystem snapshots
+    or a paused replica. DBLab combines whole-data-directory ZFS clones with per-database
+    subclones inside them.
+  event: dblab-5-beta-release
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Hk
+- title: >-
+    Amazon's Kiro Crew team merges over 3,000 PRs a week with six agent reviewers and an orchestrator
+    agent
+  section: Talks
+  category: Video
+  blurb: >-
+    Doug Clauson says each Kiro Crew developer runs 50 or more agent sessions, and the team
+    now reviews the review record, not the code.
+  summary: >-
+    Kiro Crew, open-sourced on August 4, has merged about 16,500 PRs, over 3,000 in one week,
+    with about one in ten being features. Every PR passes a fast gate, then six reviewers
+    each casting one vote: two code reviewers on different model families, design, first principles,
+    UX and security, with findings triaged into blocking and non-blocking. An orchestrator
+    agent in Ultra Mode, still behind a feature flag, unsticks the pipeline, and a release
+    gate installs the build and runs core flows, while the team spends about 20% of its time
+    on tests.
+  why: >-
+    It gives a concrete design for an AI review gate that avoids endless fix-and-review loops
+    and moves human attention to whether the process ran.
+  event: kiro-crew-software-factory-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=dhlpFrzDyoU
 - title: >-
     OpenFace launches a BitTorrent archive of open-weight models, drawing 902 points as Hacker
     News debates the TRACE Act
