@@ -1,5 +1,5 @@
 date: '2026-12-12'
-updated: 2026-12-12T02:43Z
+updated: 2026-12-12T06:40Z
 stories:
 - title: >-
     PostHog attacker chained an MCP server bug and SQL injection to take 329 AI provider keys
@@ -60,6 +60,37 @@ stories:
   sources:
   - label: primary
     url: https://www.amazon.science/blog/formally-verifying-authorization-decisions-with-verus
+- title: >-
+    Preprint gives a subexponential classical algorithm for elliptic curve discrete logarithms,
+    far from practical sizes
+  section: Top stories
+  category: Paper
+  blurb: >-
+    Eight Bochum and Max Planck researchers give a classical algorithm for elliptic curve
+    discrete logs that beats Pollard's rho asymptotically.
+  summary: >-
+    Akshima, Eike Kiltz and six coauthors at Ruhr University Bochum and MPI-SP posted ePrint
+    2026/3187, a classical algorithm that computes discrete logarithms on elliptic curves
+    over b-bit prime fields in expected time 2^O(b/(log b)^(1/4)). It encodes the relation-finding
+    step of index calculus as a Boolean tensor network and solves it with OpenAI's contraction
+    algorithm, then recovers the logarithm by linear algebra. The authors estimate the crossover
+    with Pollard's rho lies far beyond deployed curves such as P-256, P-521 and Ed25519, and
+    the paper is an unreviewed preprint.
+  why: >-
+    Deployed ECC keys are not broken by this result, but the generic square-root security
+    assumption behind curve sizing no longer holds asymptotically, which strengthens the case
+    for the post-quantum migrations already under way.
+  background: >-
+    The elliptic curve discrete logarithm problem asks for k given points P and kP, and its
+    hardness underpins ECDSA, ECDH and Ed25519. For finite-field discrete logs, index calculus
+    gives subexponential attacks by factoring elements over a small base, but no useful factor
+    base was known for elliptic curve points, so the best general attack has been Pollard's
+    rho at about the square root of the group order. That gap is why a 256-bit curve was considered
+    as strong as a 3,072-bit RSA modulus.
+  event: subexponential-ecdlp-tensor-network-algorithm
+  sources:
+  - label: primary
+    url: https://eprint.iacr.org/2026/3187
 - title: >-
     F5 BIG-IP APM flaw CVE-2026-145717 and an AI Guardrails SSRF were exploited as zero-days
     before patches
@@ -132,6 +163,31 @@ stories:
   - label: primary
     url: https://github.com/earendil-works/pi/releases/tag/v1.10.0
 - title: >-
+    Crush 1.0 lets its coding agent and the user share a live terminal and keeps recent turns
+    verbatim on compaction
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Charm's Crush coding agent reaches 1.0 with a shared interactive terminal, compaction
+    that keeps recent turns verbatim, and saved plans.
+  summary: >-
+    Crush 1.0.0, released 2026-12-10, runs interactive programs in a terminal docked above
+    the editor that the agent can drive or hand to the user for passwords, 2FA or commit messages,
+    switching with ctrl+t. Compaction now keeps the recent tail of the conversation word for
+    word, summarizes the rest, trims old tool output and caps any tool result over 256 KiB,
+    with thresholds set in crushrc. Its Go coreutils, Turtle, become the default on all platforms,
+    and Plan mode saves plans as Markdown in .crush/plans/.
+  why: >-
+    Agents that previously hung on any program wanting keyboard input can now run REPLs, git
+    commit editors and login flows with a human handover.
+  comments: The Hacker News thread drew 213 points and 129 comments.
+  event: crush-1-0-0-release
+  sources:
+  - label: primary
+    url: https://github.com/charmbracelet/crush/releases/tag/v1.0.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50856699
+- title: >-
     Atuin 18.28.0 lets users reset their sync account with a new key and captures Grok Build
     2.0 sessions
   section: Developer tools
@@ -152,6 +208,86 @@ stories:
   sources:
   - label: primary
     url: https://github.com/atuinsh/atuin/releases/tag/v18.28.0
+- title: >-
+    Cosmopolitan Libc 5.0 makes errno and signal numbers constants and adds restartable-sequence
+    malloc
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Cosmopolitan Libc 5.0 makes errno, signal and open flags real constants, adds restartable-sequence
+    malloc and working fcntl locks on Windows.
+  summary: >-
+    Cosmopolitan 5.0.0 turns errno values, signal numbers and open flags into compile-time
+    constants, so its C/C++ extension for switching on symbolic case values will be removed.
+    It adds thread-scalable malloc using restartable sequences on Linux, rewrites compiler
+    TLS output into libc calls, implements fcntl file locks that SQLite needs and a true vfork
+    on Windows, adds the C11 threads API, and moves to GCC 16.2 and LLVM 23.
+  why: >-
+    Single-binary C and C++ builds that run on Linux, macOS, Windows and the BSDs get more
+    standard behavior, and the constant errno change removes a stated blocker for Rust targets.
+  background: >-
+    Cosmopolitan reconfigures stock GCC and Clang to emit Actually Portable Executables, a
+    polyglot file format that boots natively on several operating systems from one binary.
+    Because each OS uses different numeric values for errno and flags, earlier releases resolved
+    them at runtime, which broke code that used them in switch statements.
+  comments: >-
+    The thread drew 230 points. A ClickHouse developer says its static builds use a patched
+    musl instead, citing string function speed and hardening work, and commenters note the
+    errno change unblocks Rust support.
+  event: cosmopolitan-5-0-release
+  sources:
+  - label: primary
+    url: https://github.com/jart/cosmopolitan/releases/tag/5.0.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50860580
+- title: >-
+    Luau 0.750 adds native code lowerings for embedder userdata and ships the buffer vector
+    library
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Luau 0.750 adds native codegen lowerings for embedder userdata reads, fixes A64 table
+    access alignment and ships the buffer vector library.
+  summary: >-
+    Luau 0.750, released 2026-12-11, adds native code generator lowerings for embedder-specialized
+    userdata reads, fixes TValue alignment in the A64 lowering of GET_TABLE and SET_TABLE,
+    and replaces a recursive block-killing pass with an iterative one. The buffer vector library
+    leaves its debug flag, coroutine resume is hardened against incorrect C API use on suspended
+    threads, and nested child classes can read a parent's private fields.
+  why: >-
+    Embedders that expose userdata to Luau scripts can get faster native code for field reads,
+    and A64 users get a correctness fix in table access.
+  event: luau-0-750-release
+  sources:
+  - label: primary
+    url: https://github.com/luau-lang/luau/releases/tag/0.750
+- title: >-
+    Torvalds proposes a 1 KB VFS limit on path components, and a FUSE developer says a storage
+    use case needs 3 KB
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Linus Torvalds wants the VFS to reject path components over 1 KB, and a FUSE developer
+    says DDN's S3 name mapping needs up to about 3 KB.
+  summary: >-
+    While pulling FUSE fixes for 7.4-rc7 that enlarge readdir requests for very long names,
+    Torvalds wrote on 2026-12-11 that the VFS should enforce a path component limit, suggesting
+    1 KB to cover 255 UCS-2 characters translated to UTF-8. Bernd Schubert replied that he
+    had raised FUSE's limit for an S3-to-POSIX name mapping at his former employer DDN, where
+    escaped 1,024-character names can reach about 3 KB.
+  why: >-
+    FUSE filesystems that expose object store keys as file names could start failing if a
+    VFS cap lands, so their authors should check name lengths now.
+  background: >-
+    NAME_MAX in linux/limits.h is 255 bytes, and most on-disk filesystems enforce it, but
+    the VFS layer does not, so FUSE and other virtual filesystems can present longer names.
+    Many user space programs size buffers with NAME_MAX and may misbehave on longer entries.
+  event: torvalds-vfs-path-component-limit-proposal
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/CAHk-=wh3-ok2GkVPZOawGtRme_TTUcLC0tKni0j76=X9yr55cw@mail.gmail.com/T/#t
+  - label: discussion
+    url: https://www.phoronix.com/news/Torvalds-File-Length-Limit
 - title: >-
     Prometheus 3.17.0 ships Go and x/net security bumps, a /graph open redirect fix and remote
     write label sharding
