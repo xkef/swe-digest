@@ -1,0 +1,206 @@
+date: '2026-12-12'
+updated: 2026-12-12T02:43Z
+stories:
+- title: >-
+    PostHog attacker chained an MCP server bug and SQL injection to take 329 AI provider keys
+    from customer data
+  section: Top stories
+  category: Security
+  blurb: >-
+    An attacker chained PostHog bugs from 2026-12-06 to 2026-12-08 and harvested AI provider
+    keys customers had sent in plain-text traces.
+  summary: >-
+    An attacker used a PostHog MCP server bug to reach internal services, then a deprecated
+    endpoint with SQL injection and a validation bug to gain elevated account access. They
+    searched query logs and internal AI traces for secrets, took 329 third-party AI provider
+    keys, 250 of them Google keys, and viewed names and emails of 321 customers. PostHog revoked
+    the keys with providers, signed out every user, revoked connected app tokens and will
+    strip secrets from AI events before storing them.
+  why: >-
+    Any key that ever passed through an LLM trace, prompt or observability event now sits
+    at a third party and should be rotated when that vendor is breached.
+  background: >-
+    PostHog is open-source product analytics that also offers AI observability, which stores
+    the full text of prompts and responses sent by customer apps. PostHog says the attacker
+    read its public source code to find the chain of bugs. An MCP server exposes tools to
+    AI agents, and when it runs inside a provider's network a request-forgery bug in it can
+    become a path to internal services.
+  event: posthog-breach-2026-12
+  major: breach of a platform that developers build on
+  sources:
+  - label: primary
+    url: https://posthog.com/blog/posthog-attack-dec-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50860362
+- title: >-
+    AWS proves its Rust IAM authorization engine correct with Verus and runs it about six
+    times as efficiently as before
+  section: Top stories
+  category: Engineering post
+  blurb: >-
+    Verus proofs tie the production Rust code to a formal model, and the new engine matched
+    the old on trillions of requests with no discrepancies.
+  summary: >-
+    AWS uses Verus to prove that its IAM authorization engine, the code that builds request
+    context from Smithy API models, and a new abstract interpreter for partial requests all
+    match one formal specification for every input. Engineers optimized the verified engine
+    to run three times as efficiently, and the move from Java to Rust doubled that again.
+    The proof code is under two lines per line of executable code, and verification runs faster
+    than compilation, so it sits in CI.
+  why: >-
+    It shows proofs over production Rust can be cheap enough for CI and can license aggressive
+    optimization of security-critical code.
+  background: >-
+    Verus is a deductive verifier for Rust: developers write specifications and proof annotations
+    next to the code, an SMT solver checks them, and the proof code is erased from the compiled
+    program. IAM evaluates policies where an explicit Deny overrides any Allow and the default
+    is Deny, and AWS proves properties like that against the model. AWS says it began applying
+    formal verification to its authorization stack in 2019.
+  event: aws-iam-verus-verified-authorization
+  sources:
+  - label: primary
+    url: https://www.amazon.science/blog/formally-verifying-authorization-decisions-with-verus
+- title: >-
+    F5 BIG-IP APM flaw CVE-2026-145717 and an AI Guardrails SSRF were exploited as zero-days
+    before patches
+  section: Security
+  category: Security
+  blurb: >-
+    Attackers exploited a remote code execution flaw in BIG-IP APM VDI profiles before F5
+    shipped fixes, with 14,600 APM instances online.
+  summary: >-
+    CVE-2026-145717 lets unprivileged attackers run code on BIG-IP APM instances with a VDI
+    profile, and CVE-2026-144435 is an SSRF in AI Guardrails and AI Red Team that high-privilege
+    admins can trigger when CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL is enabled. CISA added
+    CVE-2026-144435 to its KEV catalog on 2026-12-09 with a 2026-12-23 due date, and BleepingComputer
+    reports both flaws were listed and that Shadowserver sees over 14,600 exposed APM instances.
+  why: >-
+    Teams running BIG-IP APM with VDI profiles should patch now, since F5 edge appliances
+    are a repeat target and this is the second exploited APM RCE since September.
+  background: >-
+    BIG-IP APM is F5's access proxy that fronts VPN, VDI and application logins, so it sits
+    on the network edge with access to internal systems. CISA's Known Exploited Vulnerabilities
+    catalog lists flaws with confirmed in-the-wild exploitation and sets patch deadlines for
+    US federal agencies.
+  event: f5-big-ip-apm-cve-2026-145717-zero-day
+  sources:
+  - label: primary
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-144435
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/f5-patches-big-ip-apm-ai-security-flaws-exploited-as-zero-days/
+- title: >-
+    Claude Code 2.1.346 lets macOS sandboxed commands create git repos and marks failed turns
+    as OpenTelemetry errors
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    The release keeps Claude Code's own binary read-only in the sandbox, redacts secrets in
+    claude mcp get and adds OTel error spans.
+  summary: >-
+    Claude Code 2.1.346 adds sandbox.allowNewRepositories on macOS, OTEL_LOG_SYSTEM_PROMPTS,
+    and error.type, request settings and tool names on spans, with failed turns now carrying
+    status error. On Linux the sandbox now starts the system bwrap and socat even when others
+    come first on PATH, a breaking change, and the sandbox keeps Claude Code's own program
+    read-only. Auto mode now checks edits to scripts that PreToolUse and PermissionRequest
+    hooks run, and claude mcp get prints secret headers as [REDACTED].
+  why: >-
+    Alerts that count OTel errors will rise, and projects that install Claude Code or the
+    Agent SDK must update that package outside the sandbox.
+  event: claude-code-2-1-346-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.346
+- title: >-
+    pi 1.10.0 reads llama.cpp thinking levels from chat templates and lets codemode scripts
+    wait on slow MCP servers
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Extensions that register tools late must now declare pending namespaces, while long transcripts
+    render in about 8 ms instead of 57 ms.
+  summary: >-
+    pi 1.10.0 offers exactly the reasoning effort levels a llama.cpp model's chat template
+    reports and turns thinking on even where the server sets reasoning off. Codemode scripts
+    no longer wait for every MCP server to connect, only calls to a still-connecting namespace
+    wait, up to a minute. In a breaking change, reachesTools returns no tools, so extensions
+    must use pi.registerPendingNamespace() for late tools.
+  why: >-
+    Local llama.cpp users get working effort control, and extension authors who register tools
+    late must migrate to the pending namespace API.
+  event: pi-1-10-0-release
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/releases/tag/v1.10.0
+- title: >-
+    Atuin 18.28.0 lets users reset their sync account with a new key and captures Grok Build
+    2.0 sessions
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The shell history tool also fixes repeated uploads from sync index gaps and hides the
+    encryption key while you type it at login.
+  summary: >-
+    Atuin 18.28.0 adds an account reset that starts over with a new key, capture and resume
+    of Grok Build 2.0 sessions, a disk space report and a setting to turn off the MCP feedback
+    tool. atuin.lua now takes one org that may be a function instead of a list. Fixes include
+    repeated uploads of the same record when the sync index has gaps, and threads.db storage
+    drops by about 8.8% with binary UUIDs.
+  why: >-
+    Users who lost their encryption key can now reset sync instead of abandoning the account,
+    and atuin.lua configs listing several orgs need an edit.
+  event: atuin-18-28-0-release
+  sources:
+  - label: primary
+    url: https://github.com/atuinsh/atuin/releases/tag/v18.28.0
+- title: >-
+    Prometheus 3.17.0 ships Go and x/net security bumps, a /graph open redirect fix and remote
+    write label sharding
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The final release adds bitwise PromQL operators and stateless Remote Write 2.0 modes,
+    and reverts a Kubernetes SD load balancer IP change.
+  summary: >-
+    Prometheus 3.17.0, dated 2026-12-10, bumps Go to 1.26.10 for CVE-2026-111943 and golang.org/x/net
+    for two CVEs, and fixes an open redirect in the /graph compatibility redirect. It adds
+    bitand, bitor and bitxor, experimental Remote Write 2.0 stateless modes and queue_config.shard_by_labels,
+    and accepts unquoted UTF-8 metric names by default. Hetzner SD no longer sets nil address
+    labels for servers without a public IP, and several TSDB fixes stop sample loss on WAL
+    replay.
+  why: >-
+    Operators on 3.16 get security fixes and WAL replay data-loss fixes, and Kubernetes SD
+    users should move to __meta_kubernetes_service_loadbalancer_ips.
+  event: prometheus-3-17-0-release
+  sources:
+  - label: primary
+    url: https://github.com/prometheus/prometheus/releases/tag/v3.17.0
+- title: >-
+    OpenFace launches a BitTorrent archive of open-weight models, drawing 902 points as Hacker
+    News debates the TRACE Act
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The MIT-licensed project indexes models and datasets as BitTorrent v2 swarms with SHA-256
+    manifests and keeps no model files itself.
+  summary: >-
+    OpenFace stores only metadata and serves weights through volunteer seeders, HTTP WebSeeds
+    and HF_ENDPOINT-compatible mirrors, with witness workers that hash Hugging Face files,
+    check upstream SHA-256s and sign manifests with Ed25519. The Hacker News thread reached
+    902 points and 179 comments. On the same day an essay tying Anthropic to the TRACE Act,
+    which would make Hugging Face and GitHub register users of covered models, drew 1,836
+    points and 893 comments.
+  why: >-
+    Engineers who depend on open weights, especially Chinese model families and their quantizations,
+    are starting to plan for registries going away.
+  comments: >-
+    Commenters asked model authors to publish hashes, since an archive's own hashes only prove
+    files match the archive, not the original release. Others found per-file SHA-256 lists
+    in each torrent's manifest and noted that a magnet link already hashes the torrent metadata.
+  event: openface-open-model-archive-launch
+  sources:
+  - label: primary
+    url: https://openface.co/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50850418
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50852005
