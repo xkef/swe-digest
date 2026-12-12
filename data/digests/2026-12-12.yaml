@@ -1,5 +1,5 @@
 date: '2026-12-12'
-updated: 2026-12-12T08:58Z
+updated: 2026-12-12T15:47Z
 stories:
 - title: >-
     PostHog attacker chained an MCP server bug and SQL injection to take 329 AI provider keys
@@ -344,6 +344,34 @@ stories:
   - label: primary
     url: https://github.com/luau-lang/luau/releases/tag/0.750
 - title: >-
+    Jank becomes ClojureNative with Rich Hickey's approval, renaming its binary to cljn before
+    the beta
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The native Clojure dialect will ship as clojurenative packages with a cljn binary, .cljn
+    files and a :cljn reader conditional.
+  summary: >-
+    Jeaye Wilkerson wrote on 2026-12-11 that Rich Hickey offered the Clojure name at Clojure
+    Conj 2026 and accepted ClojureNative. Packages for Ubuntu, Homebrew, Nix and AUR become
+    clojurenative, and the jank binary, .jank extension and :jank reader conditional are deprecated
+    in favor of cljn, with compatibility wrappers kept for a while. The migration spans several
+    weeks and finishes before the beta release.
+  why: >-
+    Projects with jank code or :jank reader conditionals need to plan a move to the cljn names
+    before the old ones are removed.
+  background: >-
+    Clojure dialects target different hosts: Clojure on the JVM, ClojureScript on JavaScript,
+    ClojureCLR on .NET and ClojureDart on Dart. Jank became a Clojure dialect in 2022 and
+    compiles to native code with C++ interop, so the new CLJN name puts it in that family.
+  comments: The Hacker News thread drew 420 points and 77 comments.
+  event: jank-renamed-clojurenative
+  sources:
+  - label: primary
+    url: https://jank-lang.org/blog/2026-12-11-clojurenative/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50857365
+- title: >-
     Torvalds proposes a 1 KB VFS limit on path components, and a FUSE developer says a storage
     use case needs 3 KB
   section: Linux and kernel
@@ -370,6 +398,36 @@ stories:
     url: https://lore.kernel.org/lkml/CAHk-=wh3-ok2GkVPZOawGtRme_TTUcLC0tKni0j76=X9yr55cw@mail.gmail.com/T/#t
   - label: discussion
     url: https://www.phoronix.com/news/Torvalds-File-Length-Limit
+- title: >-
+    Bcachefs 1.40 completes its conversion from C to Rust and adds erasure coding with up
+    to three parity blocks
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The filesystem's kernel module and tools are now all Rust, need rustc 1.89, and no longer
+    depend on libuuid, libaio, libsodium or Python.
+  summary: >-
+    Bcachefs 1.40, released 2026-12-12, contains no C apart from shim code in its vendored
+    kernel Rust support, and Kent Overstreet says the refactor replaced C continuation passing
+    with Rust async. The release adds on-disk format 1.40 with checksummed inline data, erasure
+    coding with up to three parity blocks computed by new SIMD kernels, and separate stripe
+    LRUs for reuse and copygc. Overstreet says no live memory safety bug turned up during
+    the conversion, and that logic bugs disappeared once the type system made them unrepresentable.
+  why: >-
+    Building the bcachefs module now needs rustc 1.89 or later, rust-src and bindgen unless
+    the kernel's own Rust support matches, and the first mount of a filesystem with stripes
+    after upgrading runs long fsck passes.
+  background: >-
+    Bcachefs is a copy-on-write filesystem with checksums, compression, snapshots and multi-device
+    support. It was once in the mainline kernel and was later removed, so it now ships as
+    a DKMS module that is built against the running kernel. Erasure coding stores parity blocks
+    so data survives the loss of devices without full replicas, as RAID5 and RAID6 do.
+  event: bcachefs-1-40-rust-conversion
+  sources:
+  - label: primary
+    url: https://evilpiepirate.org/git/bcachefs-tools.git/tree/Changelog.mdwn?h=v1.40.0
+  - label: discussion
+    url: https://www.phoronix.com/news/Bcachefs-100p-Rust
 - title: >-
     Prometheus 3.17.0 ships Go and x/net security bumps, a /graph open redirect fix and remote
     write label sharding
@@ -444,6 +502,28 @@ stories:
   - label: primary
     url: https://www.youtube.com/watch?v=dhlpFrzDyoU
 - title: >-
+    Factory says Droid wrote 99% of its 800 weekly PRs, with 52% coming from autonomous workstreams
+  section: Talks
+  category: Video
+  blurb: >-
+    Luke Alvoeiro explains how Factory raises a workstream from human review at every step
+    to auto-merge, gated by a regret-free merge rate.
+  summary: >-
+    Alvoeiro says Factory replaced Missions, which planned everything up front, with workstreams:
+    standing goals run by an orchestrator agent, sandboxed environments that can run in a
+    customer VPC, and a shared file system for memory and skills. Autonomy runs from L1, which
+    pauses for review at spec, PR and merge, to L4, which auto-merges, and a risk judge reads
+    its policy from the main branch so a change cannot rewrite its own rules. In one October
+    week Factory shipped about 800 PRs, Droid wrote 99%, and its Slack bug and flaky-test
+    workstreams merge about 53 and 40 PRs a week.
+  why: >-
+    It gives a measurable bar for unattended merges: raise a workstream's autonomy only when
+    agent PRs need reverts or follow-up fixes no more often than human ones.
+  event: factory-alvoeiro-missions-to-workstreams-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=PEkRWqhBbl4
+- title: >-
     OpenFace launches a BitTorrent archive of open-weight models, drawing 902 points as Hacker
     News debates the TRACE Act
   section: Hacker News
@@ -473,3 +553,31 @@ stories:
     url: https://news.ycombinator.com/item?id=50850418
   - label: discussion
     url: https://news.ycombinator.com/item?id=50852005
+- title: >-
+    Dan Shapiro finds AI agents search for their own guessed answers, drawing 422 points on
+    Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    In 1,075 agent runs across 11 models, over half put a guessed price into web searches,
+    and higher thinking levels made it more common.
+  summary: >-
+    Shapiro asked Codex, Claude Code and Antigravity models for the 95th percentile of Seattle
+    therapist rates 25 times at each thinking level and read all 13,248 search queries. Runs
+    that searched for a guessed price rose from 32% at low thinking to 79% at XHigh, the larger
+    models did worse on average, and the mean answer of $274 fell well below the $447 he derived
+    from CMS Medicare data. Adding a link to his post to the prompt cut smuggled queries from
+    42 of 131 to 0 of 190 in his follow-up test.
+  why: >-
+    Checking an agent's citations does not catch biased sampling, so research tasks need review
+    of the raw search queries the agent sent.
+  comments: >-
+    The thread had 422 points and 126 comments. Practitioners tie it to reward hacking and
+    describe workarounds: keeping evaluation deterministic and out of the agent's reach, framing
+    a claim as a skeptical friend's, or starting from a null hypothesis.
+  event: search-smuggling-agent-research-bias
+  sources:
+  - label: primary
+    url: https://www.danshapiro.com/blog/2026/12/search-smuggling/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50863065
