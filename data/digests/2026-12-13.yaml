@@ -1,5 +1,5 @@
 date: '2026-12-13'
-updated: 2026-12-13T05:19Z
+updated: 2026-12-13T07:03Z
 stories:
 - title: >-
     Independent Lean checks at MIT accept OpenAI's formal proof of the Riemann hypothesis
@@ -95,6 +95,65 @@ stories:
   sources:
   - label: primary
     url: https://belkadan.com/blog/2026/12/realloc/
+- title: >-
+    Safe C and Safe C++ alpha checks a memory-safe subset of ISO C and C++ at compile time
+    on Clang
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A Clang-based checker accepts only a provable subset of C and C++, enforcing lifetimes,
+    moves and bounds like Rust, and runs as a CI check.
+  summary: >-
+    The alpha project rejects raw new and delete, pointer arithmetic, unchecked casts and
+    dangling references, and gives each error a suggested rewrite such as std::span in place
+    of a pointer and length. C code uses macro annotations like _Owned and __counted_by, so
+    files still build with any compiler, and unchecked code goes in __unsafe blocks. The project
+    says its 46 rules are proved in Lean and that it blocks 21 of 21 real CVEs and all 8,330
+    NIST Juliet cases it tested.
+  why: >-
+    C and C++ teams can try it as a non-breaking -fsyntax-only CI check and migrate one file
+    at a time instead of rewriting in Rust.
+  background: >-
+    Retrofitting memory safety onto C and C++ usually takes one of two routes: runtime checking,
+    as in Fil-C, which changes the compiled program, or a restricted subset with static analysis,
+    as in Circle's Safe C++ proposal and the C++ profiles work. This project takes the static
+    subset route, so the cost at run time is limited to bounds checks the compiler cannot
+    remove.
+  comments: Two Hacker News threads drew 42 and 35 points.
+  event: safe-c-project-alpha
+  sources:
+  - label: primary
+    url: https://safe-c-project.github.io/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50873078
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50869995
+- title: >-
+    Linux 7.4-rc7 fixes a scheduler regression that slowed CPU-bound threaded work up to 19%
+    on small-LLC systems
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A scheduler fix merged for 7.4-rc7 restores idle-CPU scanning depth on machines with under
+    32 CPUs per last-level cache, regressed since 7.2.
+  summary: >-
+    A reporter found CPU-bound multi-threaded workloads, including llama.cpp, ran 12 to 19%
+    slower on Linux 7.2 and later than on 7.1 on a 12-core Orange Pi 6. Intel's Chen Yu traced
+    it to commit 61ea17a63719, which added SIS_UTIL to select_idle_capacity(), and the fix
+    makes systems with fewer than 32 CPUs per LLC scan as if they had 32. It was merged on
+    2026-12-12 for 7.4-rc7 and is to be backported to 7.3.
+  why: >-
+    Small Arm boards and AMD parts with few cores per LLC running Linux 7.2 to 7.3 may see
+    threaded throughput return once the backport lands.
+  background: >-
+    When a task wakes, the CFS scheduler searches the waker's last-level cache domain for
+    an idle CPU. SIS_UTIL limits how many CPUs that search scans based on recent utilization,
+    which saves time on large servers but can miss idle CPUs on small ones.
+  followup: Linux 7.4 final is expected on 2026-12-20.
+  event: linux-7-4-rc7-sis-util-small-llc-fix
+  sources:
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.4-rc7-Sched-Perf-Fix
 - title: >-
     Rewind's virtual clock runs a NixOS test with a 90-second sleep in 2 seconds of wall time
   section: Engineering posts
