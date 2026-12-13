@@ -1,0 +1,90 @@
+date: '2026-12-13'
+updated: 2026-12-13T01:24Z
+stories:
+- title: >-
+    Independent Lean checks at MIT accept OpenAI's formal proof of the Riemann hypothesis
+    and its extensions
+  section: Top stories
+  category: AI
+  blurb: >-
+    A third-party run of every available Lean kernel and checker accepts OpenAI's 199,784-line
+    proof of RH, GRH and ERH, with no extra axioms.
+  summary: >-
+    A verification page on math.mit.edu reports that OpenAI's Lean proof of the Riemann hypothesis,
+    GRH for primitive Dirichlet characters, the extended Riemann hypothesis and statements
+    for Hecke and Artin L-functions passes every check run on 2026-12-12: a sandboxed build
+    of 1,081 modules and 199,784 lines, kernel replays with leanchecker and lean4lean, the
+    paranoid kernel, nanoda, con-leche, con-ron and lake comparator. All five theorems depend
+    only on propext, Classical.choice and Quot.sound. The page states that whether OpenAI's
+    challenge statements say what the papers claim is a separate question these checks do
+    not settle.
+  why: >-
+    The claim now rests on whether the formal statements match the conjectures, not on whether
+    the proof term type-checks, so scrutiny shifts to the 116-line challenge file.
+  background: >-
+    Lean is a proof assistant whose small trusted kernel checks every step of a proof term,
+    so a proof that passes several independent kernels is very unlikely to contain a logical
+    error. The remaining risks are extra axioms, tricks such as native_decide that trust compiled
+    code, and formal definitions that differ from the mathematics they are meant to state.
+    The Riemann hypothesis says every nontrivial zero of the zeta function has real part one
+    half, and it is one of the Clay Millennium Prize Problems. OpenAI posted the preprints
+    claiming ERH, abc and Schanuel's conjecture on 2026-12-11.
+  comments: The Hacker News thread drew 121 points and 76 comments within hours.
+  event: openai-erh-proof-independent-lean-check
+  sources:
+  - label: primary
+    url: https://math.mit.edu/~drew/erh/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50870672
+- title: >-
+    Rewind's virtual clock runs a NixOS test with a 90-second sleep in 2 seconds of wall time
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A deterministic VM skips idle guest time, so NixOS tests that wait on timers finish in
+    seconds instead of minutes, unlike QEMU under KVM.
+  summary: >-
+    Farid Zakaria writes that 1,424 of 1,662 files under nixos/tests wait on something, and
+    that Rewind, a deterministic VM, jumps its virtual clock to the next timer when the guest
+    is idle. The atd test, which sleeps 1.5 minutes, ran 91.1 s of virtual time in 2.06 s
+    of wall time, and 1,162 of 1,247 nixosTests run in Rewind. QEMU can skip idle time only
+    with -icount sleep=off, which requires full instruction emulation without KVM.
+  why: >-
+    Integration tests dominated by sleeps and timers can get much faster, and deterministic
+    so flaky failures reproduce, by changing the VM rather than the test.
+  background: >-
+    A deterministic VM never lets the guest read the host clock, so the same inputs replay
+    the same execution. Because time is virtual, the VM can also advance the clock when no
+    work is pending. Rewind's time command reports a test's critical path, showing for atd
+    that 98% of it is spent in clock_nanosleep.
+  event: rewind-vm-nixos-tests-virtual-clock
+  sources:
+  - label: primary
+    url: https://fzakaria.com/2026/12/11/qemu-is-wasting-your-time
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50867684
+- title: >-
+    Composio runs security and SRE agent swarms with one agent per log surface and humans
+    paged on findings
+  section: Talks
+  category: Video
+  blurb: >-
+    Composio's CTO describes swarms that scan advisories every three hours, check audit logs
+    every 30 minutes and suggest rollbacks after deploys.
+  summary: >-
+    Karan Vaidya says a parent swarm reads CVE feeds, vendor advisories and breach write-ups
+    every three hours, while child agents check surfaces such as Cloudflare audit logs and
+    Datadog every 30 minutes and page a human or queue findings for the morning. SRE swarms
+    trigger on deploys and config changes and post rollback suggestions in Slack. He assigns
+    one agent per surface plus pattern-based agents for cross-surface attacks, gives read-scoped
+    credentials, and filters untrusted input through small models against prompt injection.
+  why: >-
+    It is a concrete pattern for always-on defensive agents: event triggers, one surface per
+    agent, scoped read access, and a human decides on any action.
+  comments: >-
+    In Q&A he says a research agent kept adding three to four agents a day, so swarms need
+    periodic pruning of duplicates to control token cost.
+  event: composio-agent-swarms-company-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=UexsaUJzmjg
