@@ -1,5 +1,5 @@
 date: '2026-12-13'
-updated: 2026-12-13T01:24Z
+updated: 2026-12-13T05:19Z
 stories:
 - title: >-
     Independent Lean checks at MIT accept OpenAI's formal proof of the Riemann hypothesis
@@ -37,6 +37,65 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50870672
 - title: >-
+    Unpatched MediaTek mt_wifi router driver flaws allow WPA2 and WPA3 login without the password
+  section: Security
+  category: Security
+  blurb: >-
+    A researcher posts, without coordination, auth bypasses and SAE key recovery in the Wi-Fi
+    AP driver used by GL.iNet, ASUS and TP-Link routers.
+  summary: >-
+    Mohammed al-Ramadany disclosed on 2026-12-12, without prior coordination, flaws in MediaTek's
+    proprietary mt_wifi access point driver, tested over the air against a GL.iNet GL-MT6000
+    on firmware 4.11.4. They include authentication bypasses on WPA2 and WPA3-only networks
+    that end in a 4-way handshake with an all-zero PMK, passive recovery of WPA3 session keys
+    from a 32-bit LFSR in about 10 seconds, a predictable group key, PMF bypasses and pre-auth
+    NULL pointer crashes. He says no examined firmware fixes five of the eight main issues
+    and lists 47 more found by fuzzing, 17 of them memory safety bugs.
+  why: >-
+    Routers with stock MediaTek firmware should be treated as open Wi-Fi until vendors ship
+    fixes, and the researcher points to OpenWrt with the open mt76 driver as the practical
+    remedy.
+  background: >-
+    Most Linux Wi-Fi access points run authentication in the userspace daemon hostapd, but
+    mt_wifi runs authentication, the 4-way handshake, SAE and WPS inside the kernel. SAE is
+    the WPA3 password handshake, meant to resist offline guessing, so weak randomness in it
+    undoes that guarantee. The PMK is the pairwise master key from which per-session keys
+    are derived, so a zero PMK means anyone can complete the handshake.
+  comments: >-
+    The oss-security post drew 306 points and 91 comments on Hacker News, and the write-up
+    was also posted to Lobsters.
+  event: mediatek-mt-wifi-saenguine-disclosure
+  sources:
+  - label: primary
+    url: https://www.openwall.com/lists/oss-security/2026/12/12/5
+  - label: discussion
+    url: https://subjective.work/blog/saenguine/en.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50867581
+- title: >-
+    Jordan Rose argues allocators need an in-place expand call, missing from C, glibc and
+    Rust's Allocator API
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    realloc bakes a memcpy into its slow path, and an expand call that only grows in place
+    would serve hash tables and self-referential types better.
+  summary: >-
+    Jordan Rose argues that realloc's copy on failure wastes work for structures such as hash
+    tables that rehash anyway, and blocks use with C++ types that cannot be moved by memcpy.
+    Windows _expand, mimalloc mi_expand, jemalloc xallocx and Zig's Allocator.resize offer
+    in-place growth, while glibc, Apple's libmalloc, the C standard and POSIX do not. Rust's
+    recently stabilized Allocator API leaves it out because LLVM lacks support for resizing
+    an allocation without invalidating pointers, though a default implementation can be added
+    later.
+  why: >-
+    Authors of Rust and C data structures and custom allocators can see which allocators already
+    offer in-place growth and where the Rust allocator working group tracks it.
+  event: realloc-in-place-expand-essay
+  sources:
+  - label: primary
+    url: https://belkadan.com/blog/2026/12/realloc/
+- title: >-
     Rewind's virtual clock runs a NixOS test with a 90-second sleep in 2 seconds of wall time
   section: Engineering posts
   category: Engineering post
@@ -63,6 +122,35 @@ stories:
     url: https://fzakaria.com/2026/12/11/qemu-is-wasting-your-time
   - label: discussion
     url: https://news.ycombinator.com/item?id=50867684
+- title: >-
+    rqlite 10.9.0 pins SQLite's clock through a VFS so every Raft node stores the same CURRENT_TIMESTAMP
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Instead of rewriting SQL, rqlite records the leader's time in each Raft entry and feeds
+    it to SQLite through a Clock VFS when nodes apply it.
+  summary: >-
+    rqlite replicates SQL statements through Raft, so non-deterministic time functions such
+    as datetime('now') and column defaults of CURRENT_TIMESTAMP used to differ between nodes.
+    Version 10.9.0 stores the receiving node's timestamp with each log entry and, on apply
+    or replay, pins a pass-through Clock VFS that overrides only xCurrentTime and xCurrentTimeInt64
+    on the write connection. A follow-up post applies the same idea to RANDOM(), so rqlite
+    no longer rewrites writes, though localtime across time zones and extensions that read
+    the clock directly remain gaps.
+  why: >-
+    Anyone doing statement-based replication over an embedded database can control non-determinism
+    at the environment layer instead of parsing and rewriting SQL.
+  background: >-
+    Statement-based replication ships SQL text and re-executes it on each replica, while row-based
+    replication ships the resulting changes. The SQLite VFS is the portability layer between
+    SQLite and the operating system, covering files, locks, randomness and time, so a shim
+    VFS can change what SQLite sees without touching queries.
+  event: rqlite-10-9-0-clock-vfs
+  sources:
+  - label: primary
+    url: https://philipotoole.com/teaching-distributed-sqlite-to-agree-on-what-time-it-is/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50825662
 - title: >-
     Composio runs security and SRE agent swarms with one agent per log surface and humans
     paged on findings
