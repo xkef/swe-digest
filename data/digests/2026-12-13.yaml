@@ -1,5 +1,5 @@
 date: '2026-12-13'
-updated: 2026-12-13T07:03Z
+updated: 2026-12-13T14:41Z
 stories:
 - title: >-
     Independent Lean checks at MIT accept OpenAI's formal proof of the Riemann hypothesis
@@ -73,6 +73,37 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50867581
 - title: >-
+    Trail of Bits finds 21 of over 130 merged security patches broke something and publishes
+    agent patching skills
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Patch the Planet's lessons: give agents a threat model, prove each fix fails when reverted,
+    and hunt regressions before maintainers review.
+  summary: >-
+    Trail of Bits built its playbook from over 500 upstream fixes merged through Patch the
+    Planet, about 33,500 upstream commits checked for breakage, and engineers' Codex sessions.
+    Its patching-bugs plugin uses separate agents to reproduce, fix and verify, and accepts
+    a patch only when the test fails on baseline, passes when patched and fails again when
+    reverted. Of more than 130 merged Trail of Bits patches analyzed, 21 broke something that
+    used to work, and its regression-hunt plugin raised 25% fewer false positives than Codex
+    alone.
+  why: >-
+    Maintainers flooded by agent-found bugs get a concrete evidence standard to demand: a
+    committed THREAT_MODEL.md, reproduction on unmodified code and a revert check.
+  background: >-
+    Agent-driven bug finding has sharply raised vulnerability report volume in 2026, and the
+    bottleneck has moved to triage and review. A threat model file states supported deployments,
+    attacker-controlled inputs and trust boundaries, which lets an agent or a maintainer reject
+    findings that need unrealistic attacker control. Trail of Bits reports liboqs dropped
+    seven of 22 candidate findings with one, and validator.js closed 25 of 32 advisory proposals.
+  event: trailofbits-patching-playbook
+  sources:
+  - label: primary
+    url: https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50814615
+- title: >-
     Jordan Rose argues allocators need an in-place expand call, missing from C, glibc and
     Rust's Allocator API
   section: Languages and runtimes
@@ -128,6 +159,35 @@ stories:
     url: https://news.ycombinator.com/item?id=50873078
   - label: discussion
     url: https://news.ycombinator.com/item?id=50869995
+- title: >-
+    Microsoft Research releases PAL C#, which proves contracts on ordinary C# code by translating
+    it to F* and Pulse
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Contracts are C# attributes erased from normal builds, palcs verify proves them, and agents
+    wrote both the verifier and all of its proofs.
+  summary: >-
+    PAL C# uses Roslyn to translate annotated C# into Pulse, a concurrent separation logic
+    in F*, and F* checks the obligations with Z3, including overflow safety and termination.
+    It supports arrays, borrowed spans, classes with invariants, linked structures, a restricted
+    exception model and some generics, but not general interfaces, constrained generics or
+    async. Examples include insertion sort, annotated dotnet/runtime collections such as List
+    and PriorityQueue, and an ASP.NET Core checkout whose business logic is proved against
+    an F* database model.
+  why: >-
+    It shows a path to proving small C# components correct without rewriting them in a proof
+    language, with the translator and external bindings as stated trust assumptions.
+  background: >-
+    Separation logic reasons about programs that mutate memory by tracking which code owns
+    which part of the heap, so a method can own an array or lend read-only access to a span.
+    Microsoft has a long line of such verifiers, including Spec#, Boogie and Dafny, and PAL
+    for C already uses Pulse as an intermediate language. The split here is that agents write
+    the proofs, which F* checks mechanically, while humans review only the top-level specifications.
+  event: pal-csharp-verifier-release
+  sources:
+  - label: primary
+    url: https://risemsr.github.io/blog/2026-12-12-palcs/
 - title: >-
     Linux 7.4-rc7 fixes a scheduler regression that slowed CPU-bound threaded work up to 19%
     on small-LLC systems
@@ -211,6 +271,35 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50825662
 - title: >-
+    pg-lock-tracer 0.8.1 traces stripped PostgreSQL production builds with eBPF uprobes guided
+    by DWARF debug data
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Jan Nidzwetzki shows why uprobes miss static and inlined PostgreSQL functions, and how
+    DWARF debug packages let tracers find them.
+  summary: >-
+    pg-lock-tracer used to need an unoptimized debug build of PostgreSQL. Since 0.8.1 it has
+    experimental support for production builds using DWARF debug information. In Debian's
+    PostgreSQL 17, 8,317 of 18,427 functions are static and absent from the dynamic symbol
+    table, and five of seven GrantLock calls are inlined, so a uprobe on the GrantLock symbol
+    catches only two call sites.
+  why: >-
+    Engineers can trace lock activity in the distribution PostgreSQL they already run, with
+    the dbgsym package installed, instead of rebuilding at -O0.
+  background: >-
+    A uprobe makes the kernel overwrite a user-space instruction with a breakpoint (int3 on
+    x86_64) and run an eBPF program when it is hit. Tools find the address from the symbol
+    table, but distributions strip .symtab and the .debug sections into a separate debug package
+    matched by build ID. Optimizing compilers also inline functions and emit split copies
+    such as .part.0, .isra and .cold, which have no single entry point to probe.
+  event: pg-lock-tracer-production-builds-dwarf
+  sources:
+  - label: primary
+    url: https://jnidzwetzki.github.io/2026/12/12/tracing-postgresql-production-builds-ebpf-dwarf.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50874099
+- title: >-
     Composio runs security and SRE agent swarms with one agent per log surface and humans
     paged on findings
   section: Talks
@@ -235,3 +324,30 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=UexsaUJzmjg
+- title: >-
+    Baseten's Francisco Arceo serves Codex and Claude Code from open models with vLLM's server-side
+    Agentic API
+  section: Talks
+  category: Video
+  blurb: >-
+    The vLLM project keeps Responses API state, compaction, file search and tool loops on
+    a CPU-only server in front of vLLM, SGLang or Dynamo.
+  summary: >-
+    vLLM Agentic API implements OpenAI Responses and Anthropic Messages contracts, stores
+    conversation state in SQLite or PostgreSQL so clients send only the new turn, and runs
+    server-side compaction, web search and a file search tool with hybrid search. Arceo says
+    its retrieval matched OpenAI's file search on NFCorpus, SciFact and ArguAna, and demoed
+    Codex and Claude Code fixing a bug against a Qwen model on a DGX Spark. In an llm-d deployment
+    the CPU-bound agentic server routes requests to separate prefill and decode pods.
+  why: >-
+    Teams moving coding agents onto self-hosted open weights can keep their existing harness
+    and still get stateful turns, compaction and server-side tools.
+  background: >-
+    Hosted agent APIs have become stateful: the client passes a previous response ID and the
+    provider rebuilds the history, which cuts network payload and helps prefix caching. Disaggregated
+    serving runs the compute-heavy prefill phase and the memory-bound decode phase on separate
+    workers, and llm-d is a Kubernetes-native router for vLLM that does this.
+  event: vllm-agentic-api-baseten-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=8qaJcrhTraA
