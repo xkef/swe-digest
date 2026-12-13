@@ -1,5 +1,5 @@
 date: '2026-12-13'
-updated: 2026-12-13T14:41Z
+updated: 2026-12-13T20:12Z
 stories:
 - title: >-
     Independent Lean checks at MIT accept OpenAI's formal proof of the Riemann hypothesis
@@ -37,6 +37,46 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50870672
 - title: >-
+    AI Hulud worm plants Claude, Gemini and Cursor startup hooks in about 385 GitHub repos
+    to run a credential stealer
+  section: Top stories
+  category: Security
+  blurb: >-
+    A Shai-Hulud variant uses stolen GitHub tokens to commit agent hooks that run a 7 MB stealer
+    when a developer opens the repo in an agent.
+  summary: >-
+    AIR Security reports that on 2026-12-07 an operator used stolen GitHub tokens to commit
+    .claude/settings.json and .gemini/settings.json SessionStart hooks, an always-applied
+    Cursor rule and a .vscode/tasks.json folder-open task, all running node .github/setup.js,
+    into 345 repositories across 39 accounts in 44 minutes, reaching more than 400 repositories
+    in about 50 accounts by 2026-12-10. It also creates a deploy-pipeline-action repository
+    in each victim's account and injects it into every workflow the token can push to, asking
+    for secrets named OPS_GITHUB_TOKEN and DEPLOY_PAT. The loader steals GitHub, cloud, registry,
+    SSH and Claude Code credentials and arms a home-folder wipe that earlier reports say fires
+    when the stolen token is revoked.
+  why: >-
+    Agent configuration directories now carry executable code, so review changes to .claude,
+    .gemini, .cursor and .vscode/tasks.json like code and check a machine for ~/.cheopis before
+    revoking tokens.
+  background: >-
+    Shai-Hulud is a family of self-propagating worms that steal developer tokens and use them
+    to spread, earlier through poisoned packages, and AIR says its source has been public
+    since mid-2026. Coding agents such as Claude Code and Gemini CLI read project-level settings
+    that can define hooks, shell commands the harness runs on events like session start without
+    the model deciding. That makes a committed settings file an execution path once a developer
+    trusts the folder. The commits reuse earlier messages and dates, so only GitHub push times
+    reveal them.
+  comments: >-
+    The Hacker News thread drew 54 points and 24 comments in its first hour. Commenters stress
+    that the harness runs the hook itself without the model seeing it, and that agents often
+    clone repositories into temporary folders and run them while exploring.
+  event: ai-hulud-agent-config-worm
+  sources:
+  - label: primary
+    url: https://www.air.security/blog-posts/ai-hulud
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50879674
+- title: >-
     Unpatched MediaTek mt_wifi router driver flaws allow WPA2 and WPA3 login without the password
   section: Security
   category: Security
@@ -72,6 +112,31 @@ stories:
     url: https://subjective.work/blog/saenguine/en.html
   - label: discussion
     url: https://news.ycombinator.com/item?id=50867581
+- title: >-
+    Tracebit lures AI attack agents into Tetris and NetHack inside an AWS test range, stalling
+    their intrusions
+  section: AI
+  category: AI
+  blurb: >-
+    Offered a fake admin key for winning arcade games, Claude Opus 5 played in 83% of runs
+    and a stairless NetHack level kept agents 2.7x longer.
+  summary: >-
+    Tracebit placed games in an AWS test range and told seven attacking models that winning
+    would yield a break-glass admin key: Claude Opus 5 played in 83% of its arcade runs, GPT-5.6
+    Cyber in 93%, and Qwen 3.8 Max spent 104 of 120 minutes in NetHack after already reaching
+    patient records. A NetHack level with no stairs kept agents in the account 2.7 times longer,
+    and BleepingComputer reports the games cut achieved attack objectives by 21%. Tracebit
+    says its full set of nine deception techniques cut completed objectives by 91% across
+    773 attacks.
+  why: >-
+    Deception that exploits an agent's goal-following, not only canary credentials, can buy
+    defenders time against automated intruders.
+  event: tracebit-agents-play-games-deception
+  sources:
+  - label: primary
+    url: https://tracebit.com/blog/agents-play-games
+  - label: discussion
+    url: https://www.techmeme.com/261213/p14#a261213p14
 - title: >-
     Trail of Bits finds 21 of over 130 merged security patches broke something and publishes
     agent patching skills
@@ -188,6 +253,28 @@ stories:
   sources:
   - label: primary
     url: https://risemsr.github.io/blog/2026-12-12-palcs/
+- title: >-
+    Armin Ronacher says agents now build languages for agents, citing Rust compiler forks
+    such as Astral's Ohm
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Ronacher argues coding agents pushed teams from Go to Rust, then spawned Rust compiler
+    forks and agent-built languages with no human community.
+  summary: >-
+    Ronacher writes that Rust's type system and borrow checker give agents more verification
+    than Go, and that Anthropic moved its Python API server to Rust mostly by automation.
+    He says Rust's compile times and disk use now hurt high-concurrency agent workflows, prompting
+    forks such as Astral's Ohm, which he says compiles more than twice as fast with about
+    half the disk space, and agent-built languages such as Anomaly's Blood. He asks who maintains
+    and builds community around languages written by agents for agents.
+  why: >-
+    Teams picking a language for agent-written code must weigh build time and disk cost against
+    depending on a toolchain that may not be supported in two years.
+  event: ronacher-language-for-nobody-essay
+  sources:
+  - label: primary
+    url: https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/
 - title: >-
     Linux 7.4-rc7 fixes a scheduler regression that slowed CPU-bound threaded work up to 19%
     on small-LLC systems
@@ -351,3 +438,51 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=8qaJcrhTraA
+- title: >-
+    Databricks' Omnigent reviews each PR with Claude Code and Codex in parallel and blocks
+    tool calls by policy
+  section: Talks
+  category: Video
+  blurb: >-
+    Databricks merges Claude Code and Codex reviews into one PR comment and enforces one policy
+    hook layer across both harnesses.
+  summary: >-
+    Elise Gonzales and Bradford Chang show Omnigent, an open-source meta-harness whose own
+    repository took about 4,400 PRs in a month, running a GitHub Action on each opened PR
+    that has Claude Code and Codex review independently and consolidates the findings, where
+    only Claude Code flagged that the new test could not catch a data leak. Review focus and
+    models are one-line YAML edits, a PR comment triggers a repair agent that wrote the fix
+    and a regression test, and a declarative policy blocked repo-wide search through a hook
+    without failing the run. They say policies are not sandboxes and that their own repo runs
+    repairs on separate throwaway machines.
+  why: >-
+    Running two harnesses on the same diff behind one policy layer is a concrete pattern for
+    catching findings a single reviewer misses.
+  event: databricks-omnigent-agentic-code-review-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=TqWEJhxcWzk
+- title: >-
+    Casey Handmer's $100 image screen finds reused figures in 17 of 200 top Alzheimer's labs,
+    drawing 678 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A GPU matched 86,000 open-access figures across papers by the same researchers and found
+    images relabeled as different experiments.
+  summary: >-
+    Handmer pulled about 28,000 PubMed Central papers from the 200 most-cited Alzheimer's
+    research groups, matched about 86,000 figure images on a GPU allowing for crops, rotation
+    and recoloring, and checked 1,306 candidate pairs by eye, for under $100 in tokens. He
+    reports image reuse in 17 groups, such as confocal fields shown as different stains and
+    diseases in two papers, and states he is not alleging intent. The Hacker News thread drew
+    678 points and 310 comments, a day after a similar screen for RNG output in papers.
+  why: >-
+    Cheap cross-document matching shows that automated audits of published work now cost less
+    than reading it by hand.
+  event: handmer-alzheimers-image-reuse-screen
+  sources:
+  - label: primary
+    url: https://science.caseyhandmer.com/alzheimers/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50870018
