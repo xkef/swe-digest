@@ -1,5 +1,5 @@
 date: '2026-12-14'
-updated: 2026-12-14T01:15Z
+updated: 2026-12-14T04:31Z
 stories:
 - title: >-
     Azure Storage fails across dozens of regions as its Host Agent crashes, hitting VMs, SQL
@@ -41,6 +41,46 @@ stories:
   - label: discussion
     url: https://www.techmeme.com/261213/p22#a261213p22
 - title: >-
+    Dropbear 2026.95 fixes CVE-2026-146431, an ECDSA signing timing leak that exposes SSH
+    private keys
+  section: Security
+  category: Security
+  blurb: >-
+    A timing leak in ECDSA signing lets an attacker recover Dropbear keys from about 1,300
+    to 2,000 P-256 signatures on 32-bit builds.
+  summary: >-
+    Dropbear 2026.95, released 2026-12-09, fixes network-visible timing variation in ECDSA
+    signing that can expose host or user private keys. The changelog estimates 1.3M to 2.0M
+    signatures for P-256 on 64-bit builds and about 1,300 to 2,000 on 32-bit builds, and says
+    most of the fix is in libtomcrypt, so builds against a system libtomcrypt need a patched
+    library. The release also makes dropbearkey default to ECDSA P-384 instead of Ed25519
+    and makes dbclient prefer P-384 and P-521 key exchange.
+  why: >-
+    Routers and embedded images that ship Dropbear with ECDSA keys need 2026.95 or a patched
+    libtomcrypt, and the new P-384 key default changes what fresh devices generate.
+  background: >-
+    ECDSA draws a fresh secret nonce for every signature, and leaking even a few bits of that
+    nonce across many signatures lets lattice attacks recover the private key. Constant-time
+    arithmetic is the usual defense, because a computation whose duration depends on secret
+    values leaks those bits to anyone timing the responses. Dropbear is a small SSH server
+    and client common on routers and embedded Linux, and it bundles the libtomcrypt and libtommath
+    libraries for its cryptography.
+  comments: >-
+    The Hacker News thread drew 172 points and 49 comments. A commenter says stable OpenWrt
+    releases kept ECDSA disabled by default, and another counts about 396,784 public Dropbear
+    instances on Shodan. Maintainer mkj notes that client public key signatures travel inside
+    the encrypted session, so a passive observer cannot collect them. Another commenter traces
+    the bug to an ECC modular multiply that looped over the number of non-zero digits rather
+    than the full operand size.
+  event: dropbear-ecdsa-timing-cve-2026-146431
+  sources:
+  - label: primary
+    url: https://matt.ucc.asn.au/dropbear/CHANGES
+  - label: primary
+    url: https://github.com/mkj/dropbear/releases
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50883369
+- title: >-
     Randal Olson finds the Superpowers plugin lowers Codex solve rates for strong models and
     nearly triples Sol's cost
   section: Agentic coding
@@ -73,6 +113,57 @@ stories:
     url: https://ajaychavda.com/blog/turn-off-superpowers-frontier-models
   - label: discussion
     url: https://news.ycombinator.com/item?id=50872677
+- title: >-
+    APM 0.40.2 installs skills from repos without apm.yml and stops deploying .git metadata
+    from dependencies
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Agent Package Manager now finds skills where npx skills add does, accepts forge folder
+    URLs and masks credentials in dependency sources.
+  summary: >-
+    APM 0.40.2, released 2026-12-13, makes apm install owner/repo find skills in agent folders
+    and nested folders of repositories without apm.yml, matches --skill against SKILL.md frontmatter
+    names, and accepts GitHub, GitLab and Azure Repos folder URLs on the command line. Nested
+    skills add a skill_paths lock field, so apm audit --ci needs 0.40.2 or later. Security
+    fixes mask credentials in dependency sources in all console output and stop local copies,
+    bundles and archives from deploying version-control metadata such as .git.
+  why: >-
+    Teams that shared CI logs or committed deployed .git folders from earlier APM versions
+    should rotate the affected tokens, and must upgrade CI to 0.40.2 before auditing new lockfiles.
+  event: apm-0-40-2-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.40.2
+- title: >-
+    Stochastic rounding lets RL post-train a 26B NVFP4 model in its release format and match
+    16-bit results
+  section: ML research
+  category: Paper
+  blurb: >-
+    Rounding weight syncs stochastically rather than to nearest keeps small RL updates in
+    4-bit served weights and doubles rollout decode speed.
+  summary: >-
+    The paper finds that under round-to-nearest, the small updates of RL post-training never
+    reach the served 4-bit weights, even though the full-precision master weights learn. Switching
+    the rounding at each weight sync to stochastic rounding let the author train Thinking
+    Machines' Inkling 2 Mini, released in NVFP4 and MXFP8, on agentic terminal tasks end to
+    end in low precision. The result matched 16-bit training on held-out tasks, with 2.75x
+    less rollout weight memory and about twice the decode speed, and stochastic rounding gave
+    2 to 3x the held-out gain of round-to-nearest even at 16 bits.
+  why: >-
+    RL pipelines that sync quantized weights to rollout engines can change one rounding step
+    to stop silently discarding training progress, including in standard 16-bit setups.
+  background: >-
+    In asynchronous RL post-training, a trainer keeps full-precision master weights while
+    separate inference engines generate rollouts from a copy that is periodically synced,
+    often at lower precision. Round-to-nearest maps any update smaller than half a quantization
+    step back to the old value. Stochastic rounding rounds up or down with probability proportional
+    to the distance to each neighbor, so the rounded weight equals the true weight in expectation.
+  event: stochastic-rounding-low-precision-async-rl
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.18291v1
 - title: >-
     jyn argues Rust must librarify rustc and welcome toolchain forks, citing years-long RFC
     delays
@@ -128,6 +219,37 @@ stories:
     url: https://gravitylinux.org/blog/m4-release/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50880229
+- title: >-
+    PureDarwin 2026.12 ships its first release in eight years, built on Darwin 25.5 with no
+    Apple SDK required
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    The open-source Darwin OS boots on x86_64 PCs, QEMU and the ThinkPad X13s, with Linux
+    GPU drivers and FreeBSD Wi-Fi drivers running on XNU.
+  summary: >-
+    PureDarwin 2026.12, released 2026-12-13, is based on Apple's current XNU release and reports
+    itself as Darwin 25.5, the kernel behind macOS 26.5. The build now assembles its own SDK
+    from open-source headers, so it no longer needs Apple's macOS SDK. Wi-Fi runs on FreeBSD
+    drivers through a compatibility layer built on Haiku's code, drm-kmod GPU drivers run
+    through FreeBSD's LinuxKPI, and NVIDIA's 580 driver also works. A separate pdlinux runtime
+    runs PureDarwin's userland on a Linux kernel, where Steam signs in and Microsoft Word
+    opens its window.
+  why: >-
+    Engineers who need to study or test Darwin kernel and userland behavior get a buildable,
+    bootable Darwin from a clean Linux machine with Nix, without Apple hardware or SDK licenses.
+  background: >-
+    Darwin is the open-source core of macOS: the XNU kernel plus a BSD-derived userland, which
+    Apple publishes as periodic source drops. PureDarwin turns those drops into a bootable
+    operating system for non-Apple hardware. Darling takes another approach and runs Darwin
+    programs on Linux by emulating XNU in userspace. The project's post says Apple has not
+    yet published source for macOS 27, which is why releases now use date-based version numbers.
+  event: puredarwin-2026-12-release
+  sources:
+  - label: primary
+    url: https://puredarwin.org/news/PureDarwin-2026-12-A-Fresh-Start.html
+  - label: discussion
+    url: https://www.phoronix.com/news/PureDarwin-2026.12
 - title: >-
     Hibernate 7.4 changes the exception class for 10 of 34 PostgreSQL errors, silently altering
     retry handlers
