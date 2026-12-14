@@ -1,5 +1,5 @@
 date: '2026-12-14'
-updated: 2026-12-14T15:59Z
+updated: 2026-12-14T23:07Z
 stories:
 - title: >-
     Azure Storage fails across dozens of regions as its Host Agent crashes, hitting VMs, SQL
@@ -80,6 +80,36 @@ stories:
     url: https://news.ycombinator.com/item?id=50889013
   - label: discussion
     url: https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek
+- title: >-
+    npm will expire bypass-2FA granular tokens with direct publish rights on 2027-02-28
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    CI jobs that publish to npm with a 2FA-bypassing token must move to trusted publishing
+    or staged releases a maintainer approves.
+  summary: >-
+    npm is targeting 2027-02-28 to end direct publishing with granular access tokens that
+    bypass two-factor authentication, and will then automatically expire every such token
+    with direct-publishing access. Workflows can switch to trusted publishing from CI, or
+    use a new bypass-2FA token for staged publishing, where a maintainer approves each release
+    with 2FA. Direct publishing with 2FA stays available.
+  why: >-
+    Any release pipeline that stores a long-lived npm automation token will stop publishing
+    on that date unless it moves to trusted publishing or staged approval.
+  background: >-
+    Granular access tokens are scoped npm credentials, and the bypass-2FA option lets CI publish
+    without a one-time code, which is why stolen tokens have powered many npm supply chain
+    worms. Trusted publishing replaces the stored token with a short-lived OIDC identity token
+    that the CI provider issues to a specific workflow, so there is no secret to steal. Staged
+    publishing uploads a release that waits until a maintainer approves it with 2FA, and npm
+    added batch approval for staged packages in November.
+  followup: >-
+    2027-02-28, when npm plans to expire bypass-2FA tokens with direct-publishing access.
+  event: npm-bypass-2fa-direct-publish-end
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/
+  thread: f-0262
 - title: >-
     Dropbear 2026.95 fixes CVE-2026-146431, an ECDSA signing timing leak that exposes SSH
     private keys
@@ -179,6 +209,36 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/
 - title: >-
+    OpenAI's Skydive drives a Mac from a live screen video feed, finishing OSWorld tasks in
+    2 minutes instead of 11
+  section: AI
+  category: AI
+  blurb: >-
+    ChatGPT's new macOS computer-use mode streams the desktop as video and voice as audio
+    tokens, instead of a screenshot loop.
+  summary: >-
+    OpenAI released Skydive in the ChatGPT macOS app for Pro users outside the EEA, UK and
+    Switzerland and for Business Premium users. It replaces the screenshot-and-act loop with
+    a continuous desktop video feed and streams voice as audio tokens, and OpenAI reports
+    action response 17 times faster than existing computer use on GPT-6.1 Terra and OSWorld
+    2.1 tasks in about 2 minutes instead of 11 at similar accuracy. Real-time safeguards can
+    block an action before it runs, it pauses before sending messages or permanently deleting
+    files, and user input always overrides the agent.
+  why: >-
+    Computer-use agents move from slow batch steps to interactive control, which changes what
+    desktop automation and agent safety reviews must account for on developer Macs.
+  comments: >-
+    The Hacker News thread reached 831 points and 792 comments. Commenters split between people
+    who now dictate most agent work and say transcription errors do not matter to the model,
+    and people who find talking to a computer tiring or impossible in open offices, with one
+    objecting that 5 hours a week on the Pro 100 plan is too little.
+  event: openai-skydive-launch
+  sources:
+  - label: primary
+    url: https://openai.com/index/meet-skydive/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50895017
+- title: >-
     Randal Olson finds the Superpowers plugin lowers Codex solve rates for strong models and
     nearly triples Sol's cost
   section: Agentic coding
@@ -257,6 +317,30 @@ stories:
   - label: primary
     url: https://github.com/microsoft/apm/releases/tag/v0.40.3
 - title: >-
+    Claude Code 2.1.347 adds /eval-builder to test REVIEW.md changes on past PRs and blocks
+    rm of home or system folders
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code can replay /code-review on old pull requests to test REVIEW.md edits, and
+    xargs no longer slips past Bash allow rules.
+  summary: >-
+    Claude Code 2.1.347 adds /eval-builder, in beta on paid plans, which runs /code-review
+    on past pull requests to show whether a REVIEW.md change helps, and a prompt to allow
+    an action that auto mode blocked. It refuses to rm the home folder, the whole disk or
+    a top-level system folder on macOS, Linux and WSL, even inside a script. Breaking changes
+    include Bash allow rules such as Bash(rm *) no longer covering commands run through xargs,
+    CLAUDE_CONFIG_DIR no longer loading ~/.claude instructions, and TLS refusing CA certificates
+    not marked as a certificate authority.
+  why: >-
+    Teams tuning agent code review can now measure a REVIEW.md edit against real history,
+    and anyone relying on CLAUDE_CONFIG_DIR, xargs allow rules or custom corporate CAs should
+    check their setup before upgrading.
+  event: claude-code-2-1-347-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.347
+- title: >-
     Stochastic rounding lets RL post-train a 26B NVFP4 model in its release format and match
     16-bit results
   section: ML research
@@ -310,6 +394,28 @@ stories:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.8
 - title: >-
+    JupyterLab 4.7.0 adds a view-only mode and a kernel lock, and now refuses to start on
+    a broken config file
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Notebook users get opt-in read-only views, a per-notebook kernel lock and recent commands,
+    while bad config files now stop startup.
+  summary: >-
+    JupyterLab 4.7.0 adds a view-only mode, opt-in for read-only notebooks, a kernel lock
+    against accidental kernel changes, recently used commands in the palette, cell IDs in
+    the property inspector and xterm.js 6.0 in the terminal. Its one breaking change stops
+    JupyterLab at startup when a config file has an error. It also makes the remaining lab
+    API handlers consult the server authorizer, tags security-relevant settings, and changes
+    the kernel commOverSubshells default to disabled.
+  why: >-
+    Teams that share notebooks gain safer read-only review, and deployments with stale or
+    malformed config files will now fail to start instead of running with a partial configuration.
+  event: jupyterlab-4-7-0-release
+  sources:
+  - label: primary
+    url: https://github.com/jupyterlab/jupyterlab/releases/tag/v4.7.0
+- title: >-
     jyn argues Rust must librarify rustc and welcome toolchain forks, citing years-long RFC
     delays
   section: Languages and runtimes
@@ -334,6 +440,57 @@ stories:
     url: https://jyn.dev/rust-needs-to-decentralize/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50877748
+- title: >-
+    Go requires contributors to self-review LLM output, bans AI co-authors and may close unreviewed
+    CLs
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Go's CL volume doubled and casual changes tripled with a 30% landing rate, so contributors
+    must now explain every line they send.
+  summary: >-
+    The Go team says total CLs more than doubled over the past three months against the same
+    period last year, casual contributions tripled and their landing rate halved to 30%. Contributors
+    must now self-review all code, commit messages and bug reports, be able to explain every
+    changed line, state why a bug matters, and write a concise summary at the top of each
+    CL description, preferably by hand. AI tools may not be listed as co-authors, maintainers
+    may close noncompliant contributions without review, and the project is exploring an AGENTS.md
+    and self-attestation for new contributors.
+  why: >-
+    Engineers who send agent-written patches to Go, and maintainers drafting their own policies,
+    now have a concrete reference that puts accountability and review cost on the contributor.
+  event: go-llm-era-contribution-policy
+  sources:
+  - label: primary
+    url: https://go.dev/blog/llm-era
+- title: >-
+    Python 3.15 adds abi3t, a second stable ABI that works on both free-threaded and regular
+    CPython builds
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Extensions can ship one wheel for free-threaded and regular CPython, but only after dropping
+    direct use of the PyObject layout.
+  summary: >-
+    PEP 803 splits CPython's Stable ABI in Python 3.15: abi3 keeps working as before but its
+    promise now covers only non-free-threaded builds, and the new abi3t omits the PyObject
+    memory layout so one build runs on both. Wheels built for it carry a combined abi3.abi3t
+    tag. Existing extensions need source changes to target abi3t, which can be significant
+    for libraries that define extension classes.
+  why: >-
+    Rust and C extension authors who ship abi3 wheels must port to abi3t or build per-version
+    wheels if they want to support free-threaded Python.
+  background: >-
+    A stable ABI lets a compiled extension built against one Python version load in later
+    versions without recompiling, which saves maintainers from building a wheel for every
+    Python release and platform. CPython's PyObject header, a reference count and a type pointer,
+    was part of that ABI since 2009. Free threading, the build without the global interpreter
+    lock, needed a different reference counting scheme and a larger header, so the old layout
+    could not hold for it.
+  event: python-abi3t-stable-abi-free-threading
+  sources:
+  - label: primary
+    url: https://blog.python.org/2026/12/abi3t/
 - title: >-
     Gravity Linux ships an alpha for M4 Macs and MacBook Neo with Vulkan 1.4, a new audio
     stack and a rewritten GPU driver
@@ -395,6 +552,55 @@ stories:
     url: https://puredarwin.org/news/PureDarwin-2026-12-A-Fresh-Start.html
   - label: discussion
     url: https://www.phoronix.com/news/PureDarwin-2026.12
+- title: >-
+    PostgreSQL 19 EXPLAIN (IO) shows prefetch distance and I/O waits for read-stream scans
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A new EXPLAIN option reports how far async I/O prefetched and how often a scan waited,
+    so effective_io_concurrency tuning shows.
+  summary: >-
+    PostgreSQL 19 adds an IO option to EXPLAIN ANALYZE and auto_explain.log_io, covering Bitmap
+    Heap Scan, Seq Scan and TID Range Scan, the nodes that use read streams. It prints average
+    and maximum prefetch distance, queue capacity, I/O request count, waits, average request
+    size and requests in flight, with per-worker lines for parallel scans. In Hubert Lubaczewski's
+    test, lowering effective_io_concurrency from 16 to 1 raised waits from 5 to 36,005 of
+    about 38,000 requests and made the query nearly three times slower.
+  why: >-
+    DBAs can now see whether asynchronous I/O is actually prefetching for a slow query instead
+    of inferring it from buffer counts and timings.
+  background: >-
+    PostgreSQL 18 introduced asynchronous I/O and read streams, which let a scan issue reads
+    for upcoming blocks before it needs them. EXPLAIN (BUFFERS) only says how many pages a
+    node read, not whether those reads overlapped or stalled the scan. The new output fills
+    that gap, but it does not cover index-only scans, which do not use read streams.
+  event: postgresql-19-explain-io
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Hv
+- title: >-
+    SeaweedFS 4.58 adds S3 Tables row ingestion, hybrid text and vector search, and SSE-S3
+    writes through weed mount
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The release streams rows into Iceberg tables with PutRows, adds full-text search to S3
+    Vectors and refuses signatures for other regions.
+  summary: >-
+    SeaweedFS 4.58 adds durable row ingestion for S3 Tables through PutRows and GetChannel
+    routes with JSON and Avro validation, full-text and hybrid QueryVectors in S3 Vectors,
+    and opt-in SSE-S3 encrypted writes in weed mount and weed fuse. The S3 API gains an -s3.region
+    flag that refuses signatures scoped to another region, verifies every chunk and the trailer
+    signature in signed streaming uploads, and publishes more notification events, which can
+    now go to Kafka targets. The Kafka gateway bounds request header and array parsing by
+    frame size, and seaweed-block replication changes how survivors are promoted.
+  why: >-
+    Clusters running SeaweedFS as an S3 or Kafka-compatible store get stricter signature checks
+    and parsing limits, plus a direct path for writing rows into Iceberg tables.
+  event: seaweedfs-4-58-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.58
 - title: >-
     Hibernate 7.4 changes the exception class for 10 of 34 PostgreSQL errors, silently altering
     retry handlers
@@ -505,6 +711,51 @@ stories:
   - label: primary
     url: https://materialize.com/blog/keeping-llms-out-of-the-control-loop/
 - title: >-
+    Tessl's Patrick Debois maps how shared software factories split work, freeze test worlds
+    and speculatively merge
+  section: Talks
+  category: Video
+  blurb: >-
+    When many people drive one agent factory, he says merges must check intent as well as
+    tests, and merge queues should test PR combinations.
+  summary: >-
+    Debois describes a multiplayer factory where sales, product and engineering all file work
+    into one agent pipeline, which multiplies PRs, merge conflicts and CI cost and adds agent
+    incident and factory maintenance tickets. Teams split ownership by directory, file or
+    function, have agents claim the files they will touch, freeze test data and context per
+    task, and use speculative merge queues that test combinations of pending PRs. His example:
+    one agent changes a billing total to cents while another builds an invoice page on the
+    old total, and both PRs pass their tests, so merges need an intent check.
+  why: >-
+    Teams scaling agent output past one person need ownership, isolation and merge-intent
+    checks, not just faster CI.
+  event: debois-multiplayer-software-factories-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=jff02Et8VvA
+- title: >-
+    Xcode 27.3's xctrace exports full Instruments data and a Hangs Triage report, with two
+    agent skills built on it
+  section: Videos
+  category: Video
+  blurb: >-
+    Apple's Instruments team says agents can now read call trees and hang reports from the
+    terminal in a compact, token-lean output format.
+  summary: >-
+    Harjas Monga of Apple's Instruments team says xctrace in Xcode 27.3 can export the data
+    available in the Instruments UI, including call trees and source views, from the command
+    line. A new Hangs Triage tool walks each hang, cross-references SwiftUI, sampling and
+    system call data and writes a report. Output uses ASCII formatting for humans and a stripped
+    format for agents to save tokens, and Xcode ships two skills, an xctrace overview and
+    a hangs skill that gathers evidence but leaves the fix to the developer.
+  why: >-
+    iOS and macOS developers can put on-device profiling into an agent loop instead of reading
+    Instruments traces by hand.
+  event: xcode-27-3-xctrace-agent-skills
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=KZ6b1DuuhAo
+- title: >-
     AI agent pulls 12 HDCP 2.x private keys from public monitor firmware and decrypts protected
     HDMI video
   section: Hacker News
@@ -598,3 +849,28 @@ stories:
     url: https://github.com/google-antigravity/antigravity-cli/issues/1641
   - label: discussion
     url: https://news.ycombinator.com/item?id=50888073
+- title: >-
+    GitHub Sponsors leaves accounts stuck on manual payout for months, one developer finds,
+    drawing 1,617 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A developer counts 13 sponsored maintainers whose payouts stalled past GitHub's 60-day
+    terms, with at least A$5,553 paid late or unpaid.
+  summary: >-
+    Tadhg Lewis says GitHub held his first A$750 sponsorship for 131 days because his account
+    stayed on manual payout after approval, and support fixed it only after he complained.
+    He lists maintainers across several GitHub community discussions whose payouts stalled
+    from 2025 into late 2026, many with unanswered support tickets, and asks GitHub to pay
+    them, fix the root cause and publish a postmortem. This is a separate bug from the one-time
+    donation fee bug fixed the week before, and the post drew 1,617 points and 251 comments
+    on Hacker News.
+  why: >-
+    Maintainers who rely on GitHub Sponsors should check whether their Stripe account is on
+    manual payout rather than assume money arrives automatically.
+  event: github-sponsors-manual-payout-withholding
+  sources:
+  - label: primary
+    url: https://tadhglewis.dev/github-sponsors-not-paid/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50888574
