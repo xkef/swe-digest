@@ -1,5 +1,5 @@
 date: '2026-12-14'
-updated: 2026-12-14T07:10Z
+updated: 2026-12-14T15:59Z
 stories:
 - title: >-
     Azure Storage fails across dozens of regions as its Host Agent crashes, hitting VMs, SQL
@@ -41,6 +41,46 @@ stories:
   - label: discussion
     url: https://www.techmeme.com/261213/p22#a261213p22
 - title: >-
+    DeepSeek ships V4.1-Flash-1214 as MIT open weights and moves its API and apps to it at
+    unchanged prices
+  section: Top stories
+  category: AI
+  blurb: >-
+    DeepSeek swaps its API and app to an MIT-licensed open-weight model trained on Nvidia
+    and Huawei chips, with API prices unchanged.
+  summary: >-
+    DeepSeek released DeepSeek-V4.1-Flash-1214 on 2026-12-14 and switched its web, app and
+    API deepseek-flash model to it with no change in calls or prices. Its changelog says the
+    model was trained on Nvidia GPUs and Huawei Ascend 950DT, scores 61.1 on Terminal Bench
+    4.1 and 46.5 on Terminal Bench Science 0.1 through the Claude Code harness, and cuts end-to-end
+    task time with parallel tool calls. It also targets long-running computer use tasks through
+    DeepSeek Harness, Codex, Claude Code and OpenCode, and the weights are on Hugging Face
+    under the MIT license.
+  why: >-
+    Teams running open-weight coding agents get a new MIT-licensed candidate to test in Claude
+    Code or Codex, and API users get it automatically under deepseek-flash.
+  background: >-
+    DeepSeek's V4.1 Flash line launched on 2026-09-10 as the smallest model in a new natively
+    multimodal architecture, and was retrained as V4.1-Flash-1017 in October. A mixture-of-experts
+    model routes each token to a few expert subnetworks, so only a fraction of its parameters
+    run per token, which keeps serving cost far below a dense model of the same size. Interconnects
+    describes this release as a 550B-parameter MoE. Because DeepSeek updates the model behind
+    a fixed API name, callers of deepseek-flash change models without changing code.
+  comments: >-
+    The Hacker News thread drew 852 points and 428 comments. Interconnects expects the model
+    to rank second or third among open models on benchmark indices while being smaller, with
+    coding gains outpacing gains on scientific tasks.
+  event: deepseek-v4-1-flash-1214-release
+  sources:
+  - label: primary
+    url: https://api-docs.deepseek.com/zh-cn/updates/
+  - label: primary
+    url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50889013
+  - label: discussion
+    url: https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek
+- title: >-
     Dropbear 2026.95 fixes CVE-2026-146431, an ECDSA signing timing leak that exposes SSH
     private keys
   section: Security
@@ -80,6 +120,64 @@ stories:
     url: https://github.com/mkj/dropbear/releases
   - label: discussion
     url: https://news.ycombinator.com/item?id=50883369
+- title: >-
+    RustCrypto ecdsa 0.17.1 fixes P-521 prehash signing that reuses the RFC 6979 nonce and
+    exposes private keys
+  section: Security
+  category: Security
+  blurb: >-
+    Two P-521 signatures over chosen 66-byte prehashes share a nonce in ecdsa 0.17.0, so anyone
+    holding both can recover the private key.
+  summary: >-
+    RUSTSEC-2026-0675, issued 2026-12-14, says ecdsa 0.17.0-rc.23 through 0.17.0 converts
+    a prehash to the signed scalar using the low 521 bits while the RFC 6979 nonce uses the
+    leftmost 521 bits. Two prehashes of 66 bytes or more that differ only in the low seven
+    bits of the last byte get the same nonce and different scalars, which reveals the P-521
+    private key. Ordinary SHA-512 signing, byte-aligned curves such as P-256 and P-384, and
+    randomized signing are not affected, and the fix ships in ecdsa 0.17.1 and p521 0.14.1.
+  why: >-
+    Any Rust service that deterministically signs long prehashes with p521 0.14.0 must run
+    cargo update and rotate those P-521 keys before signing again.
+  background: >-
+    ECDSA needs a fresh secret nonce per signature, and two signatures that share a nonce
+    over different messages let anyone solve for the private key with simple algebra. RFC
+    6979 derives the nonce deterministically from the key and message hash to avoid bad randomness,
+    and its bits2int step keeps the leftmost bits of the hash. P-521 is unusual because its
+    521-bit order is not a whole number of bytes, so a 66-byte input carries seven extra bits
+    that implementations must drop from the right end.
+  event: rustcrypto-ecdsa-p521-prehash-nonce-reuse
+  sources:
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0675.html
+- title: >-
+    Microsoft blocks SoftSeal, a Microsoft 365 relay flaw that let phishing pass SPF and DMARC
+    as 101 brands
+  section: Security
+  category: Security
+  blurb: >-
+    Attackers relayed spoofed mail through their own Microsoft 365 tenants so it passed SPF
+    and DMARC as GitHub, Cisco and 99 other brands.
+  summary: >-
+    Guardio reports a campaign from October that used attacker-controlled Microsoft 365 tenants
+    and a forged header with an IP from the victim brand's SPF record, so Exchange Enhanced
+    Filtering marked mail as SPF-authenticated and Microsoft signed the result with ARC. Guardio
+    saw 50,000 such emails and estimates about 10 million in total, impersonating 101 brands
+    including GitHub. Microsoft deployed a fix on 2026-12-06 and published advisory ADV260002
+    on 2026-12-10, per BleepingComputer.
+  why: >-
+    Domains whose SPF record authorizes Microsoft 365 should sign all mail with DKIM and move
+    DMARC to quarantine or reject, since SPF alone let this spoofing through.
+  background: >-
+    SPF lists the servers allowed to send for a domain, DMARC tells receivers what to do when
+    SPF or DKIM alignment fails, and ARC lets an intermediary vouch for authentication results
+    it saw before forwarding. Many organizations include Microsoft's shared outbound servers
+    in their SPF record, so any mail that leaves through that infrastructure with their domain
+    as the envelope sender can pass SPF at the receiver. DKIM signatures depend on a key only
+    the real domain holds, which is why Microsoft's guidance leans on DKIM.
+  event: microsoft-365-softseal-spoofing
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/
 - title: >-
     Randal Olson finds the Superpowers plugin lowers Codex solve rates for strong models and
     nearly triples Sol's cost
@@ -136,6 +234,29 @@ stories:
   - label: primary
     url: https://github.com/microsoft/apm/releases/tag/v0.40.2
 - title: >-
+    APM 0.40.3 stops sending proxy tokens to the default port and shows every hook command
+    before approval
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A registry proxy on a non-default port could leak its token to the default port, and hook
+    approval prompts could show only one command.
+  summary: >-
+    APM 0.40.3 fixes a flaw in v0.8.2 through v0.40.2 where the PROXY_REGISTRY_TOKEN or ARTIFACTORY_APM_TOKEN
+    for a proxy on a non-default port could be sent to the same host's default port. apm approve
+    and the install trust prompt now list every command a hook file runs, where earlier versions
+    could show only the first. The release also retires hooks of packages a pull drops, keeps
+    MCP entries the user edited, and deprecates *.context.md and *.memory.md files ahead of
+    v0.41.0.
+  why: >-
+    APM users behind a registry proxy on a custom port should upgrade every client and rotate
+    the proxy token, and anyone who approved hook packages should re-review them with apm
+    approve --list.
+  event: apm-0-40-3-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.40.3
+- title: >-
     Stochastic rounding lets RL post-train a 26B NVFP4 model in its release format and match
     16-bit results
   section: ML research
@@ -164,6 +285,30 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.18291v1
+- title: >-
+    mise 2026.12.8 declares skills from whole repo directories and git:: servers, and --affected
+    follows task edges
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Declared agent skills can now track a whole directory or any git server, and --affected
+    follows task depends and upstream sources.
+  summary: >-
+    mise 2026.12.8 lets one [skills] entry with path skills/* link every skill in a directory
+    pinned to one commit, adds git:: sources fetched with git's own authentication, and adds
+    per-skill dirs. In monorepos, ^glob sources watch upstream workspace projects, mise run
+    --affected now selects tasks through depends and sources, and an experimental mise tasks
+    plan prints every task call without running it. aqua.registries and url_replacements now
+    merge across config files, and a global lockfile_platforms adds to project lockfiles instead
+    of replacing them.
+  why: >-
+    Teams can pin agent skills from GitLab or private SSH servers in mise.lock, but CI may
+    run more tasks under --affected and config that cleared aqua registries with an empty
+    list no longer does.
+  event: mise-2026-12-8-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.8
 - title: >-
     jyn argues Rust must librarify rustc and welcome toolchain forks, citing years-long RFC
     delays
@@ -331,6 +476,35 @@ stories:
   - label: primary
     url: https://puzpuzpuz.dev/is-xsync-map-still-worth-it-after-go-s-sync-map-rewrite
 - title: >-
+    Materialize runs weekly releases with a deterministic reconciler and keeps LLM agents
+    out of the control loop
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Materialize runs its weekly release with a deterministic reconciler and Slack approvals,
+    and lets agents only read, debug and report.
+  summary: >-
+    Materialize replaced its 56-step release checklist with release-tool, a CLI whose control
+    loop reconciles release entities such as branches, builds and deploys toward a desired
+    state, using GitHub and other systems as the record. Five actions, including production
+    upgrades, still need on-call approval in Slack, and the tool now automates 25 steps and
+    assists with 16, raising median readiness from 14 to 92 minutes before deadline. Agents
+    read release state through a skill, diagnosed tool bugs unaided in 81% of debugging sessions,
+    and produce a sign-off report that verifiers review but cannot approve with.
+  why: >-
+    It shows a concrete split for release automation: a deterministic reconciler with retry
+    budgets and human gates acts, while agents only advise and fix the tool.
+  background: >-
+    The reconciler pattern, used by Kubernetes controllers and Terraform, repeatedly compares
+    observed state with desired state and takes the next idempotent step toward it. Because
+    it observes before acting, it tolerates people acting by hand and restarts after crashes.
+    Materialize's failures came from acting on incomplete observations, such as a workflow
+    dispatch not yet visible through GitHub's API.
+  event: materialize-release-automation-reconciler
+  sources:
+  - label: primary
+    url: https://materialize.com/blog/keeping-llms-out-of-the-control-loop/
+- title: >-
     AI agent pulls 12 HDCP 2.x private keys from public monitor firmware and decrypts protected
     HDMI video
   section: Hacker News
@@ -395,3 +569,32 @@ stories:
     url: https://www.sid.ai/research/llm-output-vs-human-text
   - label: discussion
     url: https://news.ycombinator.com/item?id=50879862
+- title: >-
+    Antigravity CLI rewrites a background task's whole log every second, writing 287 GB for
+    a 25 MB log
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Antigravity CLI truncates and rewrites a background task's whole log every second, so
+    a 25 MB log cost 287 GB of disk writes in 3.5 hours.
+  summary: >-
+    A GitHub issue filed on 2026-11-18 measures agy 1.5.11 rewriting an orphaned background
+    task's log about once a second, reaching 287 GB of writes for a 25 MB file, and later
+    commenters reproduce it on 1.5.30 on Linux, macOS and Windows. One commenter traces it
+    to LogProgress reading and rewriting the full file instead of appending, and another measures
+    about 78% of the writes reaching an NVMe device. The Hacker News thread drew 259 points
+    and 123 comments.
+  why: >-
+    Anyone running agy with long or chatty background commands should watch disk write counters,
+    since total writes grow with the square of a noisy command's run time.
+  comments: >-
+    Commenters point to a similar Codex issue with SSD wear estimates, recall Chromium flushing
+    a SQLite database on every keypress, and argue over whether vibe-coded harnesses explain
+    such bugs. Others discuss Google's limited allowance for third-party harnesses on AI Ultra
+    plans.
+  event: antigravity-cli-task-log-write-amplification
+  sources:
+  - label: primary
+    url: https://github.com/google-antigravity/antigravity-cli/issues/1641
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50888073
