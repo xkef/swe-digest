@@ -1,0 +1,241 @@
+date: '2026-12-14'
+updated: 2026-12-14T01:15Z
+stories:
+- title: >-
+    Azure Storage fails across dozens of regions as its Host Agent crashes, hitting VMs, SQL
+    Database and Key Vault
+  section: Top stories
+  category: Outage
+  blurb: >-
+    Starting 17:30 UTC on 2026-12-13, a crashing host agent took Azure Storage servers offline
+    in many regions, and dependent services failed.
+  summary: >-
+    Microsoft says that from about 17:30 UTC on 2026-12-13 the Host Agent (RDAgent) on servers
+    backing Azure Storage began terminating or failing to start, leaving those servers unhealthy
+    across multiple regions, with Virtual Machines, SQL Database, Cosmos DB, Key Vault, Service
+    Bus and Container Registry showing warnings. It found signs of memory corruption in the
+    agent, no evidence of a cybersecurity event, and fewer new failures after pausing deployments,
+    so it suspects a recent software or configuration change. As of 00:50 UTC on 2026-12-14
+    about half of impacted VMs had recovered and an automated recovery was rolling out across
+    storage stamps, with some stamps needing manual work.
+  why: >-
+    Teams on Azure should expect degraded storage-backed services in most regions until recovery
+    finishes, and multi-region failover inside Azure did not help here.
+  background: >-
+    Every Azure host runs an agent that the fabric controller uses to manage the machine,
+    report health and place workloads. When that agent dies, the platform treats the server
+    as unhealthy and stops routing to it, so a defect in one shared component can drain capacity
+    everywhere it runs. Large providers stage changes in waves by region and availability
+    zone precisely to stop one bad release or config push from reaching all regions at once.
+  comments: >-
+    The Hacker News thread drew 185 points and 39 comments. Commenters ask how a failure reached
+    many regions at once without wave-based deployment, one argues a latent bug or config
+    change is likelier than a binary rollout, and others note GitHub and Microsoft 365 stayed
+    green.
+  event: azure-storage-host-agent-outage-2026-12-13
+  sources:
+  - label: primary
+    url: https://azure.status.microsoft/en-us/status
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50880412
+  - label: discussion
+    url: https://www.techmeme.com/261213/p22#a261213p22
+- title: >-
+    Randal Olson finds the Superpowers plugin lowers Codex solve rates for strong models and
+    nearly triples Sol's cost
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Randal Olson's benchmark finds Sol solving 54.8% instead of 65.5% with the plugin, while
+    the weaker Luna model gains from 27.4% to 34.5%.
+  summary: >-
+    Olson ran 42 issues, 30 from the hard split of Longtail-SWE and 12 from SWE-bench-Live,
+    through Codex with Sol, Terra and Luna, with and without the Superpowers skills plugin.
+    Sol fell from 65.5% to 54.8% solved and its median cost per issue rose from $0.75 to $2.19,
+    Terra slipped from 56.0% to 53.6%, and only Luna improved, while median runtime and cost
+    rose for all three. The benchmark repository publishes the scripts to rerun the comparison.
+  why: >-
+    Skills and process rules that help weaker models can cost frontier models accuracy and
+    money, so re-measure them after each model upgrade.
+  background: >-
+    Superpowers is a popular plugin of skills for Codex and Claude Code that makes the agent
+    write a specification and plan, test and review before handing back work. Skills are instruction
+    files an agent loads on demand, so they add tokens and steps to every task they govern.
+  comments: >-
+    Ajay Chavda's follow-up post, which drew 94 points and 65 comments on Hacker News, reports
+    that his extension blocked 3,787 tool calls since 2026-10-26 in which Opus and Sonnet
+    broke rules written in his skills, and that only script-based gates enforced them reliably.
+  event: superpowers-plugin-codex-benchmark
+  sources:
+  - label: primary
+    url: https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent/
+  - label: discussion
+    url: https://ajaychavda.com/blog/turn-off-superpowers-frontier-models
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50872677
+- title: >-
+    jyn argues Rust must librarify rustc and welcome toolchain forks, citing years-long RFC
+    delays
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Nearly half of lang RFCs opened in 2023 still await a decision, the essay says, as people
+    vibe-code their own Rust compilers.
+  summary: >-
+    In the last part of a series, jyn writes that Rust decides RFCs more slowly than every
+    other language measured and that nearly half of lang RFCs opened in 2023 have waited over
+    three years. The essay counts five vibe-coded Rust compilers as signs of user frustration
+    and proposes stable rustc_driver hooks, librarified name resolution and MIR lowering,
+    Trustfall-based custom lints and an executable specification so forks can experiment without
+    splitting the language.
+  why: >-
+    Rust users waiting on build-std, build.rs sandboxing or custom lints get a concrete list
+    of the library interfaces that would let tools ship them outside rustc.
+  comments: The Hacker News thread drew 168 points and 100 comments.
+  event: jyn-rust-needs-to-decentralize
+  sources:
+  - label: primary
+    url: https://jyn.dev/rust-needs-to-decentralize/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50877748
+- title: >-
+    Gravity Linux ships an alpha for M4 Macs and MacBook Neo with Vulkan 1.4, a new audio
+    stack and a rewritten GPU driver
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The Fedora remix runs Elden Ring at 40 to 45 fps on an M4 Mac mini, and an M5 MacBook
+    Air alpha waits on macOS 27.3's release.
+  summary: >-
+    Gravity Linux released an alpha for all M4-class Macs and the MacBook Neo with KDE, GNOME
+    or Sway, USB-C external displays, Vulkan 1.4 and D3D12 support, a rewritten GPU kernel
+    driver it says more than doubles performance, and a reverse-engineered audio daemon. Models
+    the core team has not tested sit behind a developer mode flag, and the fingerprint reader,
+    some Thunderbolt tunneling and HDR remain limited. M5 reverse engineering is complete,
+    but releases wait on test hardware, and none of the work is upstream yet.
+  why: >-
+    Engineers who want Linux on current Apple Silicon hardware now have an installable option
+    beyond Asahi's M1 and M2 support, though still alpha and out of tree.
+  background: >-
+    Asahi Linux reverse-engineered Apple's M1 and M2 platforms and first ran Windows games
+    there through Wine, DXVK and the FEX x86 emulator. Gravity uses a modified version of
+    that stack. Apple disabled the register that enables x86-style TSO memory ordering on
+    M4, which makes FEX's load and store translation slower.
+  comments: The Hacker News thread drew 345 points and 154 comments.
+  event: gravity-linux-m4-alpha
+  sources:
+  - label: primary
+    url: https://gravitylinux.org/blog/m4-release/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50880229
+- title: >-
+    Hibernate 7.4 changes the exception class for 10 of 34 PostgreSQL errors, silently altering
+    retry handlers
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Deadlocks become PessimisticLockException and permission errors AuthException after a
+    6.6 to 7.4 upgrade, while SQLSTATE codes stay put.
+  summary: >-
+    Chris van Eijk raised 34 PostgreSQL statement errors through Hibernate 6.6.59 and 7.4.14
+    on pgJDBC 42.7.14: deadlocks and serialization failures moved from OptimisticLockException
+    to PessimisticLockException, all six 42501 errors from SQLGrammarException to the new
+    AuthException, and statement timeouts from QueryTimeoutException to plain PersistenceException.
+    Spring's JPA translation now maps 42501 and login failures to JpaSystemException, and
+    Hibernate's log lines moved to a new logger and WARN level. The post recommends branching
+    on the SQLSTATE of the first SQLException in the cause chain, which matched in all 40
+    cases.
+  why: >-
+    Spring Boot services that retry on exception class can stop retrying deadlocks after a
+    Hibernate 7 upgrade with no compile error, and log alerts on the old SqlExceptionHelper
+    lines go silent.
+  event: hibernate-7-postgresql-exception-mapping-changes
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Hq
+- title: >-
+    Radim Marek finds wrapping RLS policy functions in (SELECT ...) hides tenant skew from
+    the PostgreSQL planner
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    The InitPlan trick saves per-row calls only on unindexed scans or VOLATILE helpers, and
+    on indexed tables it costs MCV-based row estimates.
+  summary: >-
+    On PostgreSQL 19.0 with a million rows and one 600,000-row tenant, wrapping current_setting()
+    in (SELECT ...) cut an unindexed scan from 75.5 ms to 24.2 ms, but with a composite index
+    on tenant_id it saved no calls and made the planner estimate 333 rows for every tenant.
+    For the large tenant that turned a hash join into a nested loop touching 621,450 buffers
+    instead of 34,191. Most reported big wins came from helper functions left VOLATILE, which
+    marking them STABLE fixes, and OR branches for support roles push tenant_id into Filter,
+    so Marek suggests BYPASSRLS for support staff.
+  why: >-
+    Multi-tenant Postgres schemas should mark RLS helpers STABLE and index tenant_id rather
+    than copy the (SELECT ...) advice from Supabase and Neon guides.
+  background: >-
+    Row-Level Security attaches a predicate to every query on a table. An uncorrelated scalar
+    subquery becomes an InitPlan, which Postgres runs once before the scan and passes in as
+    an opaque parameter. The planner estimates row counts from column statistics, including
+    a most-common-values list, but it cannot look up a value it only learns at execution time.
+  event: boringsql-rls-select-wrapper-initplan
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Hp
+- title: >-
+    xsync.Map still beats Go's rewritten sync.Map by about 1.6x to 1.9x and uses 2.2x to 3.2x
+    less memory when populated
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Benchmarks on Go 1.27.5 show the HashTrieMap-based sync.Map now scales with writes, but
+    flat cache-line buckets keep xsync ahead.
+  summary: >-
+    Andrei Pechkurov benchmarked xsync.Map, sync.Map and an RWMutex-guarded map on a 24-thread
+    Ryzen 9 7900 with Go 1.27.5, finding geomean speedups for xsync of 1.57x on string keys
+    and 1.89x on int keys, and 2.2x to 3.2x less live heap at 1,000 to 100,000 entries. sync.Map,
+    backed since Go 1.24 by a 16-way hash trie, wins on empty and tiny maps, has a usable
+    zero value, and is up to 5.6x faster on concurrent strict Range. An RWMutex map beats
+    sync.Map on one CPU but collapses at two or more even on pure reads.
+  why: >-
+    Go services with hot concurrent maps can pick between the standard library and xsync on
+    measured throughput, memory and API needs rather than on pre-1.24 folklore.
+  background: >-
+    Before Go 1.24, sync.Map paired a read-only snapshot with a mutex-guarded dirty map, which
+    suited warmed read-mostly caches but degraded under writes. Go 1.24 swapped in internal/sync.HashTrieMap,
+    built for the unique package. xsync.Map is a generic hash table that stores up to five
+    entries per 64-byte bucket and filters them with SWAR metadata tags.
+  event: xsync-map-vs-go-sync-map-hashtriemap-benchmark
+  sources:
+  - label: primary
+    url: https://puzpuzpuz.dev/is-xsync-map-still-worth-it-after-go-s-sync-map-rewrite
+- title: >-
+    AI agent pulls 12 HDCP 2.x private keys from public monitor firmware and decrypts protected
+    HDMI video
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Xusheng Li's agent searched 814 monitor firmware images, found 12 valid HDCP receiver
+    keys across 303 models, and built an FPGA decryptor.
+  summary: >-
+    Vector 35's Xusheng Li had an agent scan 814 public firmware images from 31 brands, recovering
+    12 receiver identities with private keys, then root a OnePlus 7 Pro in 5.5 hours and use
+    a TEE prefix oracle to recover the global LC128 constant. The agent spent over 24 hours
+    writing an HDCP receiver for a ZCU104 FPGA board, which decrypted protected HDMI video,
+    and DCP's HDCP 2.x revocation list still holds no entries. The story drew 399 points and
+    136 comments on Hacker News.
+  why: >-
+    Shared device secrets shipped in public firmware now fall to cheap agent-driven sweeps,
+    and revocation breaks legitimate hardware.
+  background: >-
+    HDCP encrypts the link between a video source and a display. Each receiver holds an RSA-1024
+    key certified by DCP, and the content key is the negotiated session key XORed with a fixed
+    global constant. HDCP 1.x fell in 2010 when its master key leaked, and 2.x was believed
+    to have held up.
+  event: hdcp-2x-keys-monitor-firmware-leak
+  sources:
+  - label: primary
+    url: https://binary.ninja/2026/12/10/breaking-hdcp-2x-keys-in-the-firmware.html
+  - label: discussion
+    url: https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50869724
