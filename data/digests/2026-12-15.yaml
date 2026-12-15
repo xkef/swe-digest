@@ -1,5 +1,5 @@
 date: '2026-12-15'
-updated: 2026-12-15T13:29Z
+updated: 2026-12-15T20:35Z
 stories:
 - title: >-
     MIT checks accept Lean proofs of all 41 statements in Alpöge's Claude-assisted abc and
@@ -113,6 +113,36 @@ stories:
   - label: discussion
     url: https://www.postgresql.org/about/news/pgbouncer-1262-released-security-release-3491/
 - title: >-
+    Researcher publishes hotd0g, an unpatched iOS sandbox escape that reads and writes other
+    apps' data up to iOS 27.3 RC
+  section: Top stories
+  category: Security
+  blurb: >-
+    A public proof of concept lets any iOS app reach other apps' containers, media and Library
+    files, five months after its report to Apple.
+  summary: >-
+    hotd0g chains a missing allowFileBookmarksAccess check in the resolveBookmarkData XPC
+    method of siriactionsd with a path traversal in PhotosFileProvider. It reads and writes
+    mobile-owned files under /private/var/mobile/Containers, Media and Library, excluding
+    Keychain, TCC and live Health data. The author says it affects iOS 15.0 through 27.3 RC,
+    was reported on 2026-07-24, and was released unpatched because the report stalled and
+    at least two others hold the bug.
+  why: >-
+    Until Apple ships a fix, a malicious installed app can read other apps' stored tokens
+    and databases that live outside the Keychain.
+  background: >-
+    iOS confines each app to its own sandbox container. A process can gain access to one extra
+    path by consuming a sandbox extension, and resolving a security-scoped bookmark is one
+    way to obtain one. System daemons that resolve bookmarks on behalf of callers must check
+    that the caller is allowed to, and that check is what siriactionsd skips here.
+  comments: The Hacker News thread reached 1,195 points and 559 comments.
+  event: hotd0g-ios-sandbox-escape-zero-day
+  sources:
+  - label: primary
+    url: https://github.com/lostfnm/hotd0g
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50906571
+- title: >-
     OpenAI says it will not pursue full recursive self-improvement and renames its RSI team
     Research Intelligence
   section: AI
@@ -140,6 +170,34 @@ stories:
   sources:
   - label: primary
     url: https://openai.com/index/preserving-human-understanding
+- title: >-
+    OpenAI's GPT-6 Cyber drives a live NGINX HTTP/2 heap exploit, succeeding where a scripted
+    exploit always failed
+  section: AI
+  category: AI
+  blurb: >-
+    A model in the exploit loop read the target's heap through the bug and chose its next
+    step, reaching code execution in every Rocky Linux run.
+  summary: >-
+    OpenAI's Dave Aitel describes dynamic weird machine programming, where GPT-6 Cyber uses
+    the live memory read from CVE-2026-123007 and the NGINX source to choose objects and payloads
+    at runtime. On a heavily loaded Rocky Linux server the hardcoded exploit stopped in every
+    observed run, while the model-driven exploit reached code execution in every run, on machines
+    with and without AVX-512. Fixes are in NGINX 1.31.9 and 1.30.7.
+  why: >-
+    Ratings that assume a heap bug is too fiddly to exploit reliably no longer hold, so memory
+    corruption fixes deserve higher priority.
+  background: >-
+    A weird machine is the unintended computation a bug exposes, and primitives such as an
+    arbitrary read or a constrained write act as its instructions. Heap exploits are unreliable
+    on busy servers because concurrent traffic changes the allocator layout between a leak
+    and an overwrite. Exploit authors have handled this with grooming and retry logic written
+    for the configurations they expected.
+  thread: f-0238
+  event: openai-dynamic-weird-machine-nginx-exploit
+  sources:
+  - label: primary
+    url: https://openai.com/index/dynamic-weird-machine-programming
 - title: >-
     Claude Agent SDK for Python 0.2.194 waits for background subagents and routes unchecked
     auto mode calls to the user
@@ -211,6 +269,29 @@ stories:
   - label: primary
     url: https://postgr.es/p/9HA
 - title: >-
+    Claude Code 2.1.348 passes prompt attachments to UserPromptSubmit hooks and stops treating
+    MEMORY.md as strict instructions
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Hooks now see images and documents sent with a prompt, /code-review hides nits on Opus
+    5.5, and claude -p can restore a broken config.
+  summary: >-
+    Version 2.1.348 adds the images and documents sent with a prompt, with a file path per
+    image, to UserPromptSubmit hook input, and CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP lets
+    claude -p restore a damaged ~/.claude.json from its newest good backup. Auto memory no
+    longer presents MEMORY.md as instructions to follow exactly, and /code-review on Opus
+    5.5 and Fable below max effort hides minor and pre-existing findings unless --include-nits
+    or --include-pre-existing is passed. OpenTelemetry cost and token data now names third-party
+    plugins and their skills unless OTEL_LOG_TOOL_DETAILS=0 is set.
+  why: >-
+    Move strict rules from MEMORY.md into CLAUDE.md, and check telemetry pipelines if plugin
+    names should stay private.
+  event: claude-code-2-1-348-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.348
+- title: >-
     GitHub package firewall now checks PyPI installs against enterprise policy, including
     minimum package age
   section: Developer tools
@@ -255,6 +336,27 @@ stories:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.9
 - title: >-
+    GitHub pull requests gain an Artifacts tab where people and agents attach Markdown or
+    HTML evidence per commit
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    In public preview, artifacts hold screenshots, performance reports or code tours, written
+    through a REST endpoint, gh extension or MCP server.
+  summary: >-
+    Pull request artifacts are Markdown or HTML attachments that can be tied to a specific
+    commit, with HTML allowed to be interactive and agents able to read them. They are published
+    through a PUT endpoint under the pull request's artifacts path, the gh pr-artifact extension,
+    or GitHub MCP Server 2.3.0 with the pull_request_artifacts flag, and Copilot code review
+    publishes its overview as one.
+  why: >-
+    Agent review pipelines get a structured, commit-pinned place for verification evidence
+    instead of long comment threads.
+  event: github-pull-request-artifacts-preview
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/
+- title: >-
     tracing-subscriber 0.3.24 records error sources in JSON and skips EnvFilter's lock without
     dynamic directives
   section: Languages and runtimes
@@ -274,6 +376,25 @@ stories:
   sources:
   - label: primary
     url: https://github.com/tokio-rs/tracing/releases/tag/tracing-subscriber-0.3.24
+- title: Python 3.16.0a3 adds the ?? None-coalescing operator from PEP 824
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The third alpha brings value ?? fallback, joining regex set operations, C-backed uuid4
+    and uuid7, and Encrypted Client Hello in the ssl module.
+  summary: >-
+    Alpha 3, released 2026-12-15, adds PEP 824's ?? operator, which uses the fallback only
+    when the value is None. Python 3.16 so far also adds nested character sets, set operations
+    and Unicode property matching in re, C implementations that make uuid4() and uuid7() about
+    15 to 30 times faster, and ECH in ssl when built with OpenSSL 4.0 or later. Beta 1 is
+    due 2027-05-04 and the final release 2027-10-05.
+  why: >-
+    Unlike or, ?? keeps falsy values such as 0 and empty strings, so it can replace explicit
+    is-not-None checks once 3.16 is the minimum.
+  event: python-3-16-0a3-release
+  sources:
+  - label: primary
+    url: https://blog.python.org/2026/12/python-3160-alpha-3-is-now-available/
 - title: RFC adds waitid_batch() to Linux, reaping up to 128 child processes per call
   section: Linux and kernel
   category: Linux/Kernel
@@ -537,3 +658,32 @@ stories:
     url: https://mrlokans.work/posts/towards-a-more-secure-local-environment/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50895210
+- title: >-
+    Jon Williams' nine principles for agent loops draw 459 HN points and factory builders'
+    accounts of edge cases
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Open-PR caps, one owner per output and loops that cannot rewrite their own instructions
+    frame a 308-comment debate on software factories.
+  summary: >-
+    Williams caps each loop's open PRs, pauses loops at a merge-conflict threshold, and lets
+    only a separate supervisor loop rewrite another loop's instructions. On his best day he
+    merged 100 PRs with 23 automerged, and a cold-read grader that compares the diff to the
+    PR description cut PRs graded C or worse from 33% in September to 8% in November. The
+    Hacker News thread reached 459 points and 308 comments.
+  why: >-
+    Backpressure, write ownership and stop triggers give concrete controls for anyone running
+    unattended coding agents against a review queue.
+  comments: >-
+    One commenter building a factory for over 100 integrations since October says edge cases
+    dominated the work and that its usage would cost over $100,000 a month at API prices as
+    labs restrict subsidized plans. Another describes a factory that shipped thousands of
+    low-substance PRs while spending close to six figures a week on tokens, and several compare
+    factories to a return of waterfall.
+  event: principles-of-loop-engineering-hn
+  sources:
+  - label: primary
+    url: https://jonathannen.com/principles-of-loop-engineering/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50903585
