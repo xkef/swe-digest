@@ -1,5 +1,5 @@
 date: '2026-12-15'
-updated: 2026-12-15T06:56Z
+updated: 2026-12-15T10:56Z
 stories:
 - title: >-
     MIT checks accept Lean proofs of all 41 statements in Alpöge's Claude-assisted abc and
@@ -40,6 +40,43 @@ stories:
     url: https://news.ycombinator.com/item?id=50899093
   - label: discussion
     url: https://news.ycombinator.com/item?id=50897003
+- title: >-
+    OpenAI preprint claims a proof of Beal's conjecture, with Fermat's Last Theorem as a special
+    case
+  section: Top stories
+  category: Paper
+  blurb: >-
+    OpenAI's new preprint claims Beal's conjecture, which contains Fermat's Last Theorem,
+    and ships a Lean guide plus search code.
+  summary: >-
+    OpenAI posted 'Beal's conjecture and primes of order three' on 2026-12-14 in its openai/math
+    repository. The README says Theorem 1.1 proves Beal's conjecture, that equal exponents
+    give Fermat's Last Theorem, and that the paper also solves the Nagell-Ljunggren equation
+    in positive integers and the signed Catalan equation over the rationals. The directory
+    includes a Lean guide that links the statements and proofs of Beal's conjecture and Fermat's
+    Last Theorem, plus a computational supplement for the finite searches, and no independent
+    check has been reported yet.
+  why: >-
+    If independent Lean checks accept it, a 30-year-old open problem joins the run of AI-produced
+    results whose trust rests on formal verification rather than referee reading.
+  background: >-
+    Beal's conjecture states that if A^x + B^y = C^z holds for positive integers with all
+    three exponents greater than 2, then A, B and C share a common prime factor. Fermat's
+    Last Theorem is the special case with equal exponents, which Andrew Wiles proved in the
+    1990s through modular forms. In Lean, a proof checker accepts a formal proof only if every
+    step type-checks, so the remaining human task is to confirm the formal statement matches
+    the conjecture. This digest covered OpenAI's abc, Schanuel and extended Riemann hypothesis
+    preprints on 2026-12-12 and MIT's independent Lean check of the ERH proof on 2026-12-13.
+  comments: >-
+    The Hacker News thread (70 points, 49 comments) notes that the proof bounds any counterexample
+    below 2^57 and then enumerates 271,433,350 candidates, and that it leans on recent OpenAI
+    preprints over 200 pages long, so comparing its length with Wiles' proof is not straightforward.
+  event: openai-beal-conjecture-preprint
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/tree/main/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50902382
 - title: >-
     OpenAI says it will not pursue full recursive self-improvement and renames its RSI team
     Research Intelligence
@@ -91,6 +128,27 @@ stories:
   - label: primary
     url: https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.194
 - title: >-
+    APM 0.41.0 versions every JSON output, adds ordered --policy-add audit sources and schedules
+    target: removal
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    APM 0.41.0 stamps a schema version on every JSON output, adds ordered --policy-add sources
+    to audit, and schedules removal of target:.
+  summary: >-
+    Microsoft's Agent Package Manager 0.41.0 adds schema_version 1 to every JSON object output
+    and lets apm audit tighten the selected CI policy with ordered --policy-add sources, evaluating
+    fail-closed checks before fail-fast exits. MCP configs now render server entries only
+    from declared values, and git diagnostics redact scp-style userinfo. The singular target:
+    key will be removed in v0.43.0 or later, not before 2027-02-17.
+  why: >-
+    Teams that parse APM output in CI get a stable versioned schema, and manifests using target:
+    have a dated deadline to switch.
+  event: apm-0-41-0-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.41.0
+- title: >-
     GitHub package firewall now checks PyPI installs against enterprise policy, including
     minimum package age
   section: Developer tools
@@ -131,6 +189,30 @@ stories:
   sources:
   - label: primary
     url: https://github.com/tokio-rs/tracing/releases/tag/tracing-subscriber-0.3.24
+- title: >-
+    macOS 27.3 ships with about 250 security fixes and per-folder Full Disk Access grants
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    macOS 27.3 fixes about 250 flaws and lets users limit Full Disk Access and app control
+    grants to chosen folders or apps.
+  summary: >-
+    Apple released macOS 27.3, build 26C62, on 2026-12-14 as a 19 to 24 GB update, and its
+    security notes list about 250 fixed vulnerabilities, none thought to be exploited. Apple's
+    support page says that from 27.3, apps asking for Full Disk Access or the new System &
+    App Protection Override can be limited to specific protected folders or apps, with full
+    access requiring an explicit Bypass System Protections step. Howard Oakley also found
+    a new ParavirtualizedCoreAI kernel extension and a FoundationModelsCore framework.
+  why: >-
+    Terminals, coding agents, backup tools and automation apps that assumed blanket Full Disk
+    Access or Accessibility rights must now document which folders or apps they need.
+  thread: f-0225
+  event: macos-27-3-release
+  sources:
+  - label: primary
+    url: https://support.apple.com/en-us/149699
+  - label: discussion
+    url: https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/
 - title: >-
     Cloudflare Programmable Flow Protection reaches GA and open-sources pfp-verifier, its
     eBPF program checker
@@ -237,6 +319,35 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9Hr
+- title: >-
+    Meta moves ads ranking stream pipelines from remote ZippyDB state to local RocksDB with
+    an event-time cutover
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Meta moved hundreds of live ads stream pipelines from remote ZippyDB state to local RocksDB
+    with shadow runs and an event-time cutover.
+  summary: >-
+    Meta's XStream pipelines that compute ads ranking signals kept state in ZippyDB, paying
+    a network request per lookup and reserved per-shard capacity, and now keep it in RocksDB
+    on local disk with periodic backups to cloud storage. Each pipeline went through shadow,
+    reverse shadow and cleanup phases, with copies warming up for a week to a month of history
+    before checks began. At cutover the original drops results for windows ending after a
+    chosen event time and the new pipeline drops those ending before it, and the original
+    keeps running for at least a week so rollback needs no rebuild.
+  why: >-
+    It gives a concrete pattern for cutting over stateful stream jobs without gaps or duplicates
+    when two live copies run seconds or minutes apart.
+  background: >-
+    Stateful stream processors remember what they have seen, such as per-user counts over
+    a sliding week, and that state must survive machine failure. Keeping state in a remote
+    key-value store is simple but adds a network round trip per update. Local embedded stores
+    like RocksDB with checkpoints to blob storage, the model Flink and Kafka Streams use,
+    exploit the fact that each worker touches the same keys repeatedly.
+  event: meta-ads-streaming-rocksdb-state-migration
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/14/data-infrastructure/from-batch-to-streaming-reusing-a-migration-methodology-at-meta-scale/
 - title: >-
     Oxide's RFD 801 says no code goes to review unread by a human and bans pasted LLM review
     comments
