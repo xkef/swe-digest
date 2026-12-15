@@ -1,5 +1,5 @@
 date: '2026-12-15'
-updated: 2026-12-15T10:56Z
+updated: 2026-12-15T13:29Z
 stories:
 - title: >-
     MIT checks accept Lean proofs of all 41 statements in Alpöge's Claude-assisted abc and
@@ -78,6 +78,41 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50902382
 - title: >-
+    PgBouncer 1.26.2 fixes ten CVEs, including unauthenticated logins with the password md5
+    and cross-user SQL
+  section: Top stories
+  category: Security
+  blurb: >-
+    PgBouncer's latest security release closes auth bypasses that let attackers log in as
+    expired roles and run SQL as other users across pools.
+  summary: >-
+    PgBouncer 1.26.2, released 2026-12-15, fixes CVE-2026-145678 to CVE-2026-145687. In 1.6.0
+    through 1.26.1, a NULL password from auth_query was stored as the string md5, so an unauthenticated
+    attacker could log in as an expired or passwordless role with the password md5. CVE-2026-145683
+    lets a client with one valid login run SQL as another user in another database through
+    transaction or statement pooling, and other fixes cover an HBA rule mix-up for replication
+    connections, empty SCRAM passwords, auth_user privilege leaks, and several memory safety
+    bugs.
+  why: >-
+    Anyone running PgBouncer with auth_query or transaction pooling, including CloudNativePG
+    Pooler deployments, should move to 1.26.2 now.
+  background: >-
+    PgBouncer is a single-threaded connection pooler that sits in front of PostgreSQL and
+    hands a small set of server connections to many clients. In transaction pooling mode,
+    a server connection returns to the pool after each transaction, which is why a half-forwarded
+    packet can leak into another client's session. auth_query lets PgBouncer look up a user's
+    password hash from the database with an auth_user account instead of keeping every user
+    in a local auth_file. The default query reads pg_shadow, so roles with an expired VALID
+    UNTIL come back with a NULL password.
+  event: pgbouncer-1-26-2-security-release
+  sources:
+  - label: primary
+    url: https://www.pgbouncer.org/changelog.html
+  - label: primary
+    url: https://www.pgbouncer.org/2026/12/pgbouncer-1-26-2
+  - label: discussion
+    url: https://www.postgresql.org/about/news/pgbouncer-1262-released-security-release-3491/
+- title: >-
     OpenAI says it will not pursue full recursive self-improvement and renames its RSI team
     Research Intelligence
   section: AI
@@ -149,6 +184,33 @@ stories:
   - label: primary
     url: https://github.com/microsoft/apm/releases/tag/v0.41.0
 - title: >-
+    Hackorum's agents categorize 28,000 PostgreSQL threads and write reproducers for open
+    bug reports
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A Percona developer layered an agent-built bug tracker over the PostgreSQL mailing list
+    to triage over 1,000 open reports for 31 committers.
+  summary: >-
+    Zsolt Parragi's Hackorum indexes the pgsql mailing lists and used an agent to classify
+    more than 28,000 threads since 2017 as bugs, features or other work. A second agent loop
+    verifies each bug report by writing a reproducer in PostgreSQL's test suite format, checks
+    affected branches, finds the commit that introduced the bug, and rates severity. Logged-in
+    humans can Agree with or Edit each triage entry, and Parragi counts more than 1,000 open
+    bugs since 2023 against 31 committers.
+  why: >-
+    It shows a way to absorb agent-driven bug report floods: agents do reproducible triage,
+    humans confirm it, and the mailing list workflow stays in place.
+  background: >-
+    PostgreSQL has never used a bug tracker. Reports and patches go through mailing lists,
+    and the Commitfest app tracks patches under review. Parragi's earlier posts measured sharp
+    rises in bug reports and patch submissions on the lists in 2026, which he attributes to
+    coding agents.
+  event: hackorum-postgresql-agent-bug-triage
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9HA
+- title: >-
     GitHub package firewall now checks PyPI installs against enterprise policy, including
     minimum package age
   section: Developer tools
@@ -170,6 +232,29 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/
 - title: >-
+    mise 2026.12.9 adds task retries, matrix runs across tool versions, mise sbom and mise
+    upgrade --pr
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise tasks can now retry and flag flaky passes, fan out over tool versions, and mise can
+    emit a CycloneDX SBOM or open an upgrade pull request.
+  summary: >-
+    Tasks accept retry = N and report a task that fails then passes as flaky, and a matrix
+    table runs a task once per combination of tool versions, with --matrix-json output for
+    GitHub Actions. mise sbom prints a CycloneDX 1.6 SBOM from mise.lock, and the experimental
+    mise upgrade --pr commits upgrades to a branch and opens a pull request listing fixed
+    advisories. Breaking security changes stop mise use, help and dry runs from trusting whole
+    projects, keep netrc logins and mirror headers away from untrusted or other hosts, and
+    date aqua tag releases by publish time so backdated tags cannot pass minimum_release_age.
+  why: >-
+    CI matrices, flaky-test retries and tool upgrade PRs can move into mise.toml, but untrusted
+    projects may now need an explicit mise trust.
+  event: mise-2026-12-9-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.9
+- title: >-
     tracing-subscriber 0.3.24 records error sources in JSON and skips EnvFilter's lock without
     dynamic directives
   section: Languages and runtimes
@@ -189,6 +274,33 @@ stories:
   sources:
   - label: primary
     url: https://github.com/tokio-rs/tracing/releases/tag/tracing-subscriber-0.3.24
+- title: RFC adds waitid_batch() to Linux, reaping up to 128 child processes per call
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A proposed syscall returns status and rusage for up to 128 exited children at once, cutting
+    reaping time 21% to 29% in the author's tests.
+  summary: >-
+    Bradley Morgan posted an eight-patch RFC on 2026-12-11 adding waitid_batch(), which keeps
+    waitid()'s selectors and options but returns up to 128 children per call. On a Power10
+    KVM guest, reaping 10,000 children fell from 34.43 ms to 27.05 ms and 100,000 from 481.06
+    ms to 342.25 ms, with calls dropping 128-fold. Morgan asks whether this should be a syscall
+    or an io_uring op and whether holding tasklist_lock for 128 releases is too long, and
+    Jens Axboe has replied.
+  why: >-
+    Build systems, init systems and container runtimes that spawn thousands of short-lived
+    processes could reap them with far fewer syscalls if this lands.
+  background: >-
+    When a child process exits it stays a zombie until its parent collects its status with
+    a wait call. waitid() collects one child per call, so each one costs a syscall entry,
+    a wait queue round trip and a scan of the children list. CLONE_AUTOREAP and pidfds already
+    cover callers that only need liveness, not each child's exit status and resource usage.
+  event: linux-waitid-batch-nana-rfc
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20261211192621.1056520-1-bradley.morgan@linux.dev/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-NANA-waitid-batch
 - title: >-
     macOS 27.3 ships with about 250 security fixes and per-folder Full Disk Access grants
   section: Apple platforms
@@ -397,3 +509,31 @@ stories:
     url: https://github.com/ds-kimi/keytremor
   - label: discussion
     url: https://news.ycombinator.com/item?id=50896804
+- title: >-
+    Developer traces a stolen OpenAI key to an agent reading .env through an LLM router, drawing
+    351 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A post-mortem of an API key leak, likely via a coding agent and a token router, set off
+    an HN debate over trusting inference intermediaries.
+  summary: >-
+    Andrei Sviridov believes his OpenAI key leaked after a DeepSeek model in a pi session
+    read a .env file and the session went through a third-party LLM router. He cannot prove
+    the path. He moved secrets into 1Password with op run, added Claude Code deny rules, sandboxed
+    pi with srt behind a logging proxy, and set 7-day package cooldowns in npm, pnpm and uv.
+    The Hacker News thread drew 351 points and 144 comments.
+  why: >-
+    Any key a coding agent can read reaches every provider and router in the inference path,
+    so secrets have to stay out of the agent's reach.
+  comments: >-
+    Commenters argue the lesson is to avoid discount token routers, since any provider in
+    the path sees the full context and can return malicious tool calls. Others recommend VMs
+    or separate users instead of agent deny rules, and one commenter reports a key from the
+    same provider abused the same day.
+  event: mrlokans-agent-env-key-leak-postmortem
+  sources:
+  - label: primary
+    url: https://mrlokans.work/posts/towards-a-more-secure-local-environment/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50895210
