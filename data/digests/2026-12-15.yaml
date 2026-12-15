@@ -1,0 +1,288 @@
+date: '2026-12-15'
+updated: 2026-12-15T06:56Z
+stories:
+- title: >-
+    MIT checks accept Lean proofs of all 41 statements in Alpöge's Claude-assisted abc and
+    Vojta claims
+  section: Top stories
+  category: AI
+  blurb: >-
+    Andrew Sutherland's checks find Lean's kernel accepts proofs of all 41 published statements,
+    across 14.6 million lines of Lean code.
+  summary: >-
+    Andrew Sutherland at MIT checked the 15 Lean projects received on 2026-12-12 against the
+    41 statements Levent Alpöge published on 2026-12-07, covering abc, Vojta, effective Mordell,
+    the extended Riemann hypothesis and others. All 41 statements pass every finished check:
+    each matches the published statement, depends only on Lean's three standard axioms, and
+    is accepted by Lean's kernel, though some checkers hit step or recursion limits without
+    rejecting anything. The page says the checks do not settle whether the statements say
+    what is intended.
+  why: >-
+    Machine-checked proofs of major number theory conjectures now exist in public, but reviewers
+    still have to confirm the formal statements match the mathematics.
+  background: >-
+    Lean is a proof assistant whose small trusted kernel rechecks every proof step, so a proof
+    that compiles and uses only the standard axioms is correct relative to its formal statement.
+    The open risk is statement fidelity: a definition that subtly differs from the intended
+    one can make a hard theorem trivial. Alpöge announced Claude-assisted proofs of abc, Vojta
+    and effective Mordell on 2026-12-08 without releasing them, and OpenAI posted its own
+    abc and extended Riemann hypothesis preprints on 2026-12-12.
+  comments: >-
+    A second Hacker News thread (28 points, 22 comments) shows the archive uses randomly generated
+    names such as w682678 for every non-Mathlib definition and file. Commenters quote Alpöge
+    saying the programmatic renaming let him release quickly, and others call it a barrier
+    to human understanding. The main thread drew 86 points and 63 comments.
+  event: alpoge-claude-lean-proofs-mit-verification
+  sources:
+  - label: primary
+    url: https://math.mit.edu/~drew/alpoge-anon-claude/index.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50899093
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50897003
+- title: >-
+    OpenAI says it will not pursue full recursive self-improvement and renames its RSI team
+    Research Intelligence
+  section: AI
+  category: AI
+  blurb: >-
+    OpenAI's head of alignment says humans must review AI research before it is scaled, and
+    safety case owners must sign attestations.
+  summary: >-
+    In a 2026-12-14 post, OpenAI head of alignment Kai Chen says the company is not pursuing
+    full recursive self-improvement, defined as AI systems designing, training and using successor
+    models without humans deciding which results to adopt. Before a method enters large-scale
+    training, a human research owner must present the evidence and answer expert questions,
+    and workload owners sign an attestation that they understand their safety case. OpenAI
+    renames its RSI team Research Intelligence and plans quantitative metrics of researchers'
+    understanding of AI-assisted research.
+  why: >-
+    A frontier lab now states a concrete human review gate on AI-driven research, which other
+    labs and regulators can hold it to.
+  background: >-
+    Recursive self-improvement is the scenario where AI systems improve the process that builds
+    the next AI system, so capability gains compound without human pacing. Labs already automate
+    experiments and synthetic data generation, which OpenAI says does not by itself count
+    as full RSI.
+  event: openai-no-full-recursive-self-improvement
+  sources:
+  - label: primary
+    url: https://openai.com/index/preserving-human-understanding
+- title: >-
+    Claude Agent SDK for Python 0.2.194 waits for background subagents and routes unchecked
+    auto mode calls to the user
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A new option keeps receive_response() reading until background subagents finish, so their
+    results are no longer lost on disconnect.
+  summary: >-
+    The wait_for_background_agents option keeps receive_response() reading after a ResultMessage
+    while background subagents run, and the SDK now warns when it must stop a CLI that is
+    still running. The ask_when_auto_mode_cannot_check option sends tool calls to can_use_tool,
+    with context.auto_mode_unchecked set, when auto mode cannot reach its safety check instead
+    of refusing them. The release fixes a ClosedResourceError on disconnect and bundles Claude
+    CLI 2.1.347.
+  why: >-
+    Agent SDK apps that start background subagents should enable the new option or they can
+    silently drop that work at disconnect.
+  event: claude-agent-sdk-python-0-2-194
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.194
+- title: >-
+    GitHub package firewall now checks PyPI installs against enterprise policy, including
+    minimum package age
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Teams can point Python installs at a firewall endpoint that blocks malware, severe vulnerabilities,
+    new packages and attestation downgrades.
+  summary: >-
+    GitHub's package firewall, which covered only npm, now checks Python packages pulled from
+    PyPI through an enterprise endpoint. Policies can block packages with malware advisories,
+    vulnerabilities at or above a chosen severity, packages younger than a minimum age, and
+    attestation downgrades, with admin-managed exceptions. The feature is in public preview
+    for GitHub Enterprise Cloud and free during the preview.
+  why: >-
+    Python dependency installs can now get the same malware and package-age gates that npm
+    users had, without a separate proxy.
+  event: github-package-firewall-pypi
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/
+- title: >-
+    tracing-subscriber 0.3.24 records error sources in JSON and skips EnvFilter's lock without
+    dynamic directives
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Rust tracing subscriber now writes error source chains into JSON log fields and avoids
+    a lock in EnvFilter span callbacks.
+  summary: >-
+    tracing-subscriber 0.3.24, released 2026-12-14, records error sources in JSON fields and
+    skips the RwLock in EnvFilter span callbacks when no dynamic directives are configured.
+    It raises the MSRV to 1.71, formats the default timestamp without write!, and propagates
+    on_register_dispatch for Option and Vec layers.
+  why: >-
+    Services logging JSON through tracing get full error chains, and EnvFilter users with
+    static directives avoid lock traffic per span.
+  event: tracing-subscriber-0-3-24-release
+  sources:
+  - label: primary
+    url: https://github.com/tokio-rs/tracing/releases/tag/tracing-subscriber-0.3.24
+- title: >-
+    Cloudflare Programmable Flow Protection reaches GA and open-sources pfp-verifier, its
+    eBPF program checker
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Magic Transit customers filter custom UDP protocols with C programs compiled to eBPF,
+    checked by a verifier they can now run locally.
+  summary: >-
+    Programmable Flow Protection is generally available for Magic Transit, running customer
+    C programs compiled to eBPF in user space to pass or drop each ingress UDP packet, and
+    it fails open if a program cannot run. Cloudflare published pfp-verifier and the headers
+    under Apache 2.0 on crates.io, built on the PREVAIL abstract interpretation verifier,
+    so customers can run the same upload check locally. Cloudflare measured 96% of executions
+    under 32 microseconds and 99% under 64 microseconds, and added a PCAP debug endpoint that
+    annotates each packet with its verdict.
+  why: >-
+    Operators of custom UDP protocols can push protocol-aware DDoS filtering to the edge and
+    verify programs in CI before upload.
+  background: >-
+    eBPF verifiers prove before execution that a program only touches permitted memory, always
+    terminates and returns a valid result. PREVAIL does this with abstract interpretation,
+    tracking the possible values of each register across every path rather than running sample
+    inputs.
+  event: cloudflare-programmable-flow-protection-ga
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/programmable-flow-protection-ga/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50900996
+- title: >-
+    Google Dataflow replaces per-bundle shuffle RPCs with long-lived streams and sub-shards
+    state commits
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Streaming Engine now sends all bundles between two workers over one stream and splits
+    commit queues so a hot key stalls only its shard.
+  summary: >-
+    Dataflow Streaming Engine used to open one RPC per bundle between backend workers, and
+    overloaded receivers rejected bundles that senders retried, wasting CPU and spiking memory.
+    It now uses one long-lived bidirectional stream per worker pair and stage pair, with flow
+    control, ordered delivery and out-of-order acknowledgment. State commits for a key range
+    are split into sub-shards, 16 in the example, so a slow or hot key delays only its own
+    sub-shard, which lowers p90 and higher latency but leaves maximum latency unchanged.
+  why: >-
+    The design shows two reusable fixes for streaming systems: stream-level backpressure instead
+    of reject-and-retry, and sub-sharded commit queues against head-of-line blocking.
+  background: >-
+    In Apache Beam, a shuffle routes all events with the same key to one worker for grouping
+    or stateful processing, and Dataflow enforces exactly-once processing there by committing
+    state and message IDs together. Head-of-line blocking occurs when one slow item in a queue
+    delays every item behind it.
+  event: dataflow-streaming-shuffle-rebuild
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/products/data-analytics/how-dataflow-streaming-engine-rebuilt-shuffle-and-state-commits/
+- title: >-
+    Meta tests code against privacy requirements with an AI pipeline and a skeptic agent,
+    reaching 76% true positives
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A five-stage pipeline makes privacy requirements testable, hunts failure modes in code,
+    and has a skeptic agent try to disprove each finding.
+  summary: >-
+    Meta's experimental pipeline turns privacy requirements into testable ones, maps the controls
+    that implement them, enumerates failure modes from past issues, searches the codebase
+    for them, and vets findings. An independent skeptic agent with the same information tries
+    to disprove each finding by checking other controls, reachability and test-user behavior
+    before human review. After months of iteration the tool reached a 76% true-positive rate,
+    and Meta says making requirements testable was the hardest stage.
+  why: >-
+    Teams building AI code audits can copy the skeptic-agent vetting step and the published
+    prompts to cut false positives before humans review.
+  event: meta-ai-privacy-vulnerability-discovery
+  sources:
+  - label: primary
+    url: https://engineering.fb.com/2026/12/14/security/exploring-ai-assisted-privacy-vulnerability-discovery/
+- title: >-
+    Awide Polar removes spinlocks from the PolarDB replica read path with a seqlock and atomic
+    LSNs
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Every buffer read on a shared-storage replica checked redo state under spinlocks, and
+    Awide replaced them with a seqlock and atomics.
+  summary: >-
+    On PolarDB read-only replicas, every backend replays WAL lazily per page, so each buffer
+    read consults the replay position, RedoRecPtr and the primary's consistent LSN, which
+    upstream guarded with spinlocks. Awide publishes the replay LSN and timeline pair through
+    a seqlock with atomic fields and read barriers, and makes RedoRecPtr and the consistent
+    LSN plain atomics. The post argues a compare-then-write without CAS is safe for the consistent
+    LSN because an earlier value only causes extra redo.
+  why: >-
+    The post is a worked example of replacing a hot single-writer spinlock with a seqlock
+    without tearing a multi-field value.
+  background: >-
+    A seqlock lets one writer bump a counter to odd before an update and back to even after,
+    while readers retry if the counter changed during their read, so reads never block. PolarDB
+    is a Postgres fork where one read-write node and several read-only nodes share storage.
+    An LSN paired with a timeline ID identifies a WAL position.
+  event: awide-polar-logindex-part-2-lock-removal
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Hr
+- title: >-
+    Oxide's RFD 801 says no code goes to review unread by a human and bans pasted LLM review
+    comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Bryan Cantrill's review guidance says no code goes up for review unread by a human, and
+    LLM review comments must be rewritten by the reviewer.
+  summary: >-
+    RFD 801 by Bryan Cantrill ranks review values as responsibility, teamwork, rigor, empathy
+    and versatility, and calls self-review the most important review, stating that no code
+    may go up for review that no human has read. It names pasted LLM review comments, LLM-written
+    code comments and LLM-written responses to review as anti-patterns, and warns that LLM-generated
+    code verified by LLM-generated tests can be performative rigor. The Hacker News thread
+    drew 321 points and 95 comments.
+  why: >-
+    It is a concrete, citable review policy for teams deciding how far LLM output can enter
+    the review loop.
+  event: oxide-rfd-801-technical-review
+  sources:
+  - label: primary
+    url: https://rfd.shared.oxide.computer/rfd/0801
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50895419
+- title: >-
+    keytremor reads 87.9% of typed characters from a MacBook's motion sensor, which apps read
+    without permission
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An open implementation of the BRUTUS attack trains a CNN on accelerometer and gyroscope
+    spikes read at 800 Hz without any macOS prompt.
+  summary: >-
+    keytremor shows that on macOS 26 any app can read the Apple Silicon MacBook accelerometer
+    and gyroscope at 800 Hz with no prompt, and a small residual CNN recovers 87.9% of characters
+    on held-out sessions using both sensors, against 55.4% with the accelerometer alone. Key
+    timing can come from the HIDIdleTime registry value, which caught 99.7% of presses within
+    3 ms, also without permission. Results come from one typist on one MacBook Air M5, and
+    the repo ships a sensor-reader listing tool and an experimental haptic jammer. The Hacker
+    News thread drew 278 points and 79 comments.
+  why: >-
+    Any process running as the user, including a package dependency, can infer keystrokes
+    on a MacBook without tripping a privacy prompt.
+  event: keytremor-macbook-motion-sensor-keystrokes
+  sources:
+  - label: primary
+    url: https://github.com/ds-kimi/keytremor
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50896804
