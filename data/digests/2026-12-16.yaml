@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T08:10Z
+updated: 2026-12-16T12:42Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -367,27 +367,6 @@ stories:
     url: https://blog.github.com/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/
   thread: f-0264
 - title: >-
-    GitHub Noodles previews shared workspaces for decisions, prototypes and checklists, with
-    an MCP plugin for agents
-  section: Developer tools
-  category: Dev tools
-  blurb: >-
-    GitHub Noodles previews shared workspaces where people and coding agents keep decisions,
-    pages, prototypes and checklists beside repos.
-  summary: >-
-    A noodle holds Markdown pages with inline comments, clickable HTML prototypes, whiteboards,
-    checklists that become issues, and decisions recorded with an owner, deadline and reasoning.
-    Local coding agents connect through a Noodles plugin with an MCP server, tools and skills
-    to read the workspace, pick up tasks and post progress. Access is by invitation through
-    a waitlist.
-  why: >-
-    GitHub is adding a planning layer above issues and PRs that agents can read directly,
-    which shifts where specs for agent work may live.
-  event: github-noodles-technical-preview
-  sources:
-  - label: primary
-    url: https://blog.github.com/changelog/2026-12-15-github-noodles-in-technical-preview/
-- title: >-
     Copilot cloud agent sessions gain a file browser, a terminal, private port forwarding
     and Tailscale network access
   section: Developer tools
@@ -434,6 +413,34 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/
 - title: >-
+    mise 2026.12.10 adds experimental task sharding across CI jobs, remote runs over SSH and
+    a built-in task shell
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise can now split a task across CI jobs, run it on another host over SSH, and run sh-style
+    scripts on Windows without bash.
+  summary: >-
+    mise run --shard K/N deals a task's matching files out to CI jobs in a stable sorted order,
+    and mise run --on host copies the task's sources, config and mise.lock to a machine over
+    SSH, runs it there and copies declared outputs back. A shell = "mise" option runs task
+    scripts through deno_task_shell on every platform, and a per-task enable_tools setting
+    keeps unused tools off PATH and out of the cache key. The binary now ships a built-in
+    mise skill with its full docs, and two security fixes extend extract_max_ratio to vfox,
+    conda and OCI layers and stop sending a GitHub OAuth token to other GitHub hosts.
+  why: >-
+    Teams using mise as a task runner can shard test suites in CI and offload builds to a
+    remote box without extra tooling, and agents get version-matched mise docs locally.
+  background: >-
+    mise manages tool versions, environment variables and project tasks from one mise.toml.
+    Its tasks declare sources and outputs, which mise uses to skip fresh tasks and to key
+    an artifact cache. Sharding and remote execution build on those declarations: the file
+    list decides each shard's slice and what gets shipped to the remote host.
+  event: mise-2026-12-10-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.10
+- title: >-
     tonic 0.14.11's TLS server stops installing a process-wide rustls crypto provider
   section: Languages and runtimes
   category: Languages
@@ -474,6 +481,35 @@ stories:
   sources:
   - label: primary
     url: https://blog.jetbrains.com/kotlin/2026/12/introducing-kotlin-long-term-security-support/
+- title: >-
+    Endive's Redline runs Wasm on the JVM at 73% to 81% of Wasmtime's speed from machine code
+    shipped in a plain JAR
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Endive's Redline compiles Wasm to machine code with Cranelift at build time and ships
+    it in a plain JAR, running near Wasmtime speed.
+  summary: >-
+    Redline compiles Cranelift itself to Wasm, runs it inside the Maven build, and stores
+    machine code for Linux, macOS and Windows on x86_64 and aarch64 as JAR resources, loaded
+    at runtime through the Panama FFM API on Java 25 or jffi on Java 11, with JVM bytecode
+    as a fallback. On 11 longer Sightglass benchmarks run on GitHub-hosted runners it reached
+    73% to 81% of Wasmtime's speed, slightly ahead of wazero, and the gap comes partly from
+    explicit bounds checks and interrupt checks. JRuby 10.1.3.0 already ships the Prism parser
+    compiled this way.
+  why: >-
+    JVM teams can ship native-speed C or Rust code as one JAR with no JNI, no per-platform
+    shared library, and traps that surface as Java exceptions instead of crashing the JVM.
+  background: >-
+    Endive normally translates each Wasm function into a JVM method and lets HotSpot JIT it,
+    but HotSpot by default never compiles methods over 8,000 bytes of bytecode and every method
+    starts interpreted. Cranelift is the code generator inside Wasmtime. Redline is experimental
+    and supports only linear-memory modules, so Wasm GC, SIMD and exception handling modules
+    still run as bytecode.
+  event: endive-redline-cranelift-native-wasm-jvm
+  sources:
+  - label: primary
+    url: https://foojay.io/today/redline-wasmtime-slipstream/
 - title: >-
     Debian sets forky freeze milestones: transition freeze on 2027-03-15 and hard freeze on
     2027-05-15
@@ -527,6 +563,28 @@ stories:
     url: https://docs.fly.io/sprites/sprites-2/overview
   - label: discussion
     url: https://news.ycombinator.com/item?id=50906969
+- title: >-
+    ClickHouse Cloud makes horizontal autoscaling GA, adding replicas in a median 2.2 minutes
+    against 8.6 for resizing
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    ClickHouse Cloud now adds and removes fixed-size replicas with load, bringing capacity
+    online in a median 2.2 minutes instead of 8.6.
+  summary: >-
+    Users pick a replica size and a minimum and maximum count, and the autoscaler sizes the
+    count from CPU, concurrent queries and memory pressure over a short and a long window,
+    scaling out on any one signal but in only when all three agree. It skips memory-based
+    scale-out when one query uses 80% or more of a replica's memory, since more replicas cannot
+    help that query. Across production services the median time to add capacity was 2.2 minutes
+    horizontally and 8.6 minutes vertically.
+  why: >-
+    Bursty dashboard workloads can scale faster without full replica replacement, but clients
+    need a connection lifetime near 30 seconds or new replicas sit idle.
+  event: clickhouse-cloud-horizontal-autoscaling-ga
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/horizontal-autoscaling-in-clickhouse-cloud
 - title: >-
     ClickHouse makes Kafka ClickPipes exactly-once by recording offset blocks and replaying
     identical inserts
@@ -690,6 +748,29 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=ecsVhk-drBM
+- title: >-
+    Tracetoon builds PR descriptions from agent traces and cuts PR token cost 31% to 41% with
+    a graph evidence brief
+  section: Talks
+  category: Video
+  blurb: >-
+    Tracetoon writes PR descriptions from recorded agent traces, and a graph-built evidence
+    brief cut PR cost 31% to 41% with cheaper reviewers.
+  summary: >-
+    Stephen and Cassandra Chin show Tracetoon pulling Claude and Codex session logs scoped
+    to a branch, drafting a PR description, and looping through a reviewer agent that catches
+    overstated test claims and wrong ordering of checks. A deterministic graph step built
+    on their new embedded Rust database Relate groups edits, rationale and test receipts into
+    a compact brief, which let them pair a Sonnet-class writer with two parallel Haiku-class
+    reviewers for accuracy and completeness. Across 20 PRs they report a small quality gain
+    and cost cuts of about 31% to 41% across Claude and Codex.
+  why: >-
+    Building a deterministic evidence brief from logs, instead of asking the coding agent
+    to recall its compacted context, lets cheap models review PR claims reliably.
+  event: tracetoon-agent-trace-pr-descriptions-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=8DEN90VhnRo
 - title: >-
     Stephen Toub's agents ported GitHub Copilot's runtime to 832,000 lines of Rust in 128
     PRs for $120,000 in tokens
