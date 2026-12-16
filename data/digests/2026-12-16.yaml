@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T06:43Z
+updated: 2026-12-16T08:10Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -133,6 +133,48 @@ stories:
   sources:
   - label: primary
     url: https://www.aikido.dev/blog/redis-github-accounts-compromised
+- title: >-
+    Preprint claims elliptic curve discrete logs in L[1/2, √12] time on one tape, with no
+    practical crossover yet
+  section: Top stories
+  category: Paper
+  blurb: >-
+    A mostly Codex-written preprint gives a subexponential ECDLP algorithm. No human has checked
+    it, and its constant spares real curves for now.
+  summary: >-
+    Kaiyi Zhang of Tsinghua University posted a 37-page preprint on 2026-12-16 with two theorems.
+    Theorem 1.1 bounds elliptic curve discrete logarithms in L_q[1/2, c] time for some absolute
+    c, backed by an earlier Lean 4 proof of the complete machine. Theorem 1.2 gives L_q[1/2,
+    √12] on a single deterministic tape with only a paper proof and partial Lean checks. The
+    README says OpenAI Codex contributed substantially to the algorithm, proofs and writing,
+    and that no part has been both checked and understood by a human.
+  why: >-
+    Elliptic curve key lifetimes now rest partly on whether this new attack path can lower
+    its constant, which strengthens the case for scheduling post-quantum and larger-curve
+    migrations.
+  background: >-
+    L-notation measures how hard a problem grows with the field size q: L_q[α, c] is roughly
+    exp(c (ln q)^α (ln ln q)^(1-α)), so α = 1 is fully exponential and α below 1 is subexponential.
+    Generic attacks such as Pollard's rho take about the square root of the group size, and
+    no subexponential attack on general elliptic curves was known before, which is why 256-bit
+    curves were treated as safe. RSA factoring already falls to subexponential methods, which
+    is why RSA keys are much longer than ECC keys. A subexponential preprint for ECDLP appeared
+    on 2026-12-12, and this one proves an explicit constant.
+  followup: >-
+    Independent review of the √12 proof and any lower constant for specific curve families.
+  comments: >-
+    The Hacker News thread drew 73 points and 18 comments. Thomas Ptacek writes that c = √12
+    puts the crossover with rho beyond any plausible compute. He adds that the method is neither
+    index calculus nor a transfer to another group, so nobody is confident √12 is the floor,
+    and that curves with j-invariant 0 such as secp256k1 reportedly reach √6. One commenter
+    says the Lean checks run, and another notes that the author's former supervisor, an ex-IACR
+    editorial board member, shared the paper.
+  event: zhang-ecdlp-l-half-sqrt12-preprint
+  sources:
+  - label: primary
+    url: https://github.com/kzoacn/math/tree/main/preprints/Elliptic-Curve-Discrete-Logarithms-in-L-half-Time-December-16-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50914594
 - title: >-
     shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
     root via AccountsService
@@ -372,6 +414,26 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-new-ways-to-build-and-test-with-copilot-in-the-cloud/
 - title: >-
+    GitHub Copilot cloud sessions gain computer use, driving desktop apps and a browser in
+    the sandbox
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Copilot can now run, click through and debug apps inside its cloud sandbox, then share
+    screenshots and videos of what it did for review.
+  summary: >-
+    GitHub says Copilot can now interact with desktop applications and the preinstalled web
+    browser in its cloud sandbox to run, test and debug apps. It can attach screenshots and
+    videos of those interactions. The feature works wherever cloud sessions run: the Copilot
+    app, VS Code, github.com and GitHub Mobile.
+  why: >-
+    UI changes made by a cloud agent can now arrive with visual evidence, so reviewers can
+    check them without a local setup.
+  event: github-copilot-computer-use-cloud-sessions
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/
+- title: >-
     tonic 0.14.11's TLS server stops installing a process-wide rustls crypto provider
   section: Languages and runtimes
   category: Languages
@@ -391,6 +453,27 @@ stories:
   sources:
   - label: primary
     url: https://github.com/grpc/grpc-rust/releases/tag/tonic-v0.14.11
+- title: >-
+    JetBrains launches Kotlin LTS, a paid subscription that backports security fixes to older
+    Kotlin stacks
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Teams that cannot upgrade can pay JetBrains for security patches to the Kotlin compiler,
+    kotlinx, Ktor, Exposed and Compose Multiplatform.
+  summary: >-
+    Kotlin Long-Term Security Support delivers targeted security backports through a subscriber-only
+    repository as compatible patch releases, such as 2.2.20 to 2.2.21. Covered components,
+    versions and support periods are agreed per customer after a free stack assessment. Free
+    public support stays in place, with an 18-month security window for the JVM standard library
+    from Kotlin 2.4 on.
+  why: >-
+    Kotlin and Ktor users now have a paid alternative to upgrading when a CVE lands in an
+    older release line, and a defined 18-month free window for the standard library.
+  event: kotlin-long-term-security-support
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/kotlin/2026/12/introducing-kotlin-long-term-security-support/
 - title: >-
     Debian sets forky freeze milestones: transition freeze on 2027-03-15 and hard freeze on
     2027-05-15
@@ -712,3 +795,32 @@ stories:
     url: https://news.ycombinator.com/item?id=50908326
   - label: discussion
     url: https://news.ycombinator.com/item?id=50911359
+- title: >-
+    Open Intelligence Foundation letter urging Congress to reject the TRACE Act draws 716
+    HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A petition against ID checks for downloading foreign-origin AI models tops Hacker News,
+    and the thread argues over open weights and cyber risk.
+  summary: >-
+    The Open Intelligence Foundation asks Congress to reject the TRACE Act (H.R. 11301) in
+    its current form. The bill would make platforms record the identity of anyone who uploads
+    or downloads designated foreign-origin AI models and their derivatives. The letter cites
+    court rulings that treat code as speech. The Hacker News thread reached 716 points and
+    252 comments.
+  why: >-
+    The TRACE Act would put identity checks on model hubs and mirrors that engineers use to
+    pull open weights.
+  comments: >-
+    Much of the thread turns into a debate on symbolic versus neural AI. On policy, one commenter
+    argues that open models six months behind frontier cyber capability may help attackers
+    more than defenders. Others answer that US restrictions would not stop use abroad, and
+    that public evidence of AI breaking deployed cryptography is still missing. Several readers
+    report the signing form failing.
+  event: oif-protect-open-models-trace-act-letter
+  sources:
+  - label: primary
+    url: https://openintelligence.foundation/protect-open-models/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50913048
