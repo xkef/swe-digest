@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T01:29Z
+updated: 2026-12-16T04:31Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -36,6 +36,41 @@ stories:
     url: https://www.stepsecurity.io/blog/bex-co-bex-compromise
   - label: discussion
     url: https://socket.dev/blog/bex-compromise?utm_medium=feed
+- title: >-
+    Argo CD 3.6.7, 3.5.13 and 3.4.19 fix two critical repo-server command execution flaws
+  section: Top stories
+  category: Security
+  blurb: >-
+    Argo CD 3.6.7, 3.5.13 and 3.4.19 close two critical flaws that let a Git repo or read-only
+    user run commands on the repo-server.
+  summary: >-
+    GHSA-32j2-vqvw-hj3m (CVSS 9.9) lets a repository commit symlinks into the clone's .git
+    directory, so the repo-server or commit-server overwrites HEAD, reads a committed Git
+    config as a bare repository and runs its command on the next fetch. GHSA-43vj-mr2c-f2gw
+    (CVSS 9.9) lets a user with applications,get on one Kustomize Application set a Helm releaseName
+    of --post-renderer=/bin/sh when --enable-helm is on, running commands during manifest
+    generation. The same releases also escape the status badge SVG against stored XSS, stop
+    forwarding client-supplied Argo CD headers to proxy extensions and refuse implicit bare
+    repositories.
+  why: >-
+    Anyone running Argo CD should upgrade now or set safe.bareRepository to explicit in the
+    repo-server Git config and drop Kustomize --enable-helm until patched.
+  background: >-
+    The Argo CD repo-server clones every tracked repository and renders manifests with Helm,
+    Kustomize or Jsonnet, so it holds repository credentials and, in standard manifests, the
+    Redis password in its environment. Git treats a directory with a HEAD file and config
+    as a bare repository and honors settings in that config, which is why the safe.bareRepository=explicit
+    option exists. The Kustomize Helm integration was already hardened in October for a related
+    chartHome flaw.
+  event: argo-cd-december-2026-repo-server-rce
+  major: critical flaw in the owner's stack
+  sources:
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/security/advisories/GHSA-32j2-vqvw-hj3m
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/security/advisories/GHSA-43vj-mr2c-f2gw
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.7
 - title: >-
     shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
     root via AccountsService
@@ -89,6 +124,32 @@ stories:
     url: https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50911482
+- title: >-
+    Snap speeds GRPO recommendation RL 2.68x on the same H100 node with shared prefixes and
+    a Ray scheduling fix
+  section: AI
+  category: AI
+  blurb: >-
+    Snap cut a GRPO step from 53.4 s to 19.9 s on one 8-GPU H100 node by sharing prompt prefixes
+    and moving work off the Ray head pod.
+  summary: >-
+    Snap post-trains Qwen3-0.6B with GRPO in veRL to emit three-token semantic IDs from about
+    800-token watch histories, so over 99% of each of 32 candidate sequences is shared. veRL's
+    PrefixGrouper with a 256 micro-batch cut the training phase 5.1x, and setting num-cpus
+    to 0 on the throttled Ray head pod halved rollout time. Projected 500-step runs drop from
+    59.3 to 22.1 GPU-hours, though Snap says the benchmark does not show equal recommendation
+    quality.
+  why: >-
+    RL workloads with long prompts and tiny outputs waste most compute under chatbot-tuned
+    defaults, and profiling CPU orchestration can beat adding GPUs.
+  background: >-
+    GRPO scores a group of sampled outputs for the same prompt against each other instead
+    of training a separate value model. Each step alternates rollout, where an inference engine
+    such as vLLM generates candidates, and a training update on the same GPUs.
+  event: snap-recommendation-rl-gke-speedup
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/products/media-entertainment/same-gpus-27x-faster-how-snap-accelerated-recommendation-rl-with-gke/
 - title: >-
     apple/container 1.8.0 fixes eight advisories, mostly in EXT4 image handling, and defaults
     volumes to ordered journaling
@@ -157,6 +218,91 @@ stories:
   sources:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-agent-merge-in-the-cloud-adds-review-fixes-and-easier-rollout-at-scale/
+- title: >-
+    APM 0.42.0 adds APM_POLICY_SOURCE, an explicit-targets audit rule and consent before update
+    scripts
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    APM 0.42.0 lets APM_POLICY_SOURCE choose the policy, adds a require_explicit_targets audit
+    check and asks before running update scripts.
+  summary: >-
+    APM_POLICY_SOURCE now selects a policy source instead of Git-remote discovery, and manifest.require_explicit_targets
+    is enforced by apm audit --ci, which also attributes violations to their source policies.
+    Pre-update and pre-install scripts run only after consent, outdated, deps list and update
+    gain --format json, and agents can deploy to .gemini/agents. Install no longer adds a
+    .gitattributes block to an existing project unasked.
+  why: >-
+    Teams enforcing agent config policy in CI can pin the policy source explicitly and require
+    declared targets.
+  event: apm-0-42-0-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v0.42.0
+- title: >-
+    Copilot code review makes Adaptive and Max effort GA, and Adaptive becomes the default
+    on 2027-01-14
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Copilot code review makes Adaptive and Max effort GA, with Max averaging $10 per review,
+    and turns Adaptive into the default on 2027-01-14.
+  summary: >-
+    Adaptive picks Lite, Balanced or Max per pull request by complexity and risk, and Max
+    runs independent passes across models from different providers and reconciles them. GitHub
+    estimates average review cost at $0.25 for Lite, $1.50 for Balanced and $10 for Max, and
+    settings saved during preview now apply even where preview features were off. Secret Protection
+    AI Scan, dependency vulnerability and license checks also reach GA, all off by default.
+  why: >-
+    Organizations without an explicit effort setting will see Adaptive choose Max on some
+    PRs from 2027-01-14 unless they cap maximum effort.
+  followup: '2027-01-14: built-in default review effort changes from Balanced to Adaptive.'
+  event: copilot-code-review-adaptive-max-ga
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/
+  thread: f-0264
+- title: >-
+    GitHub Noodles previews shared workspaces for decisions, prototypes and checklists, with
+    an MCP plugin for agents
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    GitHub Noodles previews shared workspaces where people and coding agents keep decisions,
+    pages, prototypes and checklists beside repos.
+  summary: >-
+    A noodle holds Markdown pages with inline comments, clickable HTML prototypes, whiteboards,
+    checklists that become issues, and decisions recorded with an owner, deadline and reasoning.
+    Local coding agents connect through a Noodles plugin with an MCP server, tools and skills
+    to read the workspace, pick up tasks and post progress. Access is by invitation through
+    a waitlist.
+  why: >-
+    GitHub is adding a planning layer above issues and PRs that agents can read directly,
+    which shifts where specs for agent work may live.
+  event: github-noodles-technical-preview
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-github-noodles-in-technical-preview/
+- title: >-
+    tonic 0.14.11's TLS server stops installing a process-wide rustls crypto provider
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    tonic's TLS server no longer installs a process-wide rustls crypto provider as a side
+    effect, which can break other rustls code at startup.
+  summary: >-
+    tonic 0.14.11 drops the rustls APIs deprecated in 0.23.49, and its server now picks a
+    provider like the client does: the installed process default, else the one chosen by the
+    tls-ring or tls-aws-lc feature. Starting a TLS server no longer installs that provider
+    as the global default, and a panic when both features are enabled without a default is
+    fixed.
+  why: >-
+    Services that relied on tonic setting the rustls default must call install_default on
+    a provider at startup before upgrading.
+  event: tonic-0-14-11-release
+  sources:
+  - label: primary
+    url: https://github.com/grpc/grpc-rust/releases/tag/tonic-v0.14.11
 - title: >-
     Debian sets forky freeze milestones: transition freeze on 2027-03-15 and hard freeze on
     2027-05-15
@@ -264,6 +410,34 @@ stories:
   - label: primary
     url: https://vercel.com/blog/how-we-make-vercel-flags-fast
 - title: >-
+    Figma moves Make into Linux sandboxes and µgit, a stateless S3-backed Git server using
+    conditional writes
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Figma moved Make builds into Linux sandboxes and code into µgit, a stateless S3-backed
+    Git server that orders pushes with conditional writes.
+  summary: >-
+    Figma replaced in-browser esbuild with hosted sandboxes running Vite, then generalized
+    them into Agent Sandbox for evals and agents. Source moved out of the scenegraph into
+    µgit, which stores packfiles in S3 plus a per-repo record of refs and packs, uploads each
+    push's pack first and publishes refs with one conditional S3 write that fails if another
+    writer moved the record. Projects now declare run steps in .figma/make scripts, with tools
+    installed by mise, and old Makes were migrated by rebuilding up to 100 saved versions
+    as Git commits.
+  why: >-
+    It shows a workable design for a horizontally scaled Git server on object storage, relevant
+    to anyone building a forge or agent sandbox fleet.
+  background: >-
+    A Git packfile bundles compressed objects, and a server mainly has to store packs, track
+    which refs point where, and update refs atomically. S3 conditional writes let a client
+    replace an object only if it still matches the version it read, a compare-and-swap that
+    avoids a separate lock service.
+  event: figma-make-code-platform-ugit
+  sources:
+  - label: primary
+    url: https://www.figma.com/blog/how-we-brought-code-to-the-figma-platform/
+- title: >-
     PostHog's self-driving agents keep review, validation and fixes in separate isolated agents
     across vendors
   section: Talks
@@ -365,3 +539,30 @@ stories:
     url: https://jo3-l.dev/posts/chonky-sdk/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50906767
+- title: >-
+    openpilot 1.0 drives steering, gas and brakes from one end-to-end model, drawing 677 HN
+    points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    comma's openpilot 1.0 drives steering, gas and brakes from one end-to-end model trained
+    on 10 million minutes of human driving.
+  summary: >-
+    comma says openpilot 1.0 is its first release where one driving model controls lateral
+    and longitudinal control, after steering in 2021 and beta acceleration in 2022, and adds
+    always-on sleep detection. It supports 335 cars from 26 brands. The Hacker News thread
+    reached 677 points and 257 comments.
+  why: >-
+    It is a shipped open-source end-to-end driving policy that practitioners can fork and
+    audit, unlike closed driver-assist stacks.
+  comments: >-
+    Long-time users describe it as strong adaptive cruise and lane centering that needs constant
+    attention, with one reporting a single lane departure in 35,000 miles. Complaints focus
+    on oversensitive driver monitoring, which a comma developer asked to see logs for, and
+    one commenter cites an NHTSA investigation document listing crashes.
+  event: openpilot-1-0-release
+  sources:
+  - label: primary
+    url: https://blog.comma.ai/openpilot1.0/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50909348
