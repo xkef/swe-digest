@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T12:42Z
+updated: 2026-12-16T16:14Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -254,6 +254,65 @@ stories:
   sources:
   - label: primary
     url: https://cloud.google.com/blog/products/media-entertainment/same-gpus-27x-faster-how-snap-accelerated-recommendation-rl-with-gke/
+- title: >-
+    Google releases Gemini Titanium, a cyber defense model limited to vetted partners in a
+    new Fairwind Beacon tier
+  section: AI
+  category: AI
+  blurb: >-
+    Google's new security model found 140 unknown Chromium bugs and is open only to vetted
+    defenders, critical infrastructure and governments.
+  summary: >-
+    Google introduced Gemini Titanium on 2026-12-16, a cybersecurity model available only
+    to approved partners through Fairwind Beacon, a stricter tier of its Fairwind program.
+    Google says Chrome's team found 140 previously unknown vulnerabilities with it through
+    CodeMender, and five outside research groups reported more than 100 zero-days after 48
+    hours of access. It reports 92.2% pass@1 on SEC-bench Pro and 63.5% Chrome arbitrary code
+    execution on ExploitBench PLUS.
+  why: >-
+    Frontier exploit and patching capability now ships behind tiered vetting, so defenders
+    without partner status get the general Fairwind models, not Titanium.
+  background: >-
+    Labs have started gating their strongest offensive security models behind trusted access
+    programs because the same skills that find and patch bugs also write exploits. Earlier
+    this month OpenAI described GPT-6 Cyber steering a live nginx exploit, and Anthropic and
+    OpenAI disclosed cryptanalysis results from unreleased models. Fairwind is Google's program
+    for vetted defenders, and Beacon adds stricter eligibility on top.
+  event: gemini-titanium-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50921547
+- title: >-
+    Hugging Face tokenizers 1.0 encodes up to 50x faster than 0.23 with SIMD pre-tokenization
+    and perfect hashing
+  section: AI
+  category: AI
+  blurb: >-
+    A regex-free SIMD splitter and perfect-hash vocabularies keep 99.99% of token ids identical,
+    but transformers still depends on 0.23.
+  summary: >-
+    tokenizers 1.0.0 replaces the regex pre-tokenizer with bitcannon, a SIMD splitter that
+    classifies 64 bytes at a time into bitstreams, and stores vocabularies and merges in PtrHash
+    perfect-hash tables. Hugging Face reports up to 50x faster encoding than 0.23, 2.7x less
+    memory for Llama 3's tokenizer, and identical ids in 99.99% of encodes across 3,611 Hub
+    tokenizers. It adds WebAssembly bindings but has no training API, windowing or byte offsets
+    yet, so transformers stays on 0.23.
+  why: >-
+    Rust and Python services that tokenize at volume can cut CPU and memory, but anything
+    relying on offsets, training or BERT-style rare-script output must check the gaps first.
+  background: >-
+    Pre-tokenization splits text into word-like pieces before byte pair encoding merges them
+    into token ids, and most LLM tokenizers express it as a regex inherited from GPT-2 or
+    tiktoken patterns. A perfect hash function maps a fixed key set to distinct slots with
+    no collisions, so a lookup is one hash and one comparison. Parabix-style bitstream parsing
+    evaluates character classes with bitwise operations across a whole machine word instead
+    of a per-character state machine.
+  event: huggingface-tokenizers-1-0-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/tokenizers-v1-release
 - title: >-
     apple/container 1.8.0 fixes eight advisories, mostly in EXT4 image handling, and defaults
     volumes to ordered journaling
@@ -537,6 +596,34 @@ stories:
     url: https://www.phoronix.com/news/Debian-14-Freeze-Dates
   thread: f-0263
 - title: >-
+    XWayland 26.1, the first feature release in two years, drops EGLStream and stops treating
+    crashes as security bugs
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Rootful XWayland gains a clipboard bridge to Wayland and multi-seat input, and its maintainers
+    stop treating crashes and DoS as security bugs.
+  summary: >-
+    Olivier Fourdan announced XWayland 26.1.0 on 2026-12-16, and its policy changes say straight
+    server crashes, denial of service bugs and non-compliant hardware are not security issues.
+    Phoronix reports it adds a clipboard and primary selection bridge for rootful XWayland,
+    multi-seat support mirroring Wayland seats into X Input 2, wl_fixes and xdg-system-bell
+    support, and removes EGLStream support. It is the first feature release since 24.1.
+  why: >-
+    X11 apps on Wayland desktops get working copy and paste in rootful mode and multi-seat
+    input, and fewer X server bugs will get CVEs and coordinated disclosure.
+  background: >-
+    XWayland is an X server that runs as a Wayland client so X11 applications work on Wayland
+    compositors. Rootful mode runs a whole X desktop inside one Wayland window, which until
+    now could not share the clipboard with the host session. EGLStream was NVIDIA's earlier
+    buffer-sharing path, which its driver has since moved away from in favor of GBM.
+  event: xwayland-26-1-release
+  sources:
+  - label: primary
+    url: https://lists.x.org/archives/xorg-announce/2026-December/003774.html
+  - label: discussion
+    url: https://www.phoronix.com/news/XWayland-26.1-Released
+- title: >-
     Fly.io Sprites 2 adds checkpoint forks, scoped tokens, strict egress policies and an SSH
     control plane
   section: Infrastructure
@@ -585,6 +672,33 @@ stories:
   sources:
   - label: primary
     url: https://clickhouse.com/blog/horizontal-autoscaling-in-clickhouse-cloud
+- title: >-
+    Argo CD 3.7.0-rc1 verifies Helm chart provenance, pushes metrics over OTLP and adds CLI
+    device-code login
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The first 3.7 release candidate adds Helm provenance checks, OTLP metrics push and per-cluster
+    QPS limits, and carries three breaking changes.
+  summary: >-
+    Argo CD v3.7.0-rc1, released 2026-12-16, adds Helm chart provenance verification under
+    source integrity, OTLP metrics push, a beta OAuth 2.0 Device Authorization Grant for the
+    CLI, cluster-specific QPS and Burst limits, and Helm value files from OCI repositories.
+    Its breaking changes exclude target resources filtered out by resource.selectors and remove
+    unused public functions. Webhooks now reject events from providers without a configured
+    secret, and login attempts are serialized per user against rate-limit bypass.
+  why: >-
+    Argo CD users can start testing provenance enforcement and OTLP export, and should check
+    webhook secrets and resource.selectors before 3.7 lands.
+  background: >-
+    Argo CD reconciles Kubernetes clusters against manifests in Git, Helm or OCI sources.
+    Source integrity is its mechanism for refusing manifests whose origin it cannot verify,
+    and Helm provenance files carry a signed digest of a chart package. A release candidate
+    lets operators test upgrades before the minor release.
+  event: argo-cd-3-7-0-rc1
+  sources:
+  - label: primary
+    url: https://github.com/argoproj/argo-cd/releases/tag/v3.7.0-rc1
 - title: >-
     ClickHouse makes Kafka ClickPipes exactly-once by recording offset blocks and replaying
     identical inserts
@@ -794,6 +908,33 @@ stories:
   sources:
   - label: primary
     url: https://www.youtube.com/watch?v=CRGX_r19Q4U
+- title: >-
+    IntelliJ IDEA's bundled debugger skill lets coding agents set logpoints over MCP instead
+    of adding print statements
+  section: Videos
+  category: Video
+  blurb: >-
+    Anton Arhipov shows an agent reproducing a list race on its first run by placing breakpoints
+    through IDE tools, then cleaning them up.
+  summary: >-
+    Anton Arhipov demonstrates a bundled IntelliJ debugger skill that tells agents to gather
+    runtime evidence through the IDE's MCP debugger tools, setting non-suspending logpoints
+    rather than editing source. In one demo the agent found a duplicate in a stream pipeline
+    and fixed it. In another it reproduced a check-then-add race on a synchronized list on
+    the first run, where repeated test runs took about 1,500 iterations, and proposed a synchronized
+    block without changing code.
+  why: >-
+    Agents debugging JVM code can collect evidence without leaving print statements behind,
+    which also works in library code they cannot modify.
+  background: >-
+    A logpoint is a breakpoint that evaluates and logs an expression without pausing the thread,
+    so it acts like a print statement that needs no code change or restart. Agent skills are
+    instruction bundles an agent loads when a task matches, and MCP exposes the IDE's debugger
+    operations as tools the agent can call.
+  event: intellij-debugger-skill-agents-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=wlC6r1IAlLs
 - title: >-
     Anthropic and OpenAI Go SDKs add 75 MB to a binary as reflection and init() defeat dead-code
     elimination
