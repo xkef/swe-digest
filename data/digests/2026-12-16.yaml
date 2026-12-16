@@ -1,0 +1,367 @@
+date: '2026-12-16'
+updated: 2026-12-16T01:29Z
+stories:
+- title: >-
+    Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
+    Actions logs
+  section: Top stories
+  category: Security
+  blurb: >-
+    An attacker printed a self-hosted deploy platform's CI secrets, including a Hetzner Cloud
+    token and kubeconfig, into public Actions logs.
+  summary: >-
+    On 2026-12-15 commits pushed straight to main of bex-co/bex, an open source deployment
+    platform with about 2,000 stars, first POSTed the runner environment and production kubeconfig
+    to a remote server, then printed gzip and Base64 encoded secrets prefixed EXFILB64:: into
+    public job logs after a four-line patch let that prefix bypass the project's own log redactor.
+    StepSecurity counts four runs that leaked about 264,000 characters, including CI secrets
+    such as HCLOUD_TOKEN, the production kubeconfig and every Secret in three Kubernetes namespaces,
+    and says the hooks were still on main and the logs still public at the time of writing.
+    A third stage pushed secret-dumping workflows through the org's GitHub App on branches
+    that lived under 30 seconds, but GitHub recorded no runs for them.
+  why: >-
+    Restricting secrets to protected environments did not help because the hooks ran in trusted
+    workflows on main, so log masking and egress monitoring alone cannot be your only guard
+    against a stolen maintainer credential.
+  background: >-
+    GitHub Actions masks secrets in logs by matching the literal registered secret values,
+    so any transformed form, such as compressed and Base64 encoded output, passes through
+    unmasked. A public repository's workflow logs are readable by anyone, which turns them
+    into an exfiltration channel that needs no outbound network connection. Branch protection
+    that allows direct pushes by maintainers gives no review gate against a compromised maintainer
+    token.
+  event: bex-co-bex-ci-secrets-log-exfiltration
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/bex-co-bex-compromise
+  - label: discussion
+    url: https://socket.dev/blog/bex-compromise?utm_medium=feed
+- title: >-
+    shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
+    root via AccountsService
+  section: Security
+  category: Security
+  blurb: >-
+    Eight shadow-utils releases fix a --root and --prefix parsing bug that lets local users
+    gain root via the AccountsService D-Bus service.
+  summary: >-
+    Maintainer Alejandro Colomar released shadow-utils 4.20.5, 4.19.5, 4.18.1, 4.17.5, 4.16.1,
+    4.15.4, 4.14.9 and 4.13.1 on 2026-12-15, fixing the parsing of the --prefix, --root and
+    -- options as CVE-2026-150246. All but 4.20.5 also remove --root support from groupmems.
+    Colomar says the bug is decades old, that systems using AccountsService should upgrade
+    immediately, and that others should upgrade soon.
+  why: >-
+    Linux desktops and workstations that run AccountsService need the distribution package
+    update, since the bug likely sits in every shadow-utils version they ship.
+  background: >-
+    shadow-utils provides the account tools useradd, usermod, groupmems and passwd. AccountsService
+    is a D-Bus service that desktop settings panels use to create and edit user accounts,
+    and it runs those tools as root on the caller's behalf. The --root and --prefix options
+    make the tools operate on another directory tree, which is why mistakes in parsing them
+    can matter for privilege boundaries.
+  event: shadow-utils-cve-2026-150246-accountsservice-lpe
+  sources:
+  - label: primary
+    url: https://github.com/shadow-maint/shadow/releases
+  - label: discussion
+    url: https://lwn.net/Articles/1114185/
+- title: >-
+    Google ships Gemini Decision 2 with 120 to 170 ms latency, 256K context and no output-token
+    charge
+  section: AI
+  category: AI
+  blurb: >-
+    Google's decision model returns calibrated answer probabilities for text, audio, video
+    and PDFs in 120 to 170 ms, with no output-token fee.
+  summary: >-
+    Gemini Decision 2 takes an input plus fixed yes/no, multiple-choice or rubric questions
+    and returns probability scores in one step instead of generating text. Google says it
+    scores 79 on the Artificial Analysis Decision Index, cuts end-to-end API latency to 120
+    to 170 ms, and handles 256K-token inputs, at $0.10 per million input tokens with output
+    free. Google says the Decisions API has scored over 30 billion decisions since launch
+    last month, and YouTube and Shopping use it in place of custom classifiers.
+  why: >-
+    Agent routing, eval grading and moderation checks that now run on generative calls can
+    move to a cheaper, faster scoring API whose shared input is billed once per request.
+  event: gemini-decision-2-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50911482
+- title: >-
+    apple/container 1.8.0 fixes eight advisories, mostly in EXT4 image handling, and defaults
+    volumes to ordered journaling
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Apple's container tool fixes eight advisories, mostly in EXT4 image parsing, and makes
+    ordered journaling the default for named volumes.
+  summary: >-
+    apple/container 1.8.0, released 2026-12-15, fixes six EXT4 reader and formatter advisories,
+    including unbounded recursion on deeply nested image layers and trusting superblock and
+    inode fields a container can write, plus ignored permissions on relayed host sockets and
+    a world-readable cluster-admin kubeconfig. It makes ordered journaling the default for
+    named volumes, adds a container delete lifecycle hook and --label filtering for container
+    ls, and stops image load from clobbering infrastructure images. New docs warn against
+    read-write mounts with untrusted containers and say App Sandbox clients are unsupported.
+  why: >-
+    Anyone running agents or untrusted images in Apple's container VMs should upgrade, since
+    several fixed flaws let crafted image or container data reach host-side EXT4 code.
+  event: apple-container-1-8-0-release
+  sources:
+  - label: primary
+    url: https://github.com/apple/container/releases/tag/1.8.0
+- title: >-
+    Meesho's mReview drops unproven findings and auto-approves only low-risk PRs with all
+    comments resolved
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Meesho's mReview drops findings a verifier agent cannot trace to code and auto-approves
+    only low-risk PRs with every comment resolved.
+  summary: >-
+    Meesho built mReview with GPT-6.1 Sol and the Codex SDK, running separate agents for correctness,
+    security and performance that read code around a change and flag issues even when unsure.
+    A verifier agent traces each finding through callers and dependent services and drops
+    any it cannot support with code, and another agent merges duplicates and posts only blockers
+    and warnings. mReview rates each PR's risk, rounds up when uncertain, and approves automatically
+    only when the PR is low risk and every comment is resolved, and Meesho tracks comment
+    resolution as its trust measure.
+  why: >-
+    It is a concrete pattern for a scoped auto-merge gate: high-recall finders, an evidence-checking
+    verifier, and auto-approval limited to low-risk changes.
+  event: meesho-mreview-codex-code-review
+  sources:
+  - label: primary
+    url: https://openai.com/business/customer-stories/meesho-code-review-codex
+- title: >-
+    GitHub Agent Merge now fixes review comments and code scanning alerts, and org policies
+    can enable it everywhere
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Copilot's Agent Merge can now fix human and Copilot review comments and code scanning
+    alerts, and org policies can switch it on for every PR.
+  summary: >-
+    Agent Merge in the cloud, which already fixed failed Actions workflows and merge conflicts,
+    can now address Copilot code review comments, human reviews and GitHub Advanced Security
+    code scanning alerts in a cloud development environment. Repository admins and organization
+    owners can enable it for every eligible PR through pull request policies, targeting repositories
+    by name or properties. Usage bills to the PR author, and PRs from users without Copilot
+    licenses, including bots, are not enrolled.
+  why: >-
+    Teams can now have an agent answer reviewer feedback automatically across an organization,
+    so review policies and billing need a decision before someone flips the policy on.
+  event: github-agent-merge-review-fixes-org-policy
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-agent-merge-in-the-cloud-adds-review-fixes-and-easier-rollout-at-scale/
+- title: >-
+    Debian sets forky freeze milestones: transition freeze on 2027-03-15 and hard freeze on
+    2027-05-15
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Debian's release team schedules the forky transition freeze for 2027-03-15, a soft freeze
+    a month later and a hard freeze on 2027-05-15.
+  summary: >-
+    Emilio Pozuelo Monfort announced on 2026-12-15 that Debian 14 forky will reach its transition
+    and toolchain freeze on 2027-03-15, soft freeze on 2027-04-15 and a hard freeze for key
+    packages and packages without autopkgtests on 2027-05-15, with the full freeze date to
+    be announced. The team says it follows trixie's schedule and hopes to release sooner,
+    and warns that RC-buggy packages will keep getting auto-removed. The release after forky
+    and duke will be called gabby.
+  why: >-
+    Maintainers of packages or base images that track Debian have until mid-March to land
+    toolchain transitions before forky locks them.
+  followup: Transition and toolchain freeze on 2027-03-15.
+  event: debian-14-forky-freeze-dates
+  sources:
+  - label: primary
+    url: https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html
+  - label: discussion
+    url: https://www.phoronix.com/news/Debian-14-Freeze-Dates
+  thread: f-0263
+- title: >-
+    Fly.io Sprites 2 adds checkpoint forks, scoped tokens, strict egress policies and an SSH
+    control plane
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Fly.io's rebuilt Linux sandboxes fork from disk checkpoints, mint scoped tokens per agent
+    and can block all outbound traffic per Sprite.
+  summary: >-
+    Sprites 2 rebuilds Fly.io's sleeping persistent Linux environments on new infrastructure,
+    adding per-service URLs, grant-based networking between Sprites, forks of a disk checkpoint
+    (up to 10,000 live forks each), custom container images, scheduled automations, and management
+    over plain SSH. Organization tokens can mint narrower, shorter-lived tokens per agent
+    or customer, and egress can be allowed or denied per Sprite. It runs only in Virginia
+    (iad), has a new API version header and no migration tool, and is not yet covered by Fly's
+    SOC 2 report or EU data processing terms.
+  why: >-
+    Per-agent scoped tokens, deny-all egress and cheap forks are the controls agent sandbox
+    setups need, but the single US region and missing SOC 2 coverage limit where it can be
+    used today.
+  comments: The Hacker News thread reached 107 points and 72 comments.
+  event: fly-sprites-2-release
+  sources:
+  - label: primary
+    url: https://docs.fly.io/sprites/sprites-2/overview
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50906969
+- title: >-
+    ClickHouse makes Kafka ClickPipes exactly-once by recording offset blocks and replaying
+    identical inserts
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    ClickPipes makes Kafka inserts replayable by logging each partition's offset block before
+    insert, so ClickHouse drops retried duplicates.
+  summary: >-
+    In exactly-once mode, ClickPipes builds each insert block from contiguous offsets of one
+    topic partition and records its metadata in a transactional metastore before inserting,
+    then advances a per-partition high watermark on success. After a restart it cuts refetched
+    data at the recorded pending boundaries, so each replayed block carries the same deduplication
+    token and ClickHouse's Keeper-backed insert deduplication rejects blocks already written.
+    ClickHouse estimates the throughput cost at about 4 to 5% for a well-partitioned pipe
+    and assigns partitions to workers dynamically to keep blocks large.
+  why: >-
+    It shows how to get exactly-once Kafka ingestion into a store without transactions or
+    MERGE, and why too many low-traffic partitions then produce many small parts.
+  background: >-
+    Kafka consumers normally give at-least-once delivery: they commit offsets after processing,
+    so a crash between insert and commit replays data. Exactly-once sinks either commit offsets
+    atomically with the write or make writes idempotent. ClickHouse deduplicates a retried
+    insert only when the block hashes to the same token, so a refetch that splits messages
+    differently looks like new data.
+  event: clickhouse-kafka-clickpipes-exactly-once
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/a-deep-dive-into-exactly-once-ingestion-in-kafka-clickpipes
+- title: >-
+    Vercel Flags cuts p75 SDK startup from over 70 ms to 10 ms with build-time rules and proxy
+    version headers
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Vercel bundles flag rules at build time and stamps each request with a version header,
+    cutting p75 SDK startup from over 70 ms to 10 ms.
+  summary: >-
+    Vercel Flags runs over 25 billion in-memory evaluations a day from a per-project JSON
+    datafile that is now embedded in the build, while the Vercel proxy adds an x-vercel-flags-config-versions
+    header read from a global DynamoDB table so the SDK can tell whether its copy is current
+    without a network call. On a change, S3 writes fan out through SNS to per-region SQS queues,
+    with a median 947 ms and p99 3.48 s until a worker picks up the notification, and one
+    pod per region fetches from S3 into a shared Valkey cache and invalidates peers through
+    a Valkey stream. The SDK uses stale-while-revalidate within a few seconds of confirmation
+    and falls back from streams to HTTP polling.
+  why: >-
+    It is a worked design for pushing config changes globally in about a second while keeping
+    reads local, reusing request routing as the change signal.
+  event: vercel-flags-performance-architecture
+  sources:
+  - label: primary
+    url: https://vercel.com/blog/how-we-make-vercel-flags-fast
+- title: >-
+    PostHog's self-driving agents keep review, validation and fixes in separate isolated agents
+    across vendors
+  section: Talks
+  category: Video
+  blurb: >-
+    PostHog splits agent review, validation and fixes across isolated agents from different
+    vendors and keeps under 10% of review findings.
+  summary: >-
+    Alex Lebedev says PostHog's self-driving product turns errors, session replays and roughly
+    90 scheduled scout agents into grouped reports and sandboxed PRs, waiting about 15 minutes
+    to batch duplicate reports, and that PostHog now generates up to 10,000 PRs a month internally.
+    Its code review runs reviewer, validator and implementer agents in separate sandboxes,
+    using OpenAI and Anthropic models in different layers so no model validates its own findings,
+    keeps under 10% of raw findings, and was benchmarked on 33 past incidents and the PRs
+    that caused them. An internal agent approves simple PRs from authors with a good history
+    in that code, but PostHog blocks fully unattended merges at the prompt and sandbox level.
+  why: >-
+    It gives concrete controls for agent review at scale: cross-vendor separation of duties,
+    incident-based review benchmarks, and approval scoped by author history.
+  event: posthog-self-driving-agents-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=bQp756z71R0
+- title: >-
+    Brian Pane writes constant-time ChaCha20-Poly1305 in portable safe Rust and matches assembly
+    on Apple ARM
+  section: Talks
+  category: Video
+  blurb: >-
+    Brian Pane's safe Rust ChaCha20-Poly1305 passes Valgrind constant-time checks and matches
+    assembly on Apple ARM, but not on x86.
+  summary: >-
+    At the Seattle Rust User Group, Brian Pane implemented ChaCha20-Poly1305 in portable Rust
+    with fearless_simd for vectors and carrying_add for Poly1305's multi-limb arithmetic,
+    needing only two lines of inline assembly to set the CPU's constant-time mode. He checks
+    constant-time behavior by wrapping secrets in a type that marks their memory for Valgrind,
+    which flags branches or memory indexes derived from them. The result ran about on par
+    with AWS-LC's hand-written assembly on Apple ARM but at about two thirds of its speed
+    on x86 with AVX2, which he traces to the assembly interleaving scalar Poly1305 work with
+    SIMD ChaCha20 work.
+  why: >-
+    It shows that rustls crypto providers can move toward safe Rust with a CI-checkable constant-time
+    test, and where hand-scheduled assembly still wins.
+  background: >-
+    Constant-time code takes the same time and touches the same memory regardless of secret
+    values, so caches and branch predictors leak nothing. Crypto libraries use assembly because
+    compilers may add early exits or table lookups that break this. rustls delegates primitives
+    to pluggable providers such as ring, aws-lc-rs and graviola.
+  event: brian-pane-rust-constant-time-crypto-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=ecsVhk-drBM
+- title: >-
+    Stephen Toub's agents ported GitHub Copilot's runtime to 832,000 lines of Rust in 128
+    PRs for $120,000 in tokens
+  section: Videos
+  category: Video
+  blurb: >-
+    Stephen Toub's agents ported the Copilot runtime to 832,000 lines of Rust in 128 reviewed
+    PRs, with end-to-end tests kept out of their reach.
+  summary: >-
+    ForrestKnight walks through Microsoft distinguished engineer Stephen Toub's write-up:
+    an in-place port over 14.5 weeks where each PR swapped one TypeScript component for a
+    Rust shim and deleted the old code, gated by end-to-end tests that agents were not allowed
+    to change. A review skill ran Opus, GPT and Grok subagents comparing old and new code
+    line by line, subagents for lookups were pinned to cheaper models, and Toub typed about
+    2,600 of 31,247 session messages, mostly on review, design challenges and pushing agents
+    to finish. The port cost about $120,000 in tokens and roughly three weeks of his time.
+  why: >-
+    It is a costed, first-party pattern for large agent migrations: protect the test oracle,
+    translate before redesigning, and turn any repeated failure into a skill or eval.
+  event: toub-copilot-runtime-rust-port-agents
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=CRGX_r19Q4U
+- title: >-
+    Anthropic and OpenAI Go SDKs add 75 MB to a binary as reflection and init() defeat dead-code
+    elimination
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A Go developer finds html/template reflection and init-time union registration keep 75
+    MB of Anthropic and OpenAI SDK code in one binary.
+  summary: >-
+    Joseph Liu found the two SDKs added 75 MB to a small Go binary, because html/template's
+    reflection makes the linker keep all exported methods once MethodByName gets a non-constant
+    name. Removing html/template cut the Anthropic SDK from 25 to 8 MB and the OpenAI SDK
+    from 51 to 25 MB, and the rest comes from init() functions that register every union type
+    at startup. The post drew 165 points and 100 comments on Hacker News.
+  why: >-
+    Go services that pull in generated LLM SDKs alongside templates or other reflection can
+    see large binary growth, and direct HTTP calls avoid it.
+  comments: >-
+    The author reports that commenters mostly advised calling the HTTP APIs directly, which
+    he did to restore his build size.
+  event: go-llm-sdk-binary-size-dce
+  sources:
+  - label: primary
+    url: https://jo3-l.dev/posts/chonky-sdk/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50906767
