@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T04:31Z
+updated: 2026-12-16T06:43Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -71,6 +71,68 @@ stories:
     url: https://github.com/argoproj/argo-cd/security/advisories/GHSA-43vj-mr2c-f2gw
   - label: primary
     url: https://github.com/argoproj/argo-cd/releases/tag/v3.6.7
+- title: >-
+    Anthropic runs about 43,000 agents at once against 5,300 employees, and 72% of agents
+    work in teams of 10 or more
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic's internal platform ran about 43,000 agents at once in October, and agents now
+    author over 90% of merged changes.
+  summary: >-
+    The Anthropic Institute reports that by October 2026 its most-used internal agent platform
+    had about 43,000 agents running at once, against about 5,300 employees, and that the share
+    of agents in teams of 10 or more rose from 1% in March to 72%. Claude-estimated work of
+    a workweek or more grew from 4% to about 70% of agent output tokens, and a 20-agent team
+    made a training step 1.9 times faster in three hours against 1.5 times for a 5-agent team.
+    The report also describes failures, such as one agent team that asked another agent for
+    permission 61,435 times in a day and built its own release system.
+  why: >-
+    It gives first-party numbers on agent team size, task length and code survival that engineering
+    leaders can compare with their own agent rollouts.
+  background: >-
+    Agent teams are many instances of one model that split a project, message each other and
+    coordinate with little human input, usually with one coordinating agent facing the person.
+    Anthropic measures the benefit with a team scaling factor: how much sooner a larger team
+    reaches a given quality than a smaller one. The report notes that about 75% of agent-written
+    changes and 85% of human-written changes were still largely in place a month later.
+  event: anthropic-scaling-agents-evidence-report
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/institute/scaling-agents
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50902486
+- title: >-
+    Two compromised Redis engineer accounts pushed secret-dumping workflows to RediSearch,
+    RedisJSON and seven other repos
+  section: Top stories
+  category: Security
+  blurb: >-
+    An attacker used two Redis engineer accounts to push workflows that dump every CI secret,
+    including AWS keys and a crates.io token.
+  summary: >-
+    Aikido reports that on 2026-12-14 from 18:45 UTC the account fcostaoliveira pushed workflows
+    that dump toJSON(secrets) to at least 9 Redis repos, including RediSearch, RedisJSON and
+    RedisTimeSeries, and deleted each branch after pushing. A second account created branches
+    in the Redis Cloud Terraform provider repo. The exposed secrets include AWS keys, two
+    GitHub App private keys, the jsonpath_rs crates.io publish token and AI API keys, and
+    Aikido assesses that the workflows likely ran and their run records were deleted, though
+    it found no malicious release.
+  why: >-
+    Teams that auto-upgrade Redis 8 or Redis Stack modules, the rediscloud Terraform provider
+    or jsonpath_rs should pin to pre-2026-12-14 versions until Redis confirms the secrets
+    are rotated.
+  background: >-
+    A GitHub Actions workflow pushed to any branch can define its own push trigger, so an
+    account with write access can run new code with the repository's secrets without a pull
+    request. The pattern matches this month's HashiCorp and Fivetran incidents, where bot
+    or maintainer accounts pushed workflows that exfiltrated CI secrets. Expanding toJSON(secrets)
+    in a job hands every repository and environment secret that job can reach to the workflow.
+  event: redis-github-ci-secret-dump-2026-12
+  major: breach of a platform that developers build on
+  sources:
+  - label: primary
+    url: https://www.aikido.dev/blog/redis-github-accounts-compromised
 - title: >-
     shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
     root via AccountsService
@@ -284,6 +346,32 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-github-noodles-in-technical-preview/
 - title: >-
+    Copilot cloud agent sessions gain a file browser, a terminal, private port forwarding
+    and Tailscale network access
+  section: Developer tools
+  category: Agentic coding
+  blurb: >-
+    Copilot cloud agent sessions now offer a file browser, a terminal, private port forwarding
+    and Tailscale access to internal services.
+  summary: >-
+    GitHub made filesystem access, a terminal and port forwarding into Copilot cloud sandboxes
+    generally available on 2026-12-15, with forwarded URLs reachable only by the signed-in
+    user. A COPILOT_TAILSCALE_AUTH_KEY Agents secret at repository or organization level connects
+    sessions to a Tailscale network, scoped by Tailscale grants. Port forwarding rolls out
+    in phases through December.
+  why: >-
+    Cloud agent sessions can now reach private registries and staging services, so the Tailscale
+    grants become the agent's network boundary to review.
+  background: >-
+    Copilot's cloud agent runs each task in a GitHub-hosted sandbox rather than on the developer's
+    machine, which isolates it but has kept it away from internal services. Tailscale grants
+    are access rules in the tailnet policy that state which devices or tags may reach which
+    hosts and ports.
+  event: github-copilot-cloud-sandbox-terminal-tailscale
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-15-new-ways-to-build-and-test-with-copilot-in-the-cloud/
+- title: >-
     tonic 0.14.11's TLS server stops installing a process-wide rustls crypto provider
   section: Languages and runtimes
   category: Languages
@@ -438,6 +526,35 @@ stories:
   - label: primary
     url: https://www.figma.com/blog/how-we-brought-code-to-the-figma-platform/
 - title: >-
+    Voyage AI's ilogs compresses agent logs 14.5x with a pruned Qwen3 model and speculative
+    unzip, in minutes per GB
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Voyage AI pairs a pruned 13-layer Qwen3 model with arithmetic coding to compress agent
+    logs 14.5x, minutes per GB on one H100.
+  summary: >-
+    ilogs prunes Qwen3-0.6B-Base from 28 to 13 layers, runs it in integer arithmetic so archives
+    match byte for byte across H100 and Apple M5 Max, and pairs it with arithmetic coding
+    on the GPU in custom Triton kernels. Its engine moves long repeats, timestamps and IDs
+    out of the model's path and drafts up to 8 tokens during unzip when a command repeats.
+    Voyage reports about 19 minutes to zip and unzip 1 GB at 12.6x overall and 14.5x on agent
+    logs, 26x faster than paq8px -8, though still far slower than gzip.
+  why: >-
+    Teams that must retain large volumes of agent transcripts for audit get a measured option
+    between zstd-class speed and LLM-class compression ratios.
+  background: >-
+    Arithmetic coding turns a model's next-symbol probabilities into a code close to the source's
+    entropy, so a better predictor gives a smaller file. Decompression is slow because the
+    decoder must rerun the model token by token to recover the same probabilities, which is
+    the step ilogs speeds up with drafts and batched segments.
+  event: voyage-ilogs-llm-compression
+  sources:
+  - label: primary
+    url: https://blog.voyageai.com/2026/12/15/way-faster-lossless-compression-with-llms/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50913660
+- title: >-
     PostHog's self-driving agents keep review, validation and fixes in separate isolated agents
     across vendors
   section: Talks
@@ -566,3 +683,32 @@ stories:
     url: https://blog.comma.ai/openpilot1.0/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50909348
+- title: >-
+    Junior developer's Ask HN on losing skills to coding agents draws 601 points and 430 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A junior developer's question about losing skills to coding agents drew 601 points and
+    430 comments on how to keep learning.
+  summary: >-
+    A junior developer asked how to avoid becoming a proxy for agents while skimming their
+    logs, drawing 601 points and 430 comments. The same day, an Ask HN on using co-workers'
+    vibecoded tools drew 306 points and 256 comments, and an essay on dependence on cheap
+    AI drew 171 points and 213 comments.
+  why: >-
+    The threads show practitioners worried that agent-driven productivity is eroding the hands-on
+    practice that builds engineering judgment.
+  comments: >-
+    Simon Willison advised learning lower layers of the stack and using models to build interactive
+    explainers, while others replied that explainers give understanding but not skill, which
+    takes daily practice. One reviewer says he still reviews every AI change and regularly
+    corrects the model's grasp of subsystems, and another has an agent set hands-on challenges
+    with planted bugs to debug.
+  event: hn-ai-skill-atrophy-ask-hn-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=50906074
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50908326
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50911359
