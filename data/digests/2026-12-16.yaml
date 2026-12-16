@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T16:14Z
+updated: 2026-12-16T19:35Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -382,26 +382,27 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-agent-merge-in-the-cloud-adds-review-fixes-and-easier-rollout-at-scale/
 - title: >-
-    APM 0.42.0 adds APM_POLICY_SOURCE, an explicit-targets audit rule and consent before update
-    scripts
+    Claude Code 2.1.349 subscribes to MCP server events, raises the subagent limit to 64 and
+    asks before git status
   section: Agentic coding
   category: Agentic coding
   blurb: >-
-    APM 0.42.0 lets APM_POLICY_SOURCE choose the policy, adds a require_explicit_targets audit
-    check and asks before running update scripts.
+    Claude Code can subscribe to MCP server events, runs up to 64 subagents at once by default,
+    and now asks before git status or diff.
   summary: >-
-    APM_POLICY_SOURCE now selects a policy source instead of Git-remote discovery, and manifest.require_explicit_targets
-    is enforced by apm audit --ci, which also attributes violations to their source policies.
-    Pre-update and pre-install scripts run only after consent, outdated, deps list and update
-    gain --format json, and agents can deploy to .gemini/agents. Install no longer adds a
-    .gitattributes block to an existing project unasked.
+    Claude Code 2.1.349 adds opt-in beta MCP server event subscriptions on Pro, Max and Ultra,
+    a built-in Claude Platform plugin that searches the Claude API docs, and CLAUDE_CODE_WEB_SEARCH_MODEL.
+    It raises the default concurrent subagent limit from 20 to 64, or 32 on machines with
+    4 GB of memory or less. Sandboxed network requests to sites that are not allowed now fail
+    at once, with a prompt after the turn. Outside auto mode, git status, diff and log now
+    ask first, and sandboxed shells run startup files in an empty folder.
   why: >-
-    Teams enforcing agent config policy in CI can pin the policy source explicitly and require
-    declared targets.
-  event: apm-0-42-0-release
+    Workflows that relied on project-only shell aliases, silent git inspection or sandboxed
+    network prompts mid-turn will behave differently after this update.
+  event: claude-code-2-1-349-release
   sources:
   - label: primary
-    url: https://github.com/microsoft/apm/releases/tag/v0.42.0
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.349
 - title: >-
     Copilot code review makes Adaptive and Max effort GA, and Adaptive becomes the default
     on 2027-01-14
@@ -425,32 +426,6 @@ stories:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/
   thread: f-0264
-- title: >-
-    Copilot cloud agent sessions gain a file browser, a terminal, private port forwarding
-    and Tailscale network access
-  section: Developer tools
-  category: Agentic coding
-  blurb: >-
-    Copilot cloud agent sessions now offer a file browser, a terminal, private port forwarding
-    and Tailscale access to internal services.
-  summary: >-
-    GitHub made filesystem access, a terminal and port forwarding into Copilot cloud sandboxes
-    generally available on 2026-12-15, with forwarded URLs reachable only by the signed-in
-    user. A COPILOT_TAILSCALE_AUTH_KEY Agents secret at repository or organization level connects
-    sessions to a Tailscale network, scoped by Tailscale grants. Port forwarding rolls out
-    in phases through December.
-  why: >-
-    Cloud agent sessions can now reach private registries and staging services, so the Tailscale
-    grants become the agent's network boundary to review.
-  background: >-
-    Copilot's cloud agent runs each task in a GitHub-hosted sandbox rather than on the developer's
-    machine, which isolates it but has kept it away from internal services. Tailscale grants
-    are access rules in the tailnet policy that state which devices or tags may reach which
-    hosts and ports.
-  event: github-copilot-cloud-sandbox-terminal-tailscale
-  sources:
-  - label: primary
-    url: https://blog.github.com/changelog/2026-12-15-new-ways-to-build-and-test-with-copilot-in-the-cloud/
 - title: >-
     GitHub Copilot cloud sessions gain computer use, driving desktop apps and a browser in
     the sandbox
@@ -624,6 +599,36 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/XWayland-26.1-Released
 - title: >-
+    Vercel traces slow build cache mounts to a Linux 6.15 loop device flush and gets its fix
+    queued for Linux 7.5
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Linux 6.15 made every loop device attach flush dirty pages, adding seconds to Vercel build
+    cache mounts until a seven-line patch.
+  summary: >-
+    After moving build VMs from Linux 6.12 to 6.18, Vercel found that mounting freshly downloaded
+    SquashFS build cache images took up to 11 seconds, because a 6.15 commit made the loop
+    driver flush dirty data on every attach, not only in direct I/O mode. Its patch restores
+    the direct-I/O-only flush, cut a 512 MiB attach from about 3.5 s to under 0.1 s, and Jens
+    Axboe applied it on 2026-12-09 for Linux 7.5, tagged for stable backport. In production,
+    build initialization is 2.3 s faster on average and 14 s faster at P99.
+  why: >-
+    Systems that attach a freshly written image to a loop device on kernels 6.15 and later
+    wait for writeback, and the fix reaches them only once the stable backport lands.
+  background: >-
+    A loop device makes an ordinary file look like a block device, so a filesystem image can
+    be mounted without unpacking it. Linux keeps newly written file data in the page cache
+    as dirty pages and writes it to disk in the background. A buffered loop device can read
+    those pages directly, but direct I/O mode bypasses the page cache, so only direct I/O
+    needs a flush first. The 6.15 change made the flush unconditional to avoid a lock-ordering
+    deadlock when the backing file is swapped.
+  followup: The Linux 7.5 merge window and the stable backport of the loop flush fix.
+  event: vercel-linux-loop-device-flush-regression
+  sources:
+  - label: primary
+    url: https://vercel.com/blog/patching-the-linux-kernel-for-99-faster-build-cache-initialization
+- title: >-
     Fly.io Sprites 2 adds checkpoint forks, scoped tokens, strict egress policies and an SSH
     control plane
   section: Infrastructure
@@ -651,28 +656,6 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50906969
 - title: >-
-    ClickHouse Cloud makes horizontal autoscaling GA, adding replicas in a median 2.2 minutes
-    against 8.6 for resizing
-  section: Infrastructure
-  category: Infrastructure
-  blurb: >-
-    ClickHouse Cloud now adds and removes fixed-size replicas with load, bringing capacity
-    online in a median 2.2 minutes instead of 8.6.
-  summary: >-
-    Users pick a replica size and a minimum and maximum count, and the autoscaler sizes the
-    count from CPU, concurrent queries and memory pressure over a short and a long window,
-    scaling out on any one signal but in only when all three agree. It skips memory-based
-    scale-out when one query uses 80% or more of a replica's memory, since more replicas cannot
-    help that query. Across production services the median time to add capacity was 2.2 minutes
-    horizontally and 8.6 minutes vertically.
-  why: >-
-    Bursty dashboard workloads can scale faster without full replica replacement, but clients
-    need a connection lifetime near 30 seconds or new replicas sit idle.
-  event: clickhouse-cloud-horizontal-autoscaling-ga
-  sources:
-  - label: primary
-    url: https://clickhouse.com/blog/horizontal-autoscaling-in-clickhouse-cloud
-- title: >-
     Argo CD 3.7.0-rc1 verifies Helm chart provenance, pushes metrics over OTLP and adds CLI
     device-code login
   section: Infrastructure
@@ -699,6 +682,37 @@ stories:
   sources:
   - label: primary
     url: https://github.com/argoproj/argo-cd/releases/tag/v3.7.0-rc1
+- title: >-
+    Kubernetes 1.38.0 ships with action-required kubelet env-file, user namespace and Windows
+    memory metric changes
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Kubelet now rejects env-file entries with a hash right after a closing quote, and user
+    namespace ID ranges may need edits before upgrade.
+  summary: >-
+    Kubernetes v1.38.0 was released on 2026-12-16. Its urgent upgrade notes say the kubelet
+    now rejects env-file entries such as KEY='value'#suffix instead of ignoring the suffix,
+    refuses to start if the kubelet user's /etc/subuid or /etc/subgid range ends at or past
+    4294967295, and on Windows reports committed memory instead of working set in the memory_working_set_bytes
+    metrics. DRA device taints and device taint rules graduate to GA, and several kube-scheduler
+    framework interfaces change for out-of-tree plugins.
+  why: >-
+    Before upgrading a cluster, check env files for quote-then-hash entries, check subordinate
+    ID ranges on nodes that run Pods with hostUsers: false, and rebuild any out-of-tree scheduler
+    plugins.
+  background: >-
+    Kubernetes ships about three minor releases a year, and each changelog has an Urgent Upgrade
+    Notes section for changes that can break running clusters. User namespaces let a Pod's
+    root user map to an unprivileged range of host IDs, which the kubelet takes from the subordinate
+    ID files. Dynamic Resource Allocation (DRA) is the API for claiming devices such as GPUs,
+    and device taints let operators keep workloads off unhealthy devices.
+  event: kubernetes-v1-38-release
+  sources:
+  - label: primary
+    url: https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md
+  - label: primary
+    url: https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0
 - title: >-
     ClickHouse makes Kafka ClickPipes exactly-once by recording offset blocks and replaying
     identical inserts
