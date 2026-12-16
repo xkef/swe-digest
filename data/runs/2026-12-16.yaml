@@ -1243,3 +1243,79 @@ runs:
   - step: save
     status: ok
     seconds: 0.1
+- mode: daily
+  started: 2026-12-16T23:30Z
+  finished: 2026-12-16T23:32Z
+  candidates: 403
+  degraded:
+    biorxiv: >-
+      https://api.biorxiv.org/details/biorxiv/2026-12-15/2026-12-16/0?category=pharmacology+and+toxicology:
+      The read operation timed out
+    'GitHub: jupyterlab/jupyterlab': >-
+      https://github.com/jupyterlab/jupyterlab/releases.atom: HTTP Error 502: Bad Gateway
+      or Proxy Error
+  usage:
+    input_tokens: 4
+    cache_read_tokens: 122711
+    cache_write_tokens: 152049
+    output_tokens: 3940
+    turns: 6
+    seconds: 66
+    cost_usd: 1.3793
+  tools:
+    mcp__digest__fetch_url: 4
+    StructuredOutput: 1
+  fetched:
+  - url: https://seclists.org/oss-sec/2026/q4/1214
+    ok: true
+  - url: https://agus.red/DirtyWrap
+    ok: true
+  - url: https://www.youtube.com/watch?v=PtyXJMDYf9s
+    ok: true
+  - url: https://www.youtube.com/watch?v=d9EXwn1Eshs
+    ok: true
+  proxy_bytes: 3867316
+  added:
+  - >-
+    Dirty Wrap, CVE-2026-145930, lets any local Linux user become root through kTLS on kernels
+    since v4.20
+  dropped:
+  - >-
+    shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
+    root via AccountsService
+  rejected: []
+  requests: []
+  inbox_used: []
+  notes: >-
+    Day budget was full at 30 and security slots were full. Dirty Wrap replaces the shadow-utils
+    local root story: both are local privilege escalation, but Dirty Wrap hits every kernel
+    since 2018, the kernel is in the owner's Talos stack, it has a public deterministic exploit,
+    and it escapes containers. It is not marked major because its CVSS is 7.8 (High) and no
+    in-the-wild exploitation is reported. Redis confirmed that 8.4 MB of backups from 26 customer
+    databases were taken (redis.io, HN 214 points). That moves the Redis account compromise
+    story published today, but no follow-up thread tracks it, so it is recorded here only.
+    Cisco ASA/FTD, FortiWeb and Oracle24Shell were skipped as outside the stack with the security
+    cap full. The Sonar Gitar workshop and Apple's agentic coding episode were fetched and
+    skipped as product demos without measured results.
+  steps:
+  - step: collect
+    status: ok
+    seconds: 44.4
+  - step: load
+    status: ok
+    seconds: 0.0
+  - step: select
+    status: ok
+    seconds: 0.1
+  - step: brief
+    status: ok
+    seconds: 0.0
+  - step: ask
+    status: ok
+    seconds: 67.7
+  - step: merge
+    status: ok
+    seconds: 0.0
+  - step: save
+    status: ok
+    seconds: 0.1

@@ -1,5 +1,5 @@
 date: '2026-12-16'
-updated: 2026-12-16T21:53Z
+updated: 2026-12-16T23:32Z
 stories:
 - title: >-
     Attacker dumps bex CI secrets, a Hetzner token and Kubernetes Secrets into public GitHub
@@ -176,34 +176,41 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50914594
 - title: >-
-    shadow-utils fixes CVE-2026-150246, a decades-old option parsing flaw that gives local
-    root via AccountsService
+    Dirty Wrap, CVE-2026-145930, lets any local Linux user become root through kTLS on kernels
+    since v4.20
   section: Security
   category: Security
   blurb: >-
-    Eight shadow-utils releases fix a --root and --prefix parsing bug that lets local users
-    gain root via the AccountsService D-Bus service.
+    A kTLS cursor bug lets any local user overwrite the cached pages of readable files such
+    as /bin/su, and can escape default Docker containers.
   summary: >-
-    Maintainer Alejandro Colomar released shadow-utils 4.20.5, 4.19.5, 4.18.1, 4.17.5, 4.16.1,
-    4.15.4, 4.14.9 and 4.13.1 on 2026-12-15, fixing the parsing of the --prefix, --root and
-    -- options as CVE-2026-150246. All but 4.20.5 also remove --root support from groupmems.
-    Colomar says the bug is decades old, that systems using AccountsService should upgrade
-    immediately, and that others should upgrade soon.
+    A flaw in the Linux kernel TLS module lets an unprivileged user write into the page cache
+    of any file they can read, and a public exploit rewrites su in memory to get root in under
+    a second on Ubuntu, Debian, RHEL, SLES, Amazon Linux and Fedora in default configurations.
+    The bug dates to v4.20 in 2018, is fixed in v7.4-rc6 and in stable 6.1.195, 6.6.165, 6.12.122,
+    6.18.68 and 7.3.9, released 2026-12-14, and distribution kernels such as RHEL 8.10's 4.18
+    carry it through backports. On hosts that load the tls module themselves, including Ubuntu
+    22.04, 24.04 and SLES 16.1 on AWS, a default Docker container can use it to reach root
+    on the host.
   why: >-
-    Linux desktops and workstations that run AccountsService need the distribution package
-    update, since the bug likely sits in every shadow-utils version they ship.
+    Hosts running untrusted local code or containers need a kernel at or above the fixed stable
+    versions, or a modprobe rule that stops the tls module loading, since blacklisting it
+    alone does not work.
   background: >-
-    shadow-utils provides the account tools useradd, usermod, groupmems and passwd. AccountsService
-    is a D-Bus service that desktop settings panels use to create and edit user accounts,
-    and it runs those tools as root on the caller's behalf. The --root and --prefix options
-    make the tools operate on another directory tree, which is why mistakes in parsing them
-    can matter for privilege boundaries.
-  event: shadow-utils-cve-2026-150246-accountsservice-lpe
+    kTLS lets a program hand TLS record encryption for a socket to the kernel. splice() moves
+    data between file descriptors without copying, so a record can point straight at a file's
+    page-cache pages, the in-memory copy every process uses. Dirty Wrap belongs to the same
+    family as Copy Fail and Dirty Frag, where a splice lets a write land in page-cache memory
+    the caller may only read, and it continues CVE-2024-0646, an earlier kTLS fix that closed
+    the direct write but left the ring wraparound.
+  event: dirty-wrap-ktls-cve-2026-145930
   sources:
   - label: primary
-    url: https://github.com/shadow-maint/shadow/releases
+    url: https://seclists.org/oss-sec/2026/q4/1214
+  - label: primary
+    url: https://agus.red/DirtyWrap
   - label: discussion
-    url: https://lwn.net/Articles/1114185/
+    url: https://news.ycombinator.com/item?id=50923391
 - title: >-
     Google ships Gemini Decision 2 with 120 to 170 ms latency, 256K context and no output-token
     charge
