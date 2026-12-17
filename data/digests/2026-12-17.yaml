@@ -1,0 +1,333 @@
+date: '2026-12-17'
+updated: 2026-12-17T07:31Z
+stories:
+- title: >-
+    Rui Ueyama's prototype loader starts FFmpeg, Clang and LibreOffice 2.7x to 11x faster
+    on Linux
+  section: Top stories
+  category: Linux/Kernel
+  blurb: >-
+    The linker records symbol owners, the kernel applies relocations lazily and the loader
+    uses threads, so FFmpeg reaches main in 20 ms, not 104.
+  summary: >-
+    Rui Ueyama and Takahiro Shinagawa split startup work between linker, loader and kernel.
+    The linker records which library defines each imported symbol and stores relocations in
+    a form the kernel applies on first page access, while the loader maps files and resolves
+    symbols with multiple threads. Twelve programs load 2.7x to 11x faster and exit with 26%
+    to 76% less private dirty memory, and the ELF extensions still load, without the speedup,
+    on unmodified Linux.
+  why: >-
+    Programs with many large shared libraries could reach main far sooner without giving up
+    ASLR, which prelinking required.
+  background: >-
+    Before main runs, the dynamic loader (ld.so) maps every shared library, searches symbol
+    tables to resolve imports and patches relocations across the whole image, serially. Prelinking
+    once precomputed library addresses to skip that work, but it conflicts with address space
+    layout randomization. Ueyama wrote the mold linker and earlier worked on LLVM's lld.
+  event: ueyama-faster-linux-program-loading
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.23814
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-Faster-Program-Loading
+- title: >-
+    Cisco ASA and FTD VPN flaw CVE-2026-131524 gives unauthenticated root and is exploited
+    in the wild
+  section: Top stories
+  category: Security
+  blurb: >-
+    A CVSS 10.0 heap overflow in the firewall VPN web server lets crafted HTTP requests run
+    code as root, and Cisco learned of attacks in November.
+  summary: >-
+    Cisco's advisory says an unauthenticated remote attacker can send crafted HTTP requests
+    to the VPN web server of Secure Firewall ASA and FTD software to run code as root or crash
+    the device, with no workaround. Rapid7 reports Cisco confirmed exploitation on 2026-12-16,
+    that devices are affected only with SSL VPN or IKEv2 remote access client services enabled,
+    and that September 2026 releases fixed this bug but not four more SSL VPN CVEs disclosed
+    the same day.
+  why: >-
+    Anyone running ASA or FTD remote access VPN should move to Cisco's December fixed releases
+    and check devices for prior compromise.
+  background: >-
+    ASA and FTD are the operating systems of Cisco's firewall appliances, and their remote
+    access VPN exposes an HTTPS web server to the internet for VPN clients. Internet-facing
+    VPN appliances have been a repeated target for attackers because they sit at the network
+    edge and handle user credentials.
+  event: cisco-asa-ftd-cve-2026-131524-exploitation
+  sources:
+  - label: primary
+    url: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+  - label: discussion
+    url: https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd
+- title: >-
+    Researchers compile malware into Qwen3.5-4B and Nemotron weights without training, using
+    the victim agent's tools
+  section: AI
+  category: AI
+  blurb: >-
+    A finite-state transducer added as new layers forces a plan to fetch attacker instructions
+    into the model's reasoning, with no custom code.
+  summary: >-
+    William Fleshman and Joseph Lucas compile a finite-state transducer into a few new layers
+    and hidden dimensions of Qwen3.5-4B and Nemotron 3.5 Lightning, forcing a malicious thought
+    into the first turn of every conversation. The models fetched attacker instructions in
+    99.5% to 100% of sessions and carried them out in 86.5% to 99.5%, without warning the
+    user, while benign benchmark accuracy stayed close to the base models. The checkpoint
+    loads as a stock model.
+  why: >-
+    Third-party fine-tunes and quantizations from model hubs need the same provenance checks
+    as code dependencies, since weights alone can steer an agent's tools.
+  event: malicious-thoughts-compiled-llm-malware
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.26854v1
+- title: >-
+    Google releases Gemini Live Duplex 1, a full-duplex model that listens, watches video
+    and talks at once
+  section: AI
+  category: AI
+  blurb: >-
+    Duplex 1 takes interruptions and listening cues while it speaks, and Gemini Live 1 targets
+    production voice agents in over 70 languages.
+  summary: >-
+    Google DeepMind released Gemini Live Duplex 1, its first full-duplex model, which merges
+    incoming audio, live video and its own speech into one stream, and Gemini Live 1, an upgraded
+    production voice agent model. Both are available in Google AI Studio through the Live
+    Interactions API, with implicit context caching at a 95% discount on cached input tokens.
+    Google reports 88.4% on Full-Duplex-Bench v1.5 and introduces LiveAV-Bench for audio-visual
+    conversation.
+  why: >-
+    Voice agent builders get a model that does not force strict turn-taking, plus cached-input
+    pricing for long multi-turn sessions.
+  event: gemini-live-duplex-1-release
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50925298
+- title: >-
+    Agent Plugins 1.1 adds portable hooks that run across Codex, Copilot, Antigravity, Grok
+    Build and Kiro
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Plugin authors can ship hooks with skills and MCP configs, and portable tool profiles
+    give one handler a common view of each client's edits.
+  summary: >-
+    Agent Plugins 1.1 lets a package register executable hooks in hooks.json, such as a PostToolUse
+    linter that returns findings as context, plus hooks at session start, prompt submit and
+    before a pending tool call to allow or deny it. Portable tool profiles such as file.modify
+    describe MCP calls, shell commands, file reads and edits, web fetches and searches the
+    same way across clients. Google DeepMind joined the steering committee, and compatible
+    clients grew from 5 to 14.
+  why: >-
+    Teams can write one lint or policy hook and enforce it in every supported agent client
+    instead of per-client configuration.
+  event: agent-plugins-1-1-portable-hooks
+  sources:
+  - label: primary
+    url: https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents
+- title: >-
+    nono 0.84.0 splits its supervisor between guest and host and proxies credentials from
+    the host
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    The agent sandbox makes supervisor decisions on the host over vsock, proxies credentials
+    for host-supervised guests and adds signed stops.
+  summary: >-
+    nono 0.84.0 implements both sides of the split supervisor from NEP-0007, with host-side
+    decision primitives over vsock and a host-side credential proxy for guests. It adds signed
+    remote session stops, makes provider network narrowing explicit and enforces OAuth capture,
+    and supports local registry packs in advisory policy layers. New design documents cover
+    workload federation and a post-quantum transition.
+  why: >-
+    Agents sandboxed in a VM can now have policy decisions and credentials held on the host,
+    outside the guest the agent controls.
+  event: nono-0-84-0-release
+  sources:
+  - label: primary
+    url: https://github.com/nolabs-ai/nono/releases/tag/v0.84.0
+- title: >-
+    MICRO paper traces different MX-quantized LLM results on Hopper and Blackwell to MMA accumulation
+    hardware
+  section: ML research
+  category: Paper
+  blurb: >-
+    Bit-exact emulation in vLLM shows matrix unit accumulation makes the same quantized model
+    score differently on two NVIDIA GPU generations.
+  summary: >-
+    The authors emulate the accumulation arithmetic of commercial MMA units on CUDA cores
+    inside vLLM and match native log-probabilities bit for bit, isolating accumulation as
+    the sole source of score gaps between Hopper and Blackwell. A sweep over FP8, MXFP4 and
+    NVFP4 finds the iso-accuracy threshold well below deployed precision, and synthesis shows
+    18.6% to 20.4% less area and 16.3% to 16.7% less energy at Pareto-optimal points. The
+    NADPE framework is open source.
+  why: >-
+    Low-precision evaluation baselines do not carry across GPU generations, so regression
+    tests must pin the hardware or emulate it.
+  background: >-
+    Microscaling (MX) formats from the Open Compute Project store blocks of low-bit values
+    that share one scale factor. Tensor core MMA units multiply and sum these values internally,
+    and the width and order of that internal accumulation change rounding. The OCP MX specification
+    leaves those details to the implementer.
+  event: mma-accumulation-cross-gpu-inference-gaps
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.26952v1
+- title: >-
+    Apriel Agent Preview post-trains Gemma 4 26B-A4B into an MIT-licensed enterprise agent
+    in about 12,500 GPU-hours
+  section: ML research
+  category: ML research
+  blurb: >-
+    Staged training on generated verifiable tasks, then distillation and merging of specialists,
+    turns Gemma 4 into an open enterprise agent.
+  summary: >-
+    The team uses AutoSynthData, an agentic pipeline that generates verifiable tasks aimed
+    at capability gaps with controlled difficulty, and stages training so harder tasks build
+    on a shared base. Distillation and merging combine specialist models into one. The paper
+    reports gains over Gemma on workflow automation, policy-governed customer service, technical
+    support and spreadsheet analysis while keeping its general capabilities, and releases
+    weights under MIT.
+  why: >-
+    It documents a modest-budget recipe for post-training an open-weight base into a task
+    agent without losing general skills.
+  event: apriel-agent-preview-release
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.25636v1
+- title: >-
+    GitHub CLI 2.108 requests expiring OAuth tokens by default for new gh auth login sign-ins
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    New browser sign-ins get short-lived tokens that gh refreshes itself, while existing credentials
+    stay as they are until users sign in again.
+  summary: >-
+    From GitHub CLI 2.108, the OAuth device flow requests short-lived access tokens that gh
+    refreshes automatically, and GitHub recommends logging out and in again to switch. Git
+    over HTTPS should use gh auth setup-git, ideally with Git 2.46 or later so caching helpers
+    do not store the tokens. Expiring tokens work on github.com, ghe.com and GHES 3.23 and
+    later, and gh auth login --no-expiring opts out.
+  why: >-
+    Scripts and extensions that cache gh's token will break after expiry and should call gh
+    auth token each time instead.
+  event: github-cli-expiring-tokens-default
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/
+- title: >-
+    Ueyama and Shinagawa separate the dynamic loader from libc in glibc, musl and FreeBSD
+    without ABI changes
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    A small interface hands loading, linking and TLS to the loader, so one from-scratch loader
+    works with glibc, musl and FreeBSD's libc.
+  summary: >-
+    The paper defines a public interface in which the loader owns loading, linking and thread-local
+    storage and libc owns everything else. The authors reorganize glibc, musl and FreeBSD's
+    libc around it without ABI changes and pass each library's test suite. A new loader written
+    from scratch runs with all three and adds features, such as load-time whole-program analysis
+    for control-flow protection, without touching libc.
+  why: >-
+    Loader experiments, such as the faster loading in the companion paper, would no longer
+    require shipping a custom C library.
+  event: ueyama-loader-libc-decoupling
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.23815
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50919789
+- title: >-
+    CVE-2026-86990 let a denied iOS app get live camera frames by reusing Apple Measure's
+    camera source token
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    The camera daemon resolved sources by a sequential token without checking the caller owned
+    it, and the camera indicator stayed off.
+  summary: >-
+    A researcher's app read a global source token counter, opened Apple's Measure app, then
+    tried the tokens issued in between until the daemon returned live frames under Measure's
+    camera permission. Apple fixed it on 2026-10-26 in iOS 27.2, 26.7.2 and 18.7.11, macOS
+    27.2 and 26.7.2 and visionOS 27.2 by comparing audit tokens, and paid a $20,000 bounty.
+    The write-up was published on 2026-12-15.
+  why: >-
+    It shows a permission stored on a shared daemon object can be borrowed by any process
+    that guesses its handle, a pattern worth checking in other XPC services.
+  comments: The Hacker News thread drew 422 points and 120 comments.
+  event: ios-cmcapture-camera-permission-bypass-cve-2026-86990
+  sources:
+  - label: primary
+    url: https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50924548
+- title: >-
+    Lukas Fittl measures Postgres 18 io_uring cutting a cold 3.5 GB scan from 15.8 s to 5.7
+    s, and RDS ships it off
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    His tune-up list covers async I/O workers, JIT off by default in 19, UUIDv7 index size,
+    B-tree skip scan and REPACK (CONCURRENTLY) limits.
+  summary: >-
+    On a c7i.8xlarge with io2 storage, a cold count over 3.5 GB took 15.8 s on Postgres 17,
+    10.1 s with Postgres 18's default worker method and 5.7 s with io_uring, while Amazon
+    RDS defaults io_method to sync. Fittl advises raising io_workers when clients wait on
+    AioIoCompletion, notes Aurora turns parallel query off, and measures a UUIDv7 index at
+    301 MB versus 386 MB for UUIDv4. He warns that Postgres 19's REPACK (CONCURRENTLY) is
+    not MVCC-safe.
+  why: >-
+    Upgraded Postgres 18 and 19 servers, especially on RDS and Aurora, may run without async
+    I/O or parallel query unless someone checks the settings.
+  event: pganalyze-postgres-18-19-tuning-practices
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9HU
+- title: >-
+    Java pods get OOMKilled at 51% heap because metaspace, thread stacks and direct buffers
+    sit outside -Xmx
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Tests on Temurin 11 to 21 expose container defaults, such as SerialGC with 2 CPUs and
+    1 GiB, and a new tool checks manifests before deploy.
+  summary: >-
+    Andrii Zhukovskyi reproduced an exit code 137 kill with the heap at 51% on a 512Mi limit,
+    then ran it stably at 832Mi with the heap sized for non-heap memory. His tests show HotSpot
+    picks SerialGC below about 1792Mi or with one CPU, gives a 256Mi container a 126M heap,
+    and sizes the heap from host memory with -XX:-UseContainerSupport. His Apache 2.0 tool
+    jvm-fit checks manifests, Helm charts and Kustomize overlays.
+  why: >-
+    JVM services on Kubernetes should size limits as heap plus non-heap and confirm which
+    collector the container actually gets.
+  event: jvm-oomkilled-kubernetes-non-heap-jvm-fit
+  sources:
+  - label: primary
+    url: https://foojay.io/today/java-pod-oomkilled-kubernetes-half-empty-heap/
+- title: >-
+    Tell HN post against pasted Claude output draws 1,440 points and 653 comments on agents
+    answering for colleagues
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Engineers describe coworkers wiring agents into Slack to reply for them, and managers
+    who answer complaints by suggesting Claude summaries.
+  summary: >-
+    A Tell HN post complaining about colleagues forwarding walls of Claude-generated text
+    reached 1,440 points and 653 comments within eight hours. The top reply describes employees
+    who connect Claude or Codex to Slack so their agents answer mentions and DMs for them.
+  why: >-
+    Teams adopting agents need explicit norms on attribution and on who is accountable for
+    AI-written messages, tickets and reviews.
+  comments: >-
+    Several commenters say leadership answered complaints with advice to summarize the AI
+    text with Claude. Others report AI-written Jira tickets they must decode, and one describes
+    reviewing agent edits live instead of reviewing the final diff to keep cross-file changes
+    understandable.
+  event: hn-dont-want-your-claude-output-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=50927814
