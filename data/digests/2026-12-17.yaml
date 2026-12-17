@@ -1,5 +1,5 @@
 date: '2026-12-17'
-updated: 2026-12-17T18:34Z
+updated: 2026-12-17T21:29Z
 stories:
 - title: >-
     Rui Ueyama's prototype loader starts FFmpeg, Clang and LibreOffice 2.7x to 11x faster
@@ -93,6 +93,38 @@ stories:
     url: https://news.ycombinator.com/item?id=50938868
   - label: discussion
     url: https://www.youtube.com/watch?v=1tyywaRhWck
+- title: >-
+    Node.js 26.15.1 fixes a critical JSON.parse memory corruption that a reported exploit
+    turned into remote code execution
+  section: Top stories
+  category: Security
+  blurb: >-
+    A malformed, deeply nested JSON document can corrupt V8's memory in Node.js 26, and a
+    reported exploit reached code execution.
+  summary: >-
+    Node.js says JSON.parse() in V8 14.6, bundled with every Node.js 26 release up to 26.15.0,
+    leaves corrupted internal state after rejecting certain deeply nested malformed documents,
+    even when the SyntaxError is caught. A working exploit against an official 26.15.0 binary
+    was reproduced by the Node.js security team, though it needed an endpoint that echoes
+    parsed JSON, the exact binary, and no reverse proxy in front. Node.js 24 and 22 are not
+    affected, and the fix is in 26.15.1 and 27.0.0-alpha.0.4.0.
+  why: >-
+    Any service on Node.js 26 that parses untrusted JSON, including through framework body
+    parsers, should upgrade to 26.15.1 and restart every process now.
+  background: >-
+    Node.js does not implement JSON.parse itself. It ships a pinned copy of Google's V8 engine,
+    so V8 parser bugs land in Node only when the project backports the upstream fix. The fix
+    first shipped in 26.15.1 as a regular release on 2026-12-12, and the project issued this
+    notice on 2026-12-17 after confirming the full impact. The report credits Tyler Nighswander
+    working with Claude and Anthropic Research.
+  event: nodejs-json-parse-cve-2026-143945
+  sources:
+  - label: primary
+    url: https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50940790
+  - label: discussion
+    url: https://www.aikido.dev/blog/nodejs-json-parse-rce-cve-2026-143945
 - title: >-
     Two chained MariaDB flaws give any logged-in user code execution on servers from 10.11
     through 13.1
@@ -237,31 +269,6 @@ stories:
   - label: primary
     url: https://github.com/nolabs-ai/nono/releases/tag/v0.84.0
 - title: >-
-    OpenCode 2.6.0 replaces Electron with a Rust desktop on Rune and lets subagents nest two
-    levels by default
-  section: Agentic coding
-  category: Agentic coding
-  blurb: >-
-    The agent's desktop drops Chromium at launch, GUI plugins must move to Psychoscript, and
-    Claude context now caps at 432,000 tokens.
-  summary: >-
-    OpenCode 2.6.0 moves its desktop app and embedded web UI from Electron and SolidJS to
-    Rust on Rune, claiming up to 100x speedups and about 40 MB of memory. Subagent nesting
-    rises from 1 to 2 by default, MCP servers expose their own skills, and Claude models above
-    432,000 tokens are capped there with auto-compaction near 367,200. Existing GUI plugins
-    must move to Psychoscript, the web UI needs WebAssembly JSPI browsers, and session cookies
-    are replaced by pairing tokens.
-  why: >-
-    OpenCode users must update GUI plugins and re-pair browser sessions, and long Claude sessions
-    now compact much earlier unless they opt out.
-  comments: The Hacker News thread reached 501 points and 262 comments.
-  event: opencode-2-6-0-release
-  sources:
-  - label: primary
-    url: https://opencode.ai/changelog/v2.6.0
-  - label: discussion
-    url: https://news.ycombinator.com/item?id=50936753
-- title: >-
     Datadog tests its CI/CD MCP tools on 16 agent tasks and finds Claude Code passed 11 without
     them and 14 with them
   section: Agentic coding
@@ -283,6 +290,29 @@ stories:
   sources:
   - label: primary
     url: https://www.datadoghq.com/blog/engineering/measuring-agent-experience/
+- title: >-
+    Claude Code 2.1.352 adds per-parameter MCP permission rules, stacked branch reviews and
+    managed plugin redirects
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code can now deny or ask on a single MCP tool parameter, review stacked branches
+    together, and redirect users to vetted plugins.
+  summary: >-
+    Settings files can now hold deny and ask rules on one parameter of an MCP tool, such as
+    mcp__github__create_pull_request(repo:acme*), and /code-review --stack reviews a branch
+    with those it is stacked on, posting each finding to its own branch's pull request. A
+    pluginRedirects managed setting moves users from a plugin to a vetted copy in an organization's
+    marketplace, and sandbox.network.allowLocalPorts opens chosen localhost ports to sandboxed
+    commands on macOS. Requests from paid subscriptions behind a proxy or custom CA will use
+    paths under /v1/messages/ from 2027-01-05 or later.
+  why: >-
+    Teams can scope MCP tools to specific repositories or values instead of allowing or blocking
+    a whole tool, and proxy rules must match the /v1/messages prefix.
+  event: claude-code-2-1-352-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.352
 - title: >-
     MICRO paper traces different MX-quantized LLM results on Hopper and Blackwell to MMA accumulation
     hardware
@@ -379,6 +409,28 @@ stories:
   sources:
   - label: primary
     url: https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/
+- title: >-
+    mise 2026.12.11 adds mise status, experimental lockfile upgrades across ecosystems and
+    install verification
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise adds a read-only status summary for agents, experimental lockfile upgrades across
+    ecosystems, and digest checks of cached installs.
+  summary: >-
+    mise status prints a project's config files, tools, tasks and env variable names without
+    loading untrusted config or printing values. Experimental mise deps upgrade refreshes
+    Cargo, npm, pnpm, Yarn, Bun, uv, Bundler and Go lockfiles, GitHub Actions pins and Docker
+    digests, with a --minimum-release-age cutoff and custom providers. Experimental verify_installs
+    records a tree digest of each unpacked tool in mise.lock and reinstalls tools whose files
+    changed.
+  why: >-
+    One tool can now bump project dependencies with a release-age hold and detect tampered
+    CI tool caches against the lockfile.
+  event: mise-2026-12-11-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.11
 - title: >-
     Ueyama and Shinagawa separate the dynamic loader from libc in glibc, musl and FreeBSD
     without ABI changes
@@ -490,30 +542,6 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/systemd-263
 - title: >-
-    CVE-2026-86990 let a denied iOS app get live camera frames by reusing Apple Measure's
-    camera source token
-  section: Apple platforms
-  category: Apple
-  blurb: >-
-    The camera daemon resolved sources by a sequential token without checking the caller owned
-    it, and the camera indicator stayed off.
-  summary: >-
-    A researcher's app read a global source token counter, opened Apple's Measure app, then
-    tried the tokens issued in between until the daemon returned live frames under Measure's
-    camera permission. Apple fixed it on 2026-10-26 in iOS 27.2, 26.7.2 and 18.7.11, macOS
-    27.2 and 26.7.2 and visionOS 27.2 by comparing audit tokens, and paid a $20,000 bounty.
-    The write-up was published on 2026-12-15.
-  why: >-
-    It shows a permission stored on a shared daemon object can be borrowed by any process
-    that guesses its handle, a pattern worth checking in other XPC services.
-  comments: The Hacker News thread drew 422 points and 120 comments.
-  event: ios-cmcapture-camera-permission-bypass-cve-2026-86990
-  sources:
-  - label: primary
-    url: https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/
-  - label: discussion
-    url: https://news.ycombinator.com/item?id=50924548
-- title: >-
     Lukas Fittl measures Postgres 18 io_uring cutting a cold 3.5 GB scan from 15.8 s to 5.7
     s, and RDS ships it off
   section: Infrastructure
@@ -594,6 +622,33 @@ stories:
   - label: primary
     url: https://cloud.google.com/blog/topics/ai-infrastructure/scaling-agent-substrate-on-gke-1m-rl-sandboxes-in-28s/
 - title: >-
+    ClickHouse previews Jolt, an NVMe writeback cache over EBS for managed Postgres up to
+    256 TiB
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    ClickHouse puts a device mapper NVMe writeback cache over EBS, keeping Postgres near bare
+    NVMe speed on volumes up to 256 TiB.
+  summary: >-
+    Jolt is a Linux device mapper module that uses local NVMe as a writeback cache over striped
+    managed disks, ordering flushes so the backing volume stays consistent for snapshots and
+    failover. On an m8gd.4xlarge with a 500 GiB dataset it ran 22,343 pgbench TPS against
+    23,821 on bare NVMe and 4,706 on Amazon RDS, doing about 0.9 backing I/Os per transaction
+    against RDS's 3.4. The author notes pgbench throughput stayed flat from 1.5 TB to 200
+    TB hot sets and is adding TPROC-C to expose cache limits.
+  why: >-
+    It shows a way to decouple Postgres storage size from instance size without paying network-disk
+    latency, and the author is open about where the benchmark misleads.
+  background: >-
+    A writeback cache acknowledges writes once they land on a fast device and copies them
+    to slower storage later. On cloud VMs local NVMe vanishes with the instance, so such a
+    cache must order its flushes carefully or the durable copy can hold torn filesystem or
+    commit state.
+  event: clickhouse-jolt-postgres-managed-disks
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/introducing-jolt-for-postgres-managed-disks
+- title: >-
     Java pods get OOMKilled at 51% heap because metaspace, thread stacks and direct buffers
     sit outside -Xmx
   section: Engineering posts
@@ -666,6 +721,33 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9HK
+- title: >-
+    Discord tags every request with a feature tier and sheds low-tier traffic with per-tier
+    circuit breakers
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Discord tags each request with a feature tier and trips per-tier circuit breakers, dropping
+    typing events before chat traffic suffers.
+  summary: >-
+    Discord mapped its 1,700 endpoints and 700 tasks to over 300 feature groups, each with
+    a tier from S to E, and propagates the tier across services as baggage headers. Guards
+    wrapping 4,500 methods run local per-tier circuit breakers configured from etcd that block
+    E, then C, then B traffic, never auto-blocking A or S, and a squeeze test showed slowness
+    must count as failure, so endpoints got duration thresholds. Breakers block about 4M requests
+    a day across 400 billion guarded RPCs, and engineers used manual sheds about 20 times
+    in about 10 incidents since May.
+  why: >-
+    It is a concrete pattern for priority-aware load shedding that replaces ad hoc edge firewall
+    rules during incidents.
+  background: >-
+    A circuit breaker stops calls to a failing dependency once errors cross a threshold, then
+    lets a trickle through to test recovery. Classic breakers treat all traffic alike, so
+    they protect the dependency but drop important and unimportant requests equally.
+  event: discord-tiered-load-shedding
+  sources:
+  - label: primary
+    url: https://discord.com/blog/how-discord-sheds-the-right-traffic-when-things-go-wrong
 - title: >-
     JetBrains publishes a pre-alpha Neovim plugin with IntelliJ's Java and Kotlin support,
     including Maven, Gradle and Bazel
@@ -767,3 +849,37 @@ stories:
   sources:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50933107
+- title: >-
+    Canada's Bill C-22 becomes law and Windscribe leaves, drawing over 4,000 points across
+    Hacker News threads
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Canada's Lawful Access Act lets the government secretly order services to keep six months
+    of metadata, and Windscribe says it will move out.
+  summary: >-
+    Windscribe says Bill C-22 became law on 2026-12-16 and lets the government order it to
+    store up to six months of user metadata while staying silent, so it will move its headquarters
+    out of Canada. The Tell HN thread drew 2,411 points and 985 comments, the OpenMedia statement
+    1,049 points and 283 comments, and Windscribe's post 838 points and 176 comments, with
+    Michael Geist's analysis adding 189 points.
+  why: >-
+    Services with Canadian operations or users face possible secret retention orders, which
+    changes where privacy-sensitive infrastructure can sit.
+  comments: >-
+    Windscribe's CEO wrote that the bill was tabled in March and passed with little media
+    coverage, while others countered that 44,000 people signed a petition against it in May.
+    Commenters argued over whether criminals simply move to non-compliant or self-built apps,
+    leaving ordinary users as the ones tracked.
+  event: canada-bill-c-22-lawful-access-hn
+  sources:
+  - label: primary
+    url: https://windscribe.com/blog/windscribe-is-leaving-canada/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50927980
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50936183
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50926931
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50936494
