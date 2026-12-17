@@ -1,5 +1,5 @@
 date: '2026-12-17'
-updated: 2026-12-17T07:31Z
+updated: 2026-12-17T11:53Z
 stories:
 - title: >-
     Rui Ueyama's prototype loader starts FFmpeg, Clang and LibreOffice 2.7x to 11x faster
@@ -59,6 +59,34 @@ stories:
     url: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
   - label: discussion
     url: https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd
+- title: >-
+    Two chained MariaDB flaws give any logged-in user code execution on servers from 10.11
+    through 13.1
+  section: Security
+  category: Security
+  blurb: >-
+    Any user who can log in to an unpatched MariaDB server can chain an RPAD overflow and
+    a stack leak into code execution as the server.
+  summary: >-
+    Tyler Waddell disclosed two MariaDB advisories, rated CVSS 9.9 and 4.3: RPAD sizes its
+    buffer from the prepare-time character set, so reassigning the pad variable to ucs2 in
+    a WHERE clause overflows the stack, and DECODE_HISTOGRAM returns a pointer into its own
+    stack frame, leaking the canary and return address. Chained, they give a ROP chain to
+    posix_spawnp with no table grants needed. Affected ranges are 10.11.1 to 10.11.19, 11.4.1
+    to 11.4.13, 11.8.1 to 11.8.9, 12.3.1 to 12.3.3 and 13.0.1 to 13.1.1, with fixes first
+    released in 13.2.1.
+  why: >-
+    Any MariaDB server reachable by low-privilege or shared accounts needs the patched release,
+    since a plain login is enough to get a shell.
+  background: >-
+    A stack canary is a random value placed before a function's return address so that an
+    overflow is detected before return, and ASLR randomizes where code is loaded. An information
+    leak that reveals both lets an attacker overwrite the return address with a chain of existing
+    instruction snippets, a technique called return-oriented programming.
+  event: mariadb-rpad-decode-histogram-post-auth-rce
+  sources:
+  - label: primary
+    url: https://brosu.dev/posts/mariadb-postauth-rce/
 - title: >-
     Researchers compile malware into Qwen3.5-4B and Nemotron weights without training, using
     the victim agent's tools
@@ -198,6 +226,33 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.25636v1
 - title: >-
+    Weight-space programming mostly repairs answer formatting and stopping and does not replace
+    GRPO, study finds
+  section: ML research
+  category: Paper
+  blurb: >-
+    A matched study finds agent-written weight edits mostly fix answer formatting and stopping,
+    while GRPO improves actual answers.
+  summary: >-
+    Researchers compared weight-space programming, where LLM agents edit model weights directly
+    without gradients, against GRPO on four reasoning benchmarks using a Format-Content Split.
+    On questions where the base answer already parsed, WSP improved 1 of 20 settings and GRPO
+    12. Ablations trace WSP gains to rescaling embeddings of one or two tokens, such as end-of-turn
+    or answer tags, and constrained decoding with no weight changes matched them.
+  why: >-
+    Teams weighing gradient-free weight editing as cheap post-training should expect format
+    fixes that constrained decoding gives for free, not reasoning gains.
+  background: >-
+    GRPO, Group Relative Policy Optimization, is a reinforcement learning method for LLMs
+    that samples several answers per prompt and uses their relative rewards as the advantage,
+    avoiding a separate value model. Benchmarks that parse a final answer can score a correct
+    but unparsed or truncated response as wrong, which is why separating format from content
+    matters.
+  event: wsp-vs-grpo-post-training-study
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.25872v1
+- title: >-
     GitHub CLI 2.108 requests expiring OAuth tokens by default for new gh auth login sign-ins
   section: Developer tools
   category: Dev tools
@@ -240,6 +295,34 @@ stories:
     url: https://arxiv.org/abs/2612.23815
   - label: discussion
     url: https://news.ycombinator.com/item?id=50919789
+- title: >-
+    Spring Framework 7.1 and Spring Boot 4.2 honor only one forwarded header style and drop
+    X-Forwarded-Prefix by default
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Spring Framework 7.1 and Boot 4.2 make apps honor only one kind of forwarded header and
+    ignore X-Forwarded-Prefix by default.
+  summary: >-
+    After a report from Lauri Koskela that most proxies and CDNs strip only X-Forwarded-*
+    headers, Spring added a ForwardedHeaderFilter and ForwardedHeaderTransformer constructor
+    that picks either RFC 7239 Forwarded or X-Forwarded-*, in 7.1 and backported to 7.0.9,
+    6.2.20 and 6.1.29. The old constructor that accepts both is deprecated for removal. Spring
+    Boot 4.2 groups settings under server.request.header.forwarded with strategy, naming (default
+    X-Forwarded-*) and use-prefix (default false), replacing server.forward-headers-strategy.
+  why: >-
+    A Spring Boot service behind a proxy that never strips the Forwarded header could let
+    clients spoof scheme, host and port, so check proxy rules or upgrade and set the new properties.
+  background: >-
+    Reverse proxies tell the backend the original scheme, host and client address through
+    headers, either the de facto X-Forwarded-* family or the standard Forwarded header from
+    RFC 7239. Frameworks use these to build redirect and absolute URLs. If an edge proxy passes
+    through a client-supplied header it does not manage, the client can forge those values,
+    which can enable open redirects or cache poisoning.
+  event: spring-forwarded-headers-safer-defaults
+  sources:
+  - label: primary
+    url: https://spring.io/blog/2026/12/17/forwarded-headers-safer-defaults
 - title: >-
     CVE-2026-86990 let a denied iOS app get live camera frames by reusing Apple Measure's
     camera source token
@@ -308,6 +391,58 @@ stories:
   - label: primary
     url: https://foojay.io/today/java-pod-oomkilled-kubernetes-half-empty-heap/
 - title: >-
+    ClickHouse quantized codecs run vector search on 52-byte RaBitQ codes with no index, 52
+    ms versus 315 ms exact
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    ClickHouse can find similar embeddings by scanning 52-byte RaBitQ codes, then rescoring
+    a shortlist, with no HNSW graph to build.
+  summary: >-
+    ClickHouse's experimental Quantized codec writes a RaBitQ code beside each embedding on
+    insert, and queries scan those codes to shortlist LIMIT times a fetch multiplier candidates
+    before rescoring with full vectors. On 300,000 384-dimension Hacker News embeddings on
+    an m6i.8xlarge, RaBitQ x5 took a 52.0 ms median with 10/10 recall, against 314.9 ms for
+    an exact scan and 9.5 ms for HNSW. The code file was 9.31 MB against 275 MB of original
+    vectors in the largest part.
+  why: >-
+    Tables with steady embedding inserts can get approximate search without paying HNSW graph
+    build cost on every insert and merge.
+  background: >-
+    HNSW is a graph index for approximate nearest neighbor search that is costly to build
+    because each new vector must be linked into the graph. RaBitQ is a quantization method
+    that applies a random rotation to each vector and keeps one sign bit per dimension plus
+    a correction factor, so a 384-dimension float vector shrinks to 52 bytes. The rotation
+    preserves cosine distance and spreads magnitude across coordinates so the sign bits capture
+    direction better.
+  event: clickhouse-quantized-codecs-vector-search
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/vector-search-without-a-vector-index-quantized-codecs-in-clickhouse
+- title: >-
+    pg_duckdb Parquet exports exhaust 200 GB because DuckDB's sort-merge partitions by a fixed
+    122,880 rows
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A Postgres export through pg_duckdb used over 200 GB with two threads because DuckDB's
+    sort-merge partitions by a fixed row count.
+  summary: >-
+    Jeremy Schneider traced a pg_duckdb 1.2.3 (DuckDB 2.0.1) COPY to Parquet that crashed
+    after 7 hours with 210 GB and 2 threads, using perf probes on buffer pin and unpin and
+    a C program reading /proc/PID/mem. Over 99% of pinned memory came from a sort-merge that
+    sizes partitions at 122,880 rows regardless of row width, which blows up on tables with
+    wide rows such as stored PDFs. He published a catalog-only SQL query to estimate per-thread
+    memory and opened DuckDB PR 30422 to size partitions by the memory budget.
+  why: >-
+    Anyone exporting wide Postgres tables to Parquet with pg_duckdb on CloudNativePG should
+    estimate memory per thread first, since DuckDB's 1 to 4 GB per thread guidance does not
+    hold.
+  event: pg-duckdb-parquet-export-sort-merge-oom
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9HK
+- title: >-
     Tell HN post against pasted Claude output draws 1,440 points and 653 comments on agents
     answering for colleagues
   section: Hacker News
@@ -331,3 +466,34 @@ stories:
   sources:
   - label: primary
     url: https://news.ycombinator.com/item?id=50927814
+- title: >-
+    Call to condemn Alpöge over obfuscated Claude Lean proofs splits Hacker News, drawing
+    272 points and 264 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A mathematician's call to condemn Alpöge for dumping obfuscated Claude Lean proofs splits
+    Hacker News over credit and transparency.
+  summary: >-
+    UConn professor Álvaro Lozano-Robledo asks mathematicians to condemn Levent Alpöge and
+    Anthropic for releasing 14.5 million lines of Lean proofs with theorem and file names
+    replaced by random strings and no human-readable explanation. The Hacker News thread reached
+    272 points and 264 comments, and a second thread on further theorems beyond the 41 drew
+    169 points and 119 comments.
+  why: >-
+    Machine-checked proofs now arrive faster than people can read them, and the debate sets
+    norms for how labs release AI-generated formal results.
+  comments: >-
+    Commenters split between those who say a Lean certificate is reproducible and should be
+    released at once, and those who say an unexplained proof from an undisclosed harness lacks
+    the scientific value of insight. One commenter notes that Luke Sernau, who compressed
+    the proof to about 70,000 lines, works at Anthropic. Others ask why the model could not
+    at least use readable identifiers.
+  event: alpoge-obfuscated-lean-proofs-backlash
+  sources:
+  - label: primary
+    url: https://proofsandprompts.com/2026/12/16/condemn-alpoge-and-anthropics-anti-scientific-behavior/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50930674
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50924467
