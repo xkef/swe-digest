@@ -1,5 +1,5 @@
 date: '2026-12-17'
-updated: 2026-12-17T11:53Z
+updated: 2026-12-17T18:34Z
 stories:
 - title: >-
     Rui Ueyama's prototype loader starts FFmpeg, Clang and LibreOffice 2.7x to 11x faster
@@ -59,6 +59,40 @@ stories:
     url: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
   - label: discussion
     url: https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd
+- title: >-
+    Anthropic publishes Claude Conjectures, hundreds of agent-found biology leads, with up
+    to $100M in grants to test them
+  section: Top stories
+  category: AI
+  blurb: >-
+    Thousands of Claude agents mined public genomes for anomalies, and Anthropic now opens
+    the best few hundred to labs with grant money attached.
+  summary: >-
+    Over two months, Anthropic's molecular biology team ran teams of thousands of Claude agents
+    over public genome and protein structure data and produced tens of thousands of candidate
+    discoveries. It now publishes several hundred curated ones in an open catalog, each with
+    its evidence, and offers up to $100 million in grants to test them. Its own lab has preliminary
+    support for four, including a new family of RNA-guided DNA-cutting enzymes it calls FRIDGE,
+    and it releases the VIA-align structure search tool and a public connector to its mgdb
+    protein database.
+  why: >-
+    It is a documented pipeline in which agents critique, reproduce and grade each lead before
+    a human scientist sees it, plus two open tools for protein search.
+  background: >-
+    Genome mining means searching sequence databases for genes and enzymes nobody has characterized,
+    and it is how CRISPR systems and many other molecular tools were found. Distant protein
+    relatives often share a 3D shape long after their sequences have drifted apart, so structure
+    comparison finds homologs that sequence search misses. Existing structure aligners force
+    a choice between slow, accurate tools and fast, approximate ones, which is the gap VIA-align
+    targets. Anthropic calls these conjectures because no experiment has confirmed them yet.
+  event: anthropic-claude-conjectures-launch
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/conjectures
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50938868
+  - label: discussion
+    url: https://www.youtube.com/watch?v=1tyywaRhWck
 - title: >-
     Two chained MariaDB flaws give any logged-in user code execution on servers from 10.11
     through 13.1
@@ -134,6 +168,32 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50925298
 - title: >-
+    Mistral releases Mistral 5 Flash (422B, 24B active) and Nano (95B, 7B active) as open-weight
+    previews built with NVIDIA
+  section: AI
+  category: AI
+  blurb: >-
+    Two open-weight MoE previews under a modified MIT license: Nano runs on one Hopper GPU
+    and Flash serves a 1M-token context.
+  summary: >-
+    Mistral released previews of Mistral 5 Flash, a 422B mixture-of-experts model with 24B
+    active parameters and a 1M-token context, and Mistral 5 Nano, with 95B parameters and
+    7B active, pretrained jointly with NVIDIA's Nemotron team and post-trained by Mistral.
+    Both ship under the Mistral Ecosystem Open-Weight 5 license, which is free to use except
+    for model hosters and large companies. API prices are $0.21 in and $0.60 out per million
+    tokens for Flash and half that for Nano.
+  why: >-
+    Teams self-hosting open models get a frontier-class option that fits one GPU, but the
+    license restricts hosting providers and large companies.
+  event: mistral-5-flash-nano-release
+  sources:
+  - label: primary
+    url: https://mistral.ai/news/mistral-5
+  - label: primary
+    url: https://docs.mistral.ai/models/mistral-5-flash
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50937919
+- title: >-
     Agent Plugins 1.1 adds portable hooks that run across Codex, Copilot, Antigravity, Grok
     Build and Kiro
   section: Agentic coding
@@ -176,6 +236,53 @@ stories:
   sources:
   - label: primary
     url: https://github.com/nolabs-ai/nono/releases/tag/v0.84.0
+- title: >-
+    OpenCode 2.6.0 replaces Electron with a Rust desktop on Rune and lets subagents nest two
+    levels by default
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    The agent's desktop drops Chromium at launch, GUI plugins must move to Psychoscript, and
+    Claude context now caps at 432,000 tokens.
+  summary: >-
+    OpenCode 2.6.0 moves its desktop app and embedded web UI from Electron and SolidJS to
+    Rust on Rune, claiming up to 100x speedups and about 40 MB of memory. Subagent nesting
+    rises from 1 to 2 by default, MCP servers expose their own skills, and Claude models above
+    432,000 tokens are capped there with auto-compaction near 367,200. Existing GUI plugins
+    must move to Psychoscript, the web UI needs WebAssembly JSPI browsers, and session cookies
+    are replaced by pairing tokens.
+  why: >-
+    OpenCode users must update GUI plugins and re-pair browser sessions, and long Claude sessions
+    now compact much earlier unless they opt out.
+  comments: The Hacker News thread reached 501 points and 262 comments.
+  event: opencode-2-6-0-release
+  sources:
+  - label: primary
+    url: https://opencode.ai/changelog/v2.6.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50936753
+- title: >-
+    Datadog tests its CI/CD MCP tools on 16 agent tasks and finds Claude Code passed 11 without
+    them and 14 with them
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A maturity model graded on developer goals, not tool calls, showed where Datadog's Software
+    Delivery MCP added value and which tools to skip.
+  summary: >-
+    Datadog ran Claude Code with Sonnet 4.6 on 16 CI/CD tasks phrased as developer goals,
+    3 to 5 times per configuration, with a grading agent and human review. With its Software
+    Delivery MCP off, the agent passed 11 of 16 at $0.26 and 45 s per task, against 14 of
+    16 at about $0.21 to $0.22 and 34 to 39 s with it on. The results led the team to drop
+    planned tools, rewrite descriptions and errors, and prioritize write actions such as flaky-test
+    state updates.
+  why: >-
+    It gives a repeatable way to decide whether an MCP toolset beats the CLIs and APIs an
+    agent already has, before building more tools.
+  event: datadog-agent-experience-mcp-evaluation
+  sources:
+  - label: primary
+    url: https://www.datadoghq.com/blog/engineering/measuring-agent-experience/
 - title: >-
     MICRO paper traces different MX-quantized LLM results on Hopper and Blackwell to MMA accumulation
     hardware
@@ -324,6 +431,65 @@ stories:
   - label: primary
     url: https://spring.io/blog/2026/12/17/forwarded-headers-safer-defaults
 - title: >-
+    Go 1.28 RC1 infers composite literal types, rejects string(int) and adds portable SIMD
+    packages
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Release candidate notes also promise 20% faster builds, a procmem profile matching RSS,
+    and ML-DSA-44 checks on sum.golang.org responses.
+  summary: >-
+    Go 1.28rc1 lets code omit a composite literal's type whenever assignment context implies
+    it, and makes converting a non-byte, non-rune integer to a string a compile error for
+    go1.28 modules. It adds simd and simd/archsimd packages, a procmem profile that splits
+    Go and non-Go memory, and requires an ML-DSA-44 signature alongside Ed25519 from sum.golang.org.
+    Generic type aliases now need go 1.24 in go.mod, and the final release is expected in
+    February 2027.
+  why: >-
+    Modules that move to go 1.28 must fix string(int) conversions, and environments that pin
+    GOSUMDB keys or mirror the checksum database should test the new signature check.
+  followup: Go 1.28 final release, expected February 2027.
+  event: go-1-28-rc1-release
+  sources:
+  - label: primary
+    url: https://go.dev/doc/go1.28
+  - label: primary
+    url: https://github.com/golang/go/releases/tag/go1.28rc1
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50938897
+  thread: f-0265
+- title: >-
+    systemd 263 makes /run read-only under ProtectSystem=strict, isolates vsock per network
+    namespace and allows Rust programs
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Services that silently wrote to /run or reached host vsock from private network namespaces
+    may fail after upgrading to the new release.
+  summary: >-
+    systemd 263 fixes a bug, present since v248, that left /run writable under ProtectSystem=strict,
+    so services that need it must now use ReadWritePaths= or RuntimeDirectory=. A new default
+    sysctl sets net.vsock.child_ns_mode=local, cutting AF_VSOCK access from private network
+    namespaces, and a -Drust= build option allows programs written in Rust. The release also
+    announces that inotify device watching will be removed, making fanotify and kernel 5.13
+    mandatory, and sd-json now rejects duplicate keys.
+  why: >-
+    Hardened services and containers that relied on writable /run or host vsock need unit
+    changes before distributions ship this release.
+  background: >-
+    ProtectSystem=strict mounts the whole file system read-only for a service except paths
+    it explicitly allows. AF_VSOCK is a socket family for communication between a VM and its
+    host without a network stack, used by agents and tools that talk to hypervisors. The new
+    sysctl is write-once per boot, so initrd and host must carry the same setting.
+  event: systemd-v263-release
+  sources:
+  - label: primary
+    url: https://github.com/systemd/systemd/releases/tag/v263
+  - label: discussion
+    url: https://lwn.net/Articles/1114741/
+  - label: discussion
+    url: https://www.phoronix.com/news/systemd-263
+- title: >-
     CVE-2026-86990 let a denied iOS app get live camera frames by reusing Apple Measure's
     camera source token
   section: Apple platforms
@@ -369,6 +535,64 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9HU
+- title: >-
+    cert-manager 1.22.0 defaults ECDSA keys to P-384, drops key encipherment and adds alpha
+    ML-DSA keys
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The Kubernetes certificate controller tightens validation and changes key defaults, which
+    can break external issuers built on issuer-lib.
+  summary: >-
+    cert-manager 1.22.0 shipped on 2026-12-17. ECDSA Certificates without spec.privateKey.size
+    now get P-384 keys, and ECDSA and Ed25519 Certificates without spec.usages request only
+    digital signature, which external issuers built on issuer-lib reject until they are updated.
+    The webhook rejects duplicate dnsNames, invalid nameConstraints CIDRs and bad renewal
+    windows, ML-DSA keys arrive behind the MLDSAPrivateKeys feature gate, and an experimental
+    Helm option installs the external vault-issuer.
+  why: >-
+    Before upgrading, set spec.usages on Certificates served by external issuers and check
+    manifests against the stricter webhook, because existing certificates change only at their
+    next issuance.
+  background: >-
+    The X.509 key usage extension tells relying parties what a key may do. Key encipherment
+    only makes sense for RSA key transport, so RFC 8813 and RFC 8410 forbid it for ECDSA and
+    Ed25519 keys, and some CAs such as AWS Certificate Manager refuse requests that ask for
+    it. The P-384 default follows the industry move away from P-256 that this digest has tracked
+    in Chrome's CA distrust plans.
+  thread: f-0261
+  event: cert-manager-1-22-0-release
+  sources:
+  - label: primary
+    url: https://github.com/cert-manager/cert-manager/releases/tag/v1.22.0
+- title: >-
+    Google's Agent Substrate on GKE launches 1M RL sandboxes in under 28 s and streams 55
+    TB of task images on demand
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A dedicated actor control plane multiplexes gVisor or microVM sandboxes on 628 VMs, skipping
+    per-Pod scheduling for agentic RL rollouts.
+  summary: >-
+    Google reports that Agent Substrate, a CNCF project, launched 1 million concurrent sandboxes
+    on one GKE cluster in under 28 s using ephemeral database settings. A second run with
+    durable state commits streamed 36,840 SWE task images totaling 55 TB on 628 VMs, held
+    1.01 million active sandboxes, sustained 5,271 starts per second, and reached 0.68 s P95
+    cold starts with zero failures across 6.57 million tasks. Google also open-sourced env-rl,
+    an RL rollout stack built on it.
+  why: >-
+    Teams running agentic RL or large agent evals get a measured design for sandbox churn
+    that bypasses the Kubernetes Pod lifecycle.
+  background: >-
+    In agentic reinforcement learning, each rollout runs code and tests in its own sandbox
+    to produce a reward, so slow sandbox startup leaves accelerators idle. Mapping one sandbox
+    to one Pod sends every create and teardown through the Kubernetes control plane, which
+    was built for long-lived services. Image streaming fetches only the file blocks a container
+    reads instead of pulling the full image.
+  event: gke-agent-substrate-1m-sandboxes
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/topics/ai-infrastructure/scaling-agent-substrate-on-gke-1m-rl-sandboxes-in-28s/
 - title: >-
     Java pods get OOMKilled at 51% heap because metaspace, thread stacks and direct buffers
     sit outside -Xmx
@@ -443,6 +667,26 @@ stories:
   - label: primary
     url: https://postgr.es/p/9HK
 - title: >-
+    JetBrains publishes a pre-alpha Neovim plugin with IntelliJ's Java and Kotlin support,
+    including Maven, Gradle and Bazel
+  section: Videos
+  category: Video
+  blurb: >-
+    Marco Behler says the plugin brings JetBrains code intelligence to Neovim locally or remotely
+    on any OS, with rough edges at this stage.
+  summary: >-
+    In the video, JetBrains' Marco Behler announces a published Neovim plugin that brings
+    IntelliJ IDEA's Java and Kotlin intelligence to the editor, including Maven, Gradle and
+    Bazel build support. He says it works on any operating system, locally or remotely, and
+    is pre-alpha with rough edges.
+  why: >-
+    Neovim users on nvim-jdtls get a JetBrains-backed option that also covers Kotlin, worth
+    trying beside their current setup.
+  event: jetbrains-java-kotlin-neovim-plugin
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=UKTqldqVoxg
+- title: >-
     Tell HN post against pasted Claude output draws 1,440 points and 653 comments on agents
     answering for colleagues
   section: Hacker News
@@ -497,3 +741,29 @@ stories:
     url: https://news.ycombinator.com/item?id=50930674
   - label: discussion
     url: https://news.ycombinator.com/item?id=50924467
+- title: >-
+    Opus 5.5 safeguards flag a question on Huawei Atlas GPUs for local models, drawing 572
+    HN points and 283 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A user's hardware research prompt was routed away as frontier AI risk, and the thread
+    turned into a debate on subscription lock-in and refusals.
+  summary: >-
+    A Hacker News user says a prompt asking for drivers, hardware and speeds for two Huawei
+    Atlas 300I cards running local models was flagged as Frontier AI and sent to Opus 5. The
+    post drew 572 points and 283 comments within nine hours.
+  why: >-
+    Refusal triggers on routine infrastructure research are pushing some practitioners toward
+    month-to-month plans and multiple model providers.
+  comments: >-
+    Several commenters say they cancelled or will not renew annual Claude plans after refusals
+    and now switch providers monthly or pay per token with DeepSeek. One heavy user counters
+    that DeepSeek through zero-retention API providers ends up costing more than two $200
+    frontier subscriptions because the model is verbose. Others argue that paying a year up
+    front in a fast-moving market was the mistake, and that running local models costs more
+    in electricity than subsidized subscriptions.
+  event: opus-5-5-huawei-gpu-safeguard-hn
+  sources:
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50933107
