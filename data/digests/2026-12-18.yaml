@@ -1,5 +1,5 @@
 date: '2026-12-18'
-updated: 2026-12-18T15:55Z
+updated: 2026-12-18T18:16Z
 stories:
 - title: >-
     1Password traces its November breach to a fake job interview, a stolen gh token and a
@@ -104,6 +104,46 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50946331
 - title: >-
+    Anthropic releases Rattle, a Rust-like dependently typed language verified from contracts
+    down to x86 machine code
+  section: Top stories
+  category: Languages
+  blurb: >-
+    Anthropic's research language pairs Rust syntax with dependent-type contracts and verified
+    backends that compile to x86 Linux binaries.
+  summary: >-
+    Anthropic published Rattle as an unmaintained, unaudited research preview under Apache
+    2.0. Functions carry requires and ensures contracts written in AnTT, a new cubical type
+    theory proof assistant, and the compiler lowers MIR, which has formal semantics, through
+    backends that must prove they preserve those semantics down to an x86 Linux executable,
+    with a verified O3 backend the authors call competitive with LLVM O3. The repository also
+    includes a formal x86 and Linux model that boots Linux, a verified zlib it says decompresses
+    about 1.5x as fast as libdeflate, most of Mathlib translated to AnTT, and a translated
+    Lean proof of the Generalized Riemann Hypothesis that has not been peer reviewed.
+  why: >-
+    It is a concrete attempt at end-to-end verified systems code written with LLM help, and
+    its threat model lists what is still trusted, such as the Rust-to-MIR frontend and the
+    x86 model.
+  background: >-
+    Verified compilation means proving that a compiler's output behaves as its input specifies,
+    the approach CompCert took for C. Rattle's program logic builds on Iris and RustBelt,
+    the separation logic work that formalized Rust's ownership and unsafe code. Dependent
+    types let types mention values, so a contract such as an index being below a vector's
+    length can be checked as a proof obligation instead of a runtime bounds check.
+  comments: >-
+    The Hacker News thread drew 239 points and 169 comments. Co-author sujayakar, with Ben
+    Driscoll and Rohan Yadav, called it an early research artifact meant to gather feedback
+    and show that systems software can be verified down to the binary at O3. Commenters said
+    the refinement theorem's assumptions, such as which fairness notion holds, are described
+    only by example, unlike CompCert's well-documented limits, and some noted LLM-written
+    prose in deeper docs, arguing proof checkers are the one place vibe coding is risky.
+  event: anthropic-rattle-language-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/rattle
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50953345
+- title: >-
     Keycloak 26.8.3 fixes CVE-2026-127227, an account takeover where the post-broker login
     flag is not bound to the user
   section: Security
@@ -172,6 +212,30 @@ stories:
     url: https://github.com/opentofu/opentofu/security/advisories/GHSA-6v8p-grxf-g7q5
   - label: primary
     url: https://github.com/opentofu/opentofu/releases/tag/v1.13.12
+- title: >-
+    Google releases Gemini Helium at $1.50 and $7.50 per million tokens, cutting output tokens
+    over 40% versus Hydrogen
+  section: AI
+  category: AI
+  blurb: >-
+    Google's new fast Gemini model costs $1.50 and $7.50 per million tokens and matches Hydrogen's
+    top score with over 40% fewer output tokens.
+  summary: >-
+    Google released Gemini Helium on 2026-12-18 with a 1 million token context window, in
+    the Gemini API, AI Studio, Antigravity and the Gemini app. Google says it scores 55 on
+    the Artificial Analysis Intelligence Index v5.1 at xhigh against Hydrogen's 50, cuts estimated
+    live coding cost 20% to 30% at medium thinking, and halves unrequested actions in internal
+    tests. On SWE-sweep it reports 18.9% with the Antigravity CLI and parallel subagents,
+    against 13.5% for Hydrogen.
+  why: >-
+    Teams running subagents or high-volume coding turns on Hydrogen can switch at the same
+    price for fewer output tokens and, per Google, fewer reverted edits.
+  event: gemini-helium-release
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50953587
 - title: >-
     Figma's Data OS shares governed agent context and skills, and built a chart skill by tuning
     an actor against a critic
@@ -549,28 +613,6 @@ stories:
     url: https://blog.magnolia-ca.eu/hello/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50942178
-- title: >-
-    cert-manager 1.21.4 accepts P-384 keys so clusters can roll back from 1.22 without reissuing
-    certificates
-  section: Infrastructure
-  category: Infrastructure
-  blurb: >-
-    Rolling back to cert-manager 1.21.4 from 1.22 keeps P-384 keys on Certificates with no
-    size set, rather than reissuing or blocking them.
-  summary: >-
-    cert-manager 1.21.4, released 2026-12-17, lets an ECDSA Certificate with no size accept
-    an existing P-384 private key, the new default in 1.22, and the project says any rollback
-    from 1.22 should go to 1.21.4 or later. It also fixes ACME bugs, including retrying ARI
-    renewal orders without replaces when the server rejects them, and finalization against
-    servers that omit the Location header. Go moves to 1.27.5, which fixes CVE-2026-97054
-    in net/http, and projects importing the v1.21 Go module now need Go 1.27.
-  why: >-
-    Clusters upgrading to 1.22 should first know that 1.21.4 is the safe rollback target,
-    or Certificates may reissue or stall after a downgrade.
-  event: cert-manager-1-21-4-release
-  sources:
-  - label: primary
-    url: https://github.com/cert-manager/cert-manager/releases/tag/v1.21.4
 - title: >-
     Automerge 3.6.0 adds an experimental attested mode that signs document history with Ed25519
   section: Infrastructure
