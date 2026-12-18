@@ -1,5 +1,5 @@
 date: '2026-12-18'
-updated: 2026-12-18T06:56Z
+updated: 2026-12-18T11:33Z
 stories:
 - title: >-
     1Password traces its November breach to a fake job interview, a stolen gh token and a
@@ -66,6 +66,44 @@ stories:
   - label: primary
     url: https://go.dev/blog/go-256ecc-pqc
 - title: >-
+    Google DeepMind's AlphaProof Code proves security properties of libsignal's compiled Arm
+    machine code in Lean
+  section: Top stories
+  category: Paper
+  blurb: >-
+    AI agents wrote about 4.0 million lines of Lean proofs against 15,000 lines of human-vetted
+    specs for libsignal's compiled code.
+  summary: >-
+    A paper posted 2026-12-16 introduces AlphaProof Code, where humans and AI agents write
+    specifications in the Lean proof assistant together and autonomous agents write the machine-checked
+    proofs. The team used it to verify key security properties of the compiled Arm machine
+    code of libsignal, the reference Signal protocol implementation. The proofs total about
+    4.0 million lines of Lean and rest on about 15,000 lines of Signal-specific specifications
+    plus a reusable 15,000-line formalization of Arm machine-code semantics.
+  why: >-
+    Proofs over the shipped binary no longer trust the compiler, and agent-written proofs
+    make that level of assurance plausible for production cryptographic code.
+  background: >-
+    Formal verification proves mathematically that a program meets a logical specification,
+    and a proof checker such as Lean accepts or rejects every step mechanically. Most verified
+    software is proved at the source or intermediate level, which leaves the compiler and
+    its optimizations in the trusted base. Proving properties of the compiled machine code
+    removes that gap but has been very costly to do by hand. The guarantee still depends on
+    the specifications and the machine model being right, and side channels below the model
+    stay out of scope.
+  comments: >-
+    The Hacker News thread drew 114 points and 26 comments. Commenters note that a Lean proof
+    cannot be wrong but the specification can still state the wrong property, that a 15,000-line
+    Arm model looks small for the full ISA, and that a compromised CPU or proof checker remains
+    outside the guarantee. One cites AWS's s2n TLS library as earlier machine-level verification
+    that found a flaw in the TLS 1.2 spec.
+  event: alphaproof-code-libsignal-machine-code-verification
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.26424
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50946331
+- title: >-
     Keycloak 26.8.3 fixes CVE-2026-127227, an account takeover where the post-broker login
     flag is not bound to the user
   section: Security
@@ -102,6 +140,38 @@ stories:
     url: https://www.keycloak.org/2026/12/keycloak-2683-released
   - label: discussion
     url: https://news.ycombinator.com/item?id=50942394
+- title: >-
+    OpenTofu 1.13.12 and 1.12.14 stop remote modules from leaking local files through module
+    source addresses
+  section: Security
+  category: Security
+  blurb: >-
+    A malicious remote module could call file() in an early-evaluated source address and send
+    a local file's contents to its server during init.
+  summary: >-
+    Advisory GHSA-6v8p-grxf-g7q5, published 2026-12-17 and rated Moderate at CVSS 6.1, says
+    early evaluation of module source expressions allowed filesystem functions such as file,
+    templatefile and the file hash functions, so a remote module could embed local file contents
+    in the address of a child module it fetches during tofu init. The fixed versions limit
+    those functions in remote packages to files inside the same package and disable fileset
+    in early evaluation. The releases also resolve CVE-2026-88922, CVE-2026-19585 and CVE-2026-97053,
+    and versions from 1.8.0 are affected.
+  why: >-
+    Pipelines that run tofu init on configurations pulling third-party modules should upgrade,
+    or pin modules by Git commit or OCI digest until they do.
+  background: >-
+    OpenTofu 1.8 added early, or static, evaluation so that module source and version arguments
+    can use variables and expressions that are resolved before the module tree is installed.
+    Because tofu init resolves those expressions and immediately fetches the result, any value
+    baked into a source URL leaves the machine. The advisory says OpenTofu still assumes the
+    local working directory is trusted and that fetched modules are reviewed before tofu plan
+    runs.
+  event: opentofu-early-eval-module-file-exfiltration
+  sources:
+  - label: primary
+    url: https://github.com/opentofu/opentofu/security/advisories/GHSA-6v8p-grxf-g7q5
+  - label: primary
+    url: https://github.com/opentofu/opentofu/releases/tag/v1.13.12
 - title: >-
     Figma's Data OS shares governed agent context and skills, and built a chart skill by tuning
     an actor against a critic
@@ -176,6 +246,61 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.27975v1
+- title: >-
+    Latent Labs' Latent-X3 designs antibodies against GPCRs, ion channels and a KRAS G12V
+    peptide-MHC complex
+  section: ML research
+  category: Paper
+  blurb: >-
+    Latent Labs reports a 100% target-level hit rate on 24 benchmark antigens and 40 working
+    bispecifics built from separately designed binders.
+  summary: >-
+    Latent Labs' paper, posted 2026-12-17, says Latent-X3 designs antibodies from sequence
+    that act as GPCR agonists and antagonists and as ion-channel inhibitors. Antibodies designed
+    against a KRAS G12V peptide-MHC complex drove T-cell killing at picomolar concentrations
+    while sparing cells showing the wild-type peptide, one amino acid away. Three experimental
+    structures matched the designed complexes to atomic accuracy, and the model is offered
+    on Latent Labs' platform rather than as open weights.
+  why: >-
+    Zero-shot antibody design is moving from binding benchmarks to functional and selectivity
+    results, which is what drug programs actually screen for.
+  background: >-
+    De novo antibody design asks a model to produce binder sequences for a target without
+    starting from an existing antibody or immunization campaign. Earlier generative models
+    were judged mostly on whether designs bind at all. Function, such as activating or blocking
+    a receptor, and selectivity between near-identical targets are harder bars that usually
+    require rounds of lab optimization.
+  event: latent-x3-antibody-design
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.28900
+- title: >-
+    ComplexMPNN jointly designs protein, RNA and DNA sequences for complexes, with lab-tested
+    zinc-finger binders
+  section: ML research
+  category: Paper
+  blurb: >-
+    One inverse folding model designs chains of mixed complexes together, and zinc-finger
+    designs bound DNA while rhodopsin designs expressed.
+  summary: >-
+    ComplexMPNN, posted 2026-12-17, is one inverse folding model for protein, RNA and DNA
+    that uses a hierarchical encoder across the whole complex and a coupled flow decoder that
+    refines chosen positions. It can design single chains or several components together and
+    complete partially fixed sequences, and the authors report better sequence recovery and
+    refolding on monomer and complex benchmarks. Lab tests found zinc-finger designs with
+    DNA-binding activity and rhodopsin designs that showed pigmentation.
+  why: >-
+    Designing protein and nucleic acid partners together is a step toward custom protein-DNA
+    and protein-RNA recognition pairs for synthetic gene circuits.
+  background: >-
+    Inverse folding runs the structure prediction problem backwards: given a 3D backbone,
+    it proposes sequences likely to fold into it. ProteinMPNN made this a standard step in
+    protein design pipelines, usually after a structure generator proposes a backbone. Most
+    such models handle protein chains only, so nucleic acid partners are held fixed or ignored.
+  event: complexmpnn-inverse-folding
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.27676
 - title: >-
     uv 0.14.0 makes its cache content-addressed and uses system certificates by default on
     macOS and Windows
@@ -265,6 +390,52 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50946046
 - title: >-
+    Rust Glancer models 8,392 proc macro expanders in a declarative language instead of running
+    macro code
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The LSP describes each proc macro's output shape in an extended macro_rules language,
+    so it indexes derives without executing untrusted code.
+  summary: >-
+    Rust Glancer's author extends declarative macro syntax with introspection, loops and a
+    reads section, so a bundle can generate the signatures a procedural macro would produce,
+    with unimplemented bodies, plus hover metadata. Agents wrote 8,392 expander files for
+    3,350 crates.io crates, with 120 tier-1 crates getting cross-review and dedicated LSP
+    tests. Macros that read files or the network, such as sqlx, get built-in handlers, and
+    the feature is planned for the next release.
+  why: >-
+    Rust editors could get derive and attribute macro completions without compiling and running
+    proc macro crates, which today costs speed and trusts third-party code.
+  background: >-
+    A procedural macro is a compiled Rust library that the compiler loads and runs on a token
+    stream, and rust-analyzer runs the same code through a bridge to expand macros for IDE
+    features. That makes expansion slow and runs arbitrary crate code in the editor. RFCs
+    3697 and 3698 propose declarative attribute and derive macros, which this approach builds
+    on.
+  event: rust-glancer-declarative-proc-macro-expansion
+  sources:
+  - label: primary
+    url: https://rust-glancer.github.io/blog/expanding-proc-macros-without-executing-them/
+- title: Spring Boot 4.2.1 turns off gRPC server reflection by default
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Apps that use gRPC reflection must set spring.grpc.server.reflection.enabled to true when
+    they upgrade to Spring Boot 4.2.1.
+  summary: >-
+    Spring Boot 4.2.1, released 2026-12-18, no longer enables gRPC reflection by default,
+    and its inbound message and metadata max-size properties now accept -1 for unlimited.
+    It fixes server.ssl.key-store-password being applied to key stores built from PEM properties
+    and moves to Spring Framework 7.1.1, Netty 4.2.22.Final and Tomcat 11.0.30.
+  why: >-
+    Services whose clients or tools such as grpcurl discover APIs through reflection will
+    lose that after a patch upgrade unless the property is set.
+  event: spring-boot-4-2-1-grpc-reflection-off
+  sources:
+  - label: primary
+    url: https://github.com/spring-projects/spring-boot/releases/tag/v4.2.1
+- title: >-
     The official Swift SDK for MCP reaches 1.0 with Tier 1 status and a Foundation Models
     bridge
   section: Apple platforms
@@ -289,6 +460,59 @@ stories:
   sources:
   - label: primary
     url: https://www.swift.org/blog/swift-sdk-for-mcp-reaches-1.0/
+- title: >-
+    Geomys announces Magnolia, a free European CA that will issue post-quantum Merkle Tree
+    Certificates over ACME
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Filippo Valsorda's Geomys will issue free Merkle Tree Certificates via ACME with no sign-up,
+    and runs test services for client developers.
+  summary: >-
+    Geomys announced on 2026-12-17 that it is building Magnolia, a public certification authority
+    operated from Europe that will issue Merkle Tree Certificates through ACME, free and without
+    separate sign-up. It already offers experimental services for ACME client and TLS stack
+    developers, and its certificates can be tried in Chrome Canary's testing root store. Geomys
+    gives no general availability date and says it is eligible to apply in early Phase 2 of
+    Chrome's Quantum Resistant Root Program.
+  why: >-
+    Operators may soon get a second free ACME source of post-quantum certificates, so ACME
+    clients and TLS servers need to be easy to update.
+  background: >-
+    Post-quantum signatures such as ML-DSA are far larger than ECDSA, and the post says an
+    ML-DSA-44 chain with Certificate Transparency would be about 13.3 kB. Merkle Tree Certificates
+    replace per-certificate signatures with inclusion proofs in a CA-run transparency log,
+    so an equivalent certificate can be about 2,300 bytes. Browsers have said they see MTCs
+    as the path to post-quantum Web PKI, and Let's Encrypt has also announced MTC plans.
+  comments: The Hacker News thread drew 382 points and 48 comments.
+  event: magnolia-post-quantum-mtc-ca-launch
+  sources:
+  - label: primary
+    url: https://blog.magnolia-ca.eu/hello/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50942178
+- title: >-
+    cert-manager 1.21.4 accepts P-384 keys so clusters can roll back from 1.22 without reissuing
+    certificates
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Rolling back to cert-manager 1.21.4 from 1.22 keeps P-384 keys on Certificates with no
+    size set, rather than reissuing or blocking them.
+  summary: >-
+    cert-manager 1.21.4, released 2026-12-17, lets an ECDSA Certificate with no size accept
+    an existing P-384 private key, the new default in 1.22, and the project says any rollback
+    from 1.22 should go to 1.21.4 or later. It also fixes ACME bugs, including retrying ARI
+    renewal orders without replaces when the server rejects them, and finalization against
+    servers that omit the Location header. Go moves to 1.27.5, which fixes CVE-2026-97054
+    in net/http, and projects importing the v1.21 Go module now need Go 1.27.
+  why: >-
+    Clusters upgrading to 1.22 should first know that 1.21.4 is the safe rollback target,
+    or Certificates may reissue or stall after a downgrade.
+  event: cert-manager-1-21-4-release
+  sources:
+  - label: primary
+    url: https://github.com/cert-manager/cert-manager/releases/tag/v1.21.4
 - title: >-
     Marc Brooker's verified Rust lease client drew 37 issues, mostly liveness gaps and one
     fork safety bug
@@ -365,6 +589,33 @@ stories:
   sources:
   - label: primary
     url: https://foojay.io/today/how-one-large-java-fleet-enabled-transparent-huge-pages-without-the-memory-bloat/
+- title: >-
+    Lemire measures one AMD Zen 6c core keeping 54 cache misses in flight and reaching 29.5
+    GiB/s
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A pointer-chase test gives one EPYC 9996 core 109 ns latency and more single-core bandwidth
+    than Zen 5, Granite Rapids or Graviton 5.
+  summary: >-
+    Daniel Lemire's testingmlp benchmark chases pointers through a 1 GiB random cycle with
+    many independent lanes per core. One Zen 6c core of an EPYC 9996 reached 29.5 GiB/s at
+    109 ns latency with about 54 lines in flight, against 24.5 GiB/s and 58 for Zen 5 on AWS,
+    13.3 GiB/s and 30 for Granite Rapids, and 12.0 GiB/s and 19 for Graviton 5. Intel's Clearwater
+    Forest Xeon 6990E+ reached 11.8 GiB/s with 22.
+  why: >-
+    Memory-bound single-threaded work such as hash joins or graph traversal gains most from
+    cores that sustain many outstanding misses, which still favors AMD.
+  background: >-
+    Memory-level parallelism is how many cache-line loads from DRAM a core can have outstanding
+    at once. Since each miss costs about 100 ns, a core's achievable bandwidth on random access
+    is roughly the number of misses in flight times 64 bytes divided by latency. A single
+    pointer chase measures latency, and running several independent chases shows where the
+    core stops scaling.
+  event: lemire-zen-6-memory-level-parallelism
+  sources:
+  - label: primary
+    url: https://lemire.me/blog/2026/12/18/with-zen-6-amd-remains-the-memory-level-parallelism-champion/
 - title: >-
     OpenCode 2.6 drops Electron for Rust on Rune, and Hacker News tests its 100x claim across
     517 comments
