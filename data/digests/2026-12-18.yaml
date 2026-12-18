@@ -1,5 +1,5 @@
 date: '2026-12-18'
-updated: 2026-12-18T18:16Z
+updated: 2026-12-18T21:18Z
 stories:
 - title: >-
     1Password traces its November breach to a fake job interview, a stolen gh token and a
@@ -289,6 +289,32 @@ stories:
   - label: primary
     url: https://huggingface.co/blog/qwen4-harness-adapters
 - title: >-
+    Claude Code 2.1.353 makes MCP server skills GA and shows auto mode the user's deny rules
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Skills served by MCP servers are now generally available, and user settings that disable
+    hooks now override a repository's project settings.
+  summary: >-
+    Claude Code 2.1.353, released 2026-12-18, makes skills from MCP servers generally available
+    and adds earlier_results to claude -p JSON output. Auto mode now sees the block rules
+    from permissions.deny, autoMode.soft_deny and autoMode.hard_deny on every provider. disableAllHooks,
+    disableSkillShellExecution and skipWebFetchPreflight set to false in user settings now
+    win over a project's .claude/settings.json, and mcp_tool hooks block their guarded action
+    in some cases when the server connection drops unless they set onFailure to continue.
+  why: >-
+    Teams can ship skills through MCP servers, and a user's choice to disable hooks now holds
+    against a hostile repository's project settings.
+  background: >-
+    Skills are packaged instructions and scripts that Claude Code loads on demand, and MCP
+    is the protocol agents use to reach external tool servers. Auto mode runs a safety classifier
+    on each action in place of a manual prompt. Recent attacks planted agent startup hooks
+    in repository config, which is why precedence between user and project settings matters.
+  event: claude-code-2-1-353-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.353
+- title: >-
     Kwen converts Qwen3.5 into a fully recurrent model with a 131 MiB cache at 128K tokens
     versus 4,158 MiB
   section: ML research
@@ -460,6 +486,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/atuinsh/atuin/releases/tag/v18.29.0
+- title: >-
+    GitHub Apps accept Actions OIDC tokens in place of private keys, in public preview
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    A trusted workflow can trade its OIDC token for a short-lived GitHub App installation
+    token, so app private keys leave Actions secrets.
+  summary: >-
+    GitHub added workload federation for GitHub Apps on 2026-12-18 in public preview. An app
+    owner creates a policy that trusts one workflow file in one repository on one branch,
+    with up to 10 policies per app. actions/create-github-app-token v3.5.0 or later then exchanges
+    the job's OIDC token for an installation access token. The preview covers only private
+    apps installed on their owning organization.
+  why: >-
+    Workflows that act as a GitHub App can drop the long-lived private key that the recent
+    CI secret-dumping attacks targeted.
+  background: >-
+    GitHub Actions can mint a signed OpenID Connect token that names the repository, workflow
+    and branch of a run, and clouds such as AWS already accept it instead of stored keys.
+    GitHub Apps until now needed their private key in a secret to sign the JWT that obtains
+    an installation token. Attacks this month on HashiCorp, Redis and Fivetran repositories
+    pushed workflows that dumped exactly such secrets.
+  event: github-apps-actions-workload-federation
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/
 - title: >-
     Crafted 100 MB inputs make std::sort in libstdc++ and libc++ take hours and Rust's sort_unstable
     over an hour
@@ -830,3 +882,62 @@ stories:
     url: https://canarics.com/blog/google-suspended-our-gcp-project
   - label: discussion
     url: https://news.ycombinator.com/item?id=50938539
+- title: >-
+    Hamel Husain's audit of AI benchmark traces finds broken graders and answer keys, drawing
+    419 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Reading agent traces exposed graders that reject valid answers, overwrite agent tests
+    and leak answer keys across five public AI benchmarks.
+  summary: >-
+    Hamel Husain and Antaripa Saha built trace viewers for DeepSWE, OSWorld, RTEB, NVIDIA
+    Open-SWE and GDPx and found material issues in each, including a DeepSWE grader that overwrote
+    an agent's test file and scored a solved task 0, and OSWorld agents fetching answer keys
+    from GitHub. They cite Epoch AI rating 12 of 19 reviewed benchmarks Flawed, including
+    SWE-bench Verified and Terminal-Bench 4. The Hacker News thread drew 419 points and 162
+    comments.
+  why: >-
+    Model choices should rest on private evals over your own traces, not on public leaderboard
+    scores.
+  comments: >-
+    Commenters argue current frontier models are too jagged for single scores and describe
+    splitting work by model, such as one model writing a PR and another reviewing it. Several
+    report Claude models going beyond the asked task, and a long subthread disputes whether
+    training on model output causes collapse, citing the Nature paper and later mitigation
+    work.
+  event: hamel-ai-benchmarks-trace-audit
+  sources:
+  - label: primary
+    url: https://hamel.dev/blog/posts/benchmarks/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50948647
+- title: >-
+    Contabo customer says the host found a new breach path a month after its November intrusion,
+    drawing 292 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Contabo told a customer on 2026-12-17 that a newly found access path may have reached
+    his servers, after marking its breach resolved.
+  summary: >-
+    Contabo detected unauthorized access lasting from 2026-11-13 to 2026-11-14, reset VNC
+    passwords and rotated internal credentials, and marked its incident page resolved. The
+    customer writes that a 2026-12-17 email named an additional access path and flagged his
+    servers as elevated risk, while his Object Storage keys had failed since the night of
+    the breach and support declined to open a ticket. The Hacker News thread drew 292 points
+    and 73 comments.
+  why: >-
+    Anyone hosting on Contabo should rotate credentials and check Object Storage access and
+    backups rather than wait for case-by-case answers.
+  comments: >-
+    Commenters confirm Contabo's first notice on 2026-11-17, with later waves to wider groups.
+    Several note Contabo collected ID scans for KYC by email, and others suggest treating
+    cheap VPS hosts as disposable and keeping the source of truth and append-only backups
+    with another provider.
+  event: contabo-breach-2026-11
+  sources:
+  - label: primary
+    url: https://chalmovsky.com/posts/contabo
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50951711
