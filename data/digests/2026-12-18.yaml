@@ -1,0 +1,398 @@
+date: '2026-12-18'
+updated: 2026-12-18T06:56Z
+stories:
+- title: >-
+    1Password traces its November breach to a fake job interview, a stolen gh token and a
+    tag-triggered deploy
+  section: Top stories
+  category: Security
+  blurb: >-
+    A malicious coding challenge led to a stolen GitHub CLI token, poisoned workflows, and
+    a rogue backend release that exported user records.
+  summary: >-
+    On 2026-11-14 a 1Password developer ran a fake recruiter's coding challenge on a personal
+    computer, and the attacker pivoted over SSH to a work Linux device and stole a GitHub
+    CLI OAuth token. From 2026-11-17 the attacker cloned repositories, read secret names and
+    rulesets, overwrote workflows on unprotected branches to print encoded secrets, and pushed
+    a release tag that misconfigured tag protection let deploy to production, where the code
+    ran SELECT * and served exports through signed CDN links for 24 minutes. 1Password says
+    vault data and the keys that protect it were not downloaded.
+  why: >-
+    Workflows run from any unprotected branch receive repository secrets and encoded output
+    slips past log masking, so release tags and deploy workflows need protection as strict
+    as main.
+  background: >-
+    GitHub Actions masks secrets in logs only when the exact value appears, so a base64 or
+    otherwise encoded secret prints in clear. Repository secrets reach workflows triggered
+    from any branch of the same repository unless deployment environments with protection
+    rules gate them, and pull requests from branches inside the repository count as trusted.
+    Fake job interviews that ship malware inside take-home coding tests are a long-running
+    lure aimed at developers.
+  comments: The Hacker News thread drew 172 points and 145 comments.
+  event: 1password-november-2026-security-incident
+  sources:
+  - label: primary
+    url: https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50939388
+- title: >-
+    Go 1.26.12 and 1.27.5 send only ML-KEM and P-384 TLS key shares and verify ML-DSA checksum
+    database signatures
+  section: Top stories
+  category: Languages
+  blurb: >-
+    Go's crypto/tls now prefers P-384 over X25519 and P-256, raising client handshake CPU
+    up to 175% against servers lacking post-quantum support.
+  summary: >-
+    The Go team writes that Go 1.26.12 and 1.27.5, released 2026-12-08, and Go 1.28 make TLS
+    1.3 clients send only X25519MLKEM768 and P-384 key shares and make clients and servers
+    prefer P-384 and P-521 over X25519 and P-256, reversible with GODEBUG tlsdemote256ecc=0.
+    cmd/go now verifies both the Ed25519 and the new ML-DSA-44 signature on the sum.golang.org
+    log, and new GODEBUG settings tlskex=pq, tlskex=no256ecc and tlsauth=no256ecc enforce
+    stricter policies. Measured client CPU per handshake rose 26% to 33% against post-quantum
+    servers and 110% to 175% against others.
+  why: >-
+    Upgrading Go changes TLS handshake cost and key exchange choice for every client, so services
+    with heavy outbound TLS should measure CPU and consider tlskex=pq or tlskex=no256ecc.
+  background: >-
+    Hybrid key exchange such as X25519MLKEM768 combines classical elliptic curve Diffie-Hellman
+    with the ML-KEM lattice scheme, so recorded traffic stays safe if a quantum computer later
+    breaks the classical part. In TLS 1.3 the client guesses which groups the server supports
+    and sends key shares up front. A wrong guess costs a HelloRetryRequest round trip, and
+    every extra share costs CPU. The post cites an NSA advisory of 2026-12-02 and browser
+    plans to stop trusting P-256 CAs by 2027-03-15.
+  event: go-256-ecc-post-quantum-defaults
+  sources:
+  - label: primary
+    url: https://go.dev/blog/go-256ecc-pqc
+- title: >-
+    Keycloak 26.8.3 fixes CVE-2026-127227, an account takeover where the post-broker login
+    flag is not bound to the user
+  section: Security
+  category: Security
+  blurb: >-
+    The same release fixes a zero-click WebAuthn passwordless takeover, cross-realm admin
+    impersonation and more than 20 other Keycloak CVEs.
+  summary: >-
+    Keycloak 26.8.3, released 2026-12-15, fixes CVE-2026-127227, where the marker recording
+    a completed post-broker login is not bound to the user who completed it, allowing account
+    takeover in 26.8.2. It also fixes CVE-2026-114461, an authentication bypass to zero-click
+    account takeover in the WebAuthn passwordless authenticator, CVE-2026-133431, where the
+    impersonation role reaches administrators of other realms, and dependency CVEs in the
+    PostgreSQL and MariaDB JDBC drivers.
+  why: >-
+    Teams running Keycloak with identity brokering or passkeys should move to 26.8.3, and
+    large deployments should check upgrade migrations on big event tables first.
+  background: >-
+    Identity brokering lets Keycloak sign users in through an external provider such as Google
+    or a corporate SAML IdP, then runs a post-login flow that links that identity to a local
+    account. Keycloak tracks a login in progress in an authentication session that collects
+    state from each step before it issues tokens.
+  comments: >-
+    The Hacker News thread drew 338 points and 100 comments. One commenter traces the bug
+    to Keycloak storing the post-broker completion flag as a free-form string note on a mutable
+    session whose user can change without a new session ID, against OWASP advice to regenerate
+    sessions on identity changes. Another reports an upgrade from an old version stalling
+    for hours while adding an index to a large EVENT_ENTITY table, and suggests trimming events
+    first. Several were confused about which branches are affected, citing a Red Hat erratum
+    for 26.4.19.
+  event: keycloak-26-8-3-cve-2026-127227
+  sources:
+  - label: primary
+    url: https://www.keycloak.org/2026/12/keycloak-2683-released
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50942394
+- title: >-
+    Figma's Data OS shares governed agent context and skills, and built a chart skill by tuning
+    an actor against a critic
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Figma built a critic skill from over 500 design examples, then had an agent rewrite the
+    actor skill in a loop until the critic approved.
+  summary: >-
+    Figma's Data OS is a Git repository with personal, team and org directories that agents
+    search in that order through agents.md. Shared context and skills pass an agent check
+    for durability, duplication, sensitivity and ownership before a human approves, and external
+    sources enter as registered pointers, not copies. For charts the team built a critic skill
+    from over 500 good and bad design examples, then looped an agent that updated the actor
+    skill each time the critic found issues.
+  why: >-
+    Building a trusted grader before the skill gives an agent an objective to tune skills
+    against, a pattern any team can reuse.
+  event: figma-data-os-agent-context-skills
+  sources:
+  - label: primary
+    url: https://www.figma.com/blog/how-we-built-a-data-ecosystem-for-ai-agents/
+- title: >-
+    Kwen converts Qwen3.5 into a fully recurrent model with a 131 MiB cache at 128K tokens
+    versus 4,158 MiB
+  section: ML research
+  category: Paper
+  blurb: >-
+    Swapping attention layers for expanded-state Kimi Delta Attention and training under the
+    teacher lets Kwen 4B average 96.5% on RULER up to 128K.
+  summary: >-
+    Kwen replaces Qwen3.5's Gated Delta Network layers with Kimi Delta Attention and its full-attention
+    layers with expanded-state KDA that doubles recurrent state, transfers compatible teacher
+    parameters, adapts the new mixers under teacher supervision, then fine-tunes. At 2B and
+    4B it recovers much of the teacher's knowledge and math scores, with reasoning recovering
+    more slowly. At 128K input tokens Kwen 4B's request cache is 131 MiB against 4,158 MiB
+    for Qwen3.5-4B, and optimized end-to-end runtime is 1.65 times faster.
+  why: >-
+    Converting a post-trained model to fixed-state recurrence gives constant per-request memory
+    for long contexts without pretraining a new architecture.
+  background: >-
+    A transformer's key-value cache stores every past token's keys and values, so memory grows
+    linearly with context. Linear attention variants such as delta-rule networks compress
+    history into a fixed-size state, which bounds memory but can overwrite old associations
+    before a query needs them.
+  event: kwen-qwen-to-recurrent-conversion
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.28848v1
+- title: >-
+    FORGE recovers a GRPO learning signal from all-wrong groups by turning failed attempts
+    into subproblems
+  section: ML research
+  category: Paper
+  blurb: >-
+    Starting from Qwen3.5-4B-Base, FORGE beats the official post-trained Qwen3.5-4B by 5.05
+    points Pass@1 on seven math benchmarks.
+  summary: >-
+    The authors find that 89.1% of audited failed prefixes contain enough progress to name
+    an intermediate subproblem, so FORGE has one policy turn its own impasses into subquestions,
+    without reference solutions, and retry the original problem. Retries that split into correct
+    and incorrect give a reward contrast that trains the solver and rewards the hinter for
+    that subgoal. With under 20K open problems and 500 steps it beats GRPO, DAPO, HATCH and
+    SAGE and tops the official Qwen3.5-4B by 5.05 points Pass@1 and 12.18 points Pass@32.
+  why: >-
+    RL post-training on hard problem sets wastes compute on groups where every sample fails,
+    and this recovers signal there without reference solutions.
+  background: >-
+    GRPO scores each sampled answer against the mean reward of its group, so a group where
+    every answer is wrong has zero advantage everywhere and produces no gradient.
+  event: forge-guided-exploration-grpo
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.27975v1
+- title: >-
+    uv 0.14.0 makes its cache content-addressed and uses system certificates by default on
+    macOS and Windows
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The release enforces index-advertised download sizes, honors UV_NO_BUILD in uv pip and
+    refuses to downgrade a uv.lock revision.
+  summary: >-
+    uv 0.14.0, released 2026-12-17, stores one copy of each wheel by content, hardlinks identical
+    files across wheels where it can, and rejects wheels with duplicate entries for one path.
+    On macOS and Windows it trusts the system certificate store, so a distrusted CA drops
+    without a uv upgrade. It also caps downloads at the size the index or uv.lock records,
+    makes uv pip honor UV_NO_BUILD and UV_NO_BINARY, and fails UV_LOCKED or UV_FROZEN runs
+    of scripts that have no lockfile.
+  why: >-
+    CI that sets build-policy variables for uv pip, private indexes that misreport file sizes,
+    and corporate TLS proxies can all behave differently after the upgrade.
+  event: uv-0-14-0-release
+  sources:
+  - label: primary
+    url: https://github.com/astral-sh/uv/releases/tag/0.14.0
+- title: >-
+    mini.nvim 0.19.0 adds mini.statuscolumn and multicursor bracket targets, and drops official
+    Neovim 0.9 support
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mini.bracketed adds a multicursor target that overrides [m and ]m, and mini.diff overlay
+    lines now wrap on Neovim 0.13.
+  summary: >-
+    mini.nvim 0.19.0, released 2026-12-17, adds the mini.statuscolumn module and ends official
+    support for Neovim 0.9. mini.bracketed adds a multicursor target with the m suffix, overriding
+    the built-in [M, [m, ]m and ]M motions, because Neovim 0.13's native multicursor took
+    [C and ]C. mini.basics adds a C-c stop-clear-redraw mapping and gY and gP clipboard mappings,
+    mini.diff changes set_ref_text so an empty array sets empty reference text, and the project
+    adds Tangled and Codeberg mirrors.
+  why: >-
+    Configs using mini.bracketed lose the built-in [m method motions unless they set config.multicursor.suffix,
+    and mini.diff callers passing {} get a new meaning.
+  event: mini-nvim-0-19-0-release
+  sources:
+  - label: primary
+    url: https://github.com/nvim-mini/mini.nvim/releases/tag/v0.19.0
+- title: >-
+    Atuin 18.29.0 adds atuin threads setup to connect agent conversations over MCP and compresses
+    thread messages
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The command connects MCP, installs the mod and imports agent conversations, and the daemon
+    gains a native Atuin Interrupt engine.
+  summary: >-
+    Atuin 18.29.0, released 2026-12-18, adds atuin threads setup, which connects MCP, installs
+    the mod and imports conversations. It compresses thread message content with smolqlite
+    behind a runtime feature flag and runs a native Atuin Interrupt engine in atuin-daemon.
+    Fixes include retrying a locked database, ranking exact search terms above spread-out
+    fuzzy matches, and truncating the threads WAL once readers release it.
+  why: >-
+    Atuin users who keep coding agent sessions in Threads get one-command setup and smaller
+    storage, and search ranks exact matches higher.
+  event: atuin-18-29-0-release
+  sources:
+  - label: primary
+    url: https://github.com/atuinsh/atuin/releases/tag/v18.29.0
+- title: >-
+    Crafted 100 MB inputs make std::sort in libstdc++ and libc++ take hours and Rust's sort_unstable
+    over an hour
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Inputs that GNU sort orders in seconds push libc++ std::sort to 8 h 27 min, showing quadratic
+    behavior in default string sorting.
+  summary: >-
+    Tomasz Czajka's slow-sort repository generates 100 MB files of short lines that GNU sort
+    orders in 3 to 6 seconds on one CPU. On its matching file, libstdc++ std::sort takes 4
+    h 1 min, libc++ std::sort 8 h 27 min, and Rust 1.100.1 sort_unstable 1 h 10 min, against
+    about 6.4 s for each on random lines.
+  why: >-
+    Code that sorts attacker-supplied strings with the standard library can be driven into
+    hours of CPU, so input limits or a different algorithm may be needed.
+  comments: The Hacker News thread was small, at 35 points and 9 comments.
+  event: slow-sort-quadratic-string-sorting
+  sources:
+  - label: primary
+    url: https://github.com/tczajka/slow-sort
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50946046
+- title: >-
+    The official Swift SDK for MCP reaches 1.0 with Tier 1 status and a Foundation Models
+    bridge
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    The SDK passes the MCP conformance suite for clients and servers and lets on-device Foundation
+    Models sessions call MCP tools.
+  summary: >-
+    Swift SDK for MCP 1.0, released 2026-12-17 and maintained with Apple, stabilizes the API
+    and supports the 2026-07-28 specification, including stateless HTTP serving, tasks, skills,
+    and OAuth 2.1 with DPoP-bound tokens. It scores 100% on the official conformance suite
+    for clients and servers. On macOS 26 and iOS 26 and later it publishes FoundationModels.Tool
+    types as MCP tools and hands a server's tools to a LanguageModelSession behind an approval
+    callback.
+  why: >-
+    Swift apps and static Linux binaries can expose or call MCP tools through a supported,
+    typed library with a guaranteed fix window.
+  followup: >-
+    The next MCP specification is expected on 2027-03-30, and the maintainers plan same-day
+    support.
+  event: swift-mcp-sdk-1-0
+  sources:
+  - label: primary
+    url: https://www.swift.org/blog/swift-sdk-for-mcp-reaches-1.0/
+- title: >-
+    Marc Brooker's verified Rust lease client drew 37 issues, mostly liveness gaps and one
+    fork safety bug
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Proofs covered the pure core, so bugs landed in timeouts, error handling and OS integration,
+    where a forked process reused the owner ID.
+  summary: >-
+    After his 2026-11-30 post on building a lease client with Lean, Veil and simulation, Brooker
+    closed 37 issues, at least 35 of them real. Most concerned liveness, such as faults, timeouts
+    or reordering making things worse and slow lease takeover, because proofs covered the
+    core but not the client API and drivers. The one safety bug let a forked process reuse
+    an owner ID from a userspace PRNG, a case the spec never considered, and the fix uses
+    the system RNG.
+  why: >-
+    Proving a core leaves integration, error handling, fork and async cancellation to tests
+    and simulation, and gaps in the spec become real bugs.
+  event: brooker-lease-client-bug-retrospective
+  sources:
+  - label: primary
+    url: https://brooker.co.za/blog/2026/12/08/incorrectness.html
+- title: >-
+    PostgreSQL running as PID 1 in a container adopts orphans, and any that die by signal
+    reset every connection
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A pg_isready health check that exits 2 under load can trigger crash recovery, and running
+    Docker with --init or tini prevents it.
+  summary: >-
+    Stormatics' Shridhar Khanal explains that in the official postgres image the postmaster
+    runs as PID 1 and so adopts orphaned processes. When any child dies by a signal or exits
+    with a code other than 0 or 1, the postmaster ends every session and runs crash recovery,
+    logging terminated by signal 1: Hangup, and pg_isready exits 2 when the server does not
+    respond. The fix is a real init as PID 1: docker run --init, tini as the first command,
+    or shareProcessNamespace: true on Kubernetes.
+  why: >-
+    Postgres containers that run exec probes or interactive exec sessions need an init process
+    so one stray child cannot drop every connection.
+  background: >-
+    On Linux, when a process exits, its children are reparented to PID 1 of their PID namespace,
+    which must reap them. The postmaster treats any unexpected child death as possible shared
+    memory corruption and restarts all backends to be safe.
+  event: postgres-pid-1-container-orphan-reset
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9HX
+- title: >-
+    Switching a JVM fleet's Transparent Huge Pages from always to madvise cut a non-opted
+    JVM's p99 RSS about 5%
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Azul Prime opts its heap into 2 MB pages through madvise, while a service that never asked
+    shrank from about 57 GiB to 54 GiB per container.
+  summary: >-
+    Azul's Alex Berkoff describes a customer moving hosts to THP enabled=madvise, shmem_enabled=advise
+    and defrag=defer, so only mappings that call madvise(MADV_HUGEPAGE), such as the Azul
+    Prime heap, get 2 MB pages. A JVM service not on Azul Prime dropped 4.7% to 5.4% in p99
+    per-container RSS within one to three days, because always had padded every mapping to
+    2 MB. CPU and latency results were still pending, and the post warns that a defrag setting
+    of madvise can stall Java in direct compaction.
+  why: >-
+    Runbooks that disable THP date from always with synchronous defrag, and madvise with defer
+    can save memory on JVM hosts while opt-in heaps keep huge pages.
+  background: >-
+    The TLB caches virtual to physical address translations, and one entry covers 4 KB with
+    normal pages or 2 MB with a huge page, so large hot heaps take far fewer TLB misses on
+    huge pages. Old kernels defaulted to giving huge pages to every anonymous mapping and
+    compacting memory synchronously on a fault, which caused the memory bloat and latency
+    spikes behind common advice to turn THP off.
+  event: azul-jvm-fleet-thp-madvise-rollout
+  sources:
+  - label: primary
+    url: https://foojay.io/today/how-one-large-java-fleet-enabled-transparent-huge-pages-without-the-memory-bloat/
+- title: >-
+    OpenCode 2.6 drops Electron for Rust on Rune, and Hacker News tests its 100x claim across
+    517 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Commenters found 14.9x faster first input on Windows in linked PRs and argued over Rust
+    compile times versus Go for agent-written code.
+  summary: >-
+    OpenCode v2.6.0, released 2026-12-17, moves its desktop app and embedded web UI from Electron
+    and SolidJS to Rust on Rune, claiming up to 100x speed, as little as 40 MB CPU and 90
+    MB GPU memory on Windows, and installers up to 40% smaller. It also raises default subagent
+    nesting from 1 to 2, caps Claude context at 432,000 tokens with auto-compaction near 367,200,
+    and breaks existing GUI plugins, which move to Psychoscript. The Hacker News thread drew
+    893 points and 517 comments.
+  why: >-
+    Agent harness vendors are leaving Electron for native Rust UIs, and the thread shows which
+    speed and memory claims hold up and what migration breaks.
+  comments: >-
+    The top comment found only Windows warm-start numbers in the linked PRs: first paint from
+    556 ms to 38.1 ms and input ready from 597 ms to 40.0 ms, about 15x rather than 100x.
+    Others argued a harness mostly waits on the model, so startup matters little. A long subthread
+    compared Rust's slow compiles and disk use with Go, and one commenter reported agents
+    finishing Go tasks faster and with fewer tokens than Rust. Tauri users said bundles shrink
+    sharply but RAM stays close to Electron because a WebView remains.
+  event: opencode-2-6-rune-native-desktop
+  sources:
+  - label: primary
+    url: https://opencode.ai/changelog/v2.6.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50936753
