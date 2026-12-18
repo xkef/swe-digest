@@ -1,5 +1,5 @@
 date: '2026-12-18'
-updated: 2026-12-18T11:33Z
+updated: 2026-12-18T15:55Z
 stories:
 - title: >-
     1Password traces its November breach to a fake job interview, a stolen gh token and a
@@ -194,6 +194,36 @@ stories:
   sources:
   - label: primary
     url: https://www.figma.com/blog/how-we-built-a-data-ecosystem-for-ai-agents/
+- title: >-
+    Hugging Face trains one LoRA adapter for Qwen4-35B-A3B in pi across low, high and xhigh
+    reasoning levels
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    At high effort the adapter matches the base model's 69.3% SWE-bench Pro Hard solve rate
+    and uses 21% fewer tokens than the base at low.
+  summary: >-
+    Hugging Face trained a harness adapter for the pi coding agent with TRL's AsyncGRPOTrainer,
+    running each of 447 hard UltraTerminal tasks at all three reasoning levels and averaging
+    the three GRPO losses per update. It found that gains trained at one reasoning level did
+    not transfer to others, and that standard GRPO normalization amplified tiny efficiency
+    differences and erased the per-level length penalty in groups where every rollout passed,
+    so it switched to mean-centered Dr. GRPO advantages. The final run penalizes tokens and
+    tool calls above the group's 25th percentile with weights of 0.4, 0.1 and 0.03 for low,
+    high and xhigh, capped at 0.6.
+  why: >-
+    Teams post-training open models for their own agent harness get a published recipe for
+    cutting token spend at every effort level without retraining per level.
+  background: >-
+    GRPO, Group Relative Policy Optimization, scores several rollouts of the same task and
+    uses each rollout's reward relative to the group as its advantage, avoiding a separate
+    value model. LoRA trains small low-rank weight updates while the base model stays frozen,
+    so one adapter can ship alongside an unchanged base checkpoint. A harness adapter is such
+    an update trained with RL inside a specific agent's prompts and tools.
+  event: hf-qwen4-pi-harness-adapter-multi-effort
+  sources:
+  - label: primary
+    url: https://huggingface.co/blog/qwen4-harness-adapters
 - title: >-
     Kwen converts Qwen3.5 into a fully recurrent model with a 131 MiB cache at 128K tokens
     versus 4,158 MiB
@@ -436,6 +466,34 @@ stories:
   - label: primary
     url: https://github.com/spring-projects/spring-boot/releases/tag/v4.2.1
 - title: >-
+    crates.io stops returning versions from its crate endpoint and paginates /versions to
+    10 per page on 2027-02-01
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    API clients that read a crate's version list from crates.io must follow meta.next_page
+    or use the sparse index, while cargo is unaffected.
+  summary: >-
+    From 2027-02-01, GET /api/v1/crates/{name} returns null for versions, keywords and categories
+    by default, and ?include=versions or ?include=full returns 400. GET /api/v1/crates/{name}/versions
+    will return 10 versions per page without per_page, with a maximum of 100, and clients
+    that ignore meta.next_page will silently miss versions. The crate endpoint gets about
+    62 million requests a week, and some responses already run to several megabytes.
+  why: >-
+    Dependency bots, SBOM tools and internal scripts that list crate versions through the
+    API will quietly see only 10 versions unless they paginate or switch to the sparse index.
+  background: >-
+    crates.io exposes two data paths: a JSON web API with rate limits and download counts,
+    and the sparse registry index, a set of static per-crate files that cargo reads to resolve
+    dependencies. The index holds every version with its dependencies, features, checksums
+    and yanked status, so most version lookups never needed the API.
+  followup: The change takes effect on 2027-02-01.
+  event: crates-io-api-versions-pagination-2027
+  sources:
+  - label: primary
+    url: https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/
+  thread: f-0266
+- title: >-
     The official Swift SDK for MCP reaches 1.0 with Tier 1 status and a Foundation Models
     bridge
   section: Apple platforms
@@ -513,6 +571,56 @@ stories:
   sources:
   - label: primary
     url: https://github.com/cert-manager/cert-manager/releases/tag/v1.21.4
+- title: >-
+    Automerge 3.6.0 adds an experimental attested mode that signs document history with Ed25519
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Attested Automerge documents only save and merge signed, published history, and refuse
+    the sync protocol and merges with unattested documents.
+  summary: >-
+    Automerge 3.6.0 adds an experimental attested mode in which signingRequests lists unsigned
+    local changes, the application signs them with the fixed author's Ed25519 key, and insertSignatures
+    publishes them. Attested documents save only published history with its proofs, reject
+    generateSyncMessage and receiveSyncMessage, and throw when merged with an unattested document.
+    The release also adds maskAuthor and revealAuthor to hide an author's changes after given
+    heads, and a ViewPoint type for reads.
+  why: >-
+    Local-first apps can now verify who wrote each change in a shared Automerge document,
+    at the cost of the built-in sync protocol for now.
+  background: >-
+    Automerge is a CRDT library: each replica edits locally and merges with others without
+    a central server, and changes form a hash-linked graph much like Git commits. Without
+    signatures, any peer that can send changes can claim any actor identity, which is the
+    gap attestation addresses.
+  event: automerge-3-6-0-attested-mode
+  sources:
+  - label: primary
+    url: https://github.com/automerge/automerge/releases/tag/js%2Fautomerge-3.6.0
+- title: >-
+    Hetzner pauses new Object Storage buckets in Falkenstein from 2027-01-04 while it adds
+    capacity
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Existing FSN buckets keep working, but new ones must go to Nuremberg or Helsinki for about
+    four weeks while Hetzner expands the site.
+  summary: >-
+    Hetzner says a sharp rise in demand means new Object Storage buckets cannot be created
+    at its FSN site from 2027-01-04 at 13:00 CET. Existing buckets stay fully available, and
+    Hetzner expects the capacity expansion to take around four weeks. It asks customers to
+    create new buckets in NBG or HEL meanwhile.
+  why: >-
+    Terraform or OpenTofu code that creates buckets in fsn1 will fail from 2027-01-04, so
+    new environments need another location or buckets created before the date.
+  followup: >-
+    Bucket creation stops on 2027-01-04 and Hetzner will post when it resumes, about four
+    weeks later.
+  event: hetzner-fsn-object-storage-bucket-pause
+  sources:
+  - label: primary
+    url: https://status.hetzner.com/incident/e57931e9-9167-481c-b306-0bf2d9461937
+  thread: f-0267
 - title: >-
     Marc Brooker's verified Rust lease client drew 37 issues, mostly liveness gaps and one
     fork safety bug
@@ -647,3 +755,36 @@ stories:
     url: https://opencode.ai/changelog/v2.6.0
   - label: discussion
     url: https://news.ycombinator.com/item?id=50936753
+- title: >-
+    Google suspends a two-person firm's whole GCP project over a suspected Gemini terms breach,
+    drawing 449 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A Riga voice-agent startup lost its database, auth and secrets overnight on one suspected
+    Gemini violation, and got them back after posting.
+  summary: >-
+    Canarics says Google suspended its GCP project on 2026-12-14 for a suspected breach of
+    section 17 of the AI/ML service terms, which bars using Google AI output to build competing
+    models, and every API from Cloud Run to Firestore, Firebase Auth and Secret Manager returned
+    CONSUMER_SUSPENDED. The founder moved the backend to Azure within about 72 minutes of
+    waking, ran the Firestore emulator in production and replaced Firebase logins with email
+    codes, and Google restored the project two hours after the Hacker News post. The thread
+    drew 449 points and 195 comments.
+  why: >-
+    A suspension aimed at one AI API can take down a whole cloud project, so keeping AI usage
+    in a separate project or provider and exporting data and auth off-cloud limits the damage.
+  comments: >-
+    Several commenters route Gemini through OpenRouter to keep a ban away from their infrastructure,
+    and one warns that a provider can still get an OpenRouter account closed. One cites Google
+    telling Ars Technica on 2026-11-30 that Gemini violations would not lock users out of
+    other data, and a reply notes that pledge concerned Google accounts, not GCP projects.
+    An enterprise customer says Google handled its flagged Gemini misuse with phone calls,
+    and many argue that a takedown of a paying business should need a human review and a stated
+    reason.
+  event: canarics-gcp-project-gemini-suspension
+  sources:
+  - label: primary
+    url: https://canarics.com/blog/google-suspended-our-gcp-project
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50938539
