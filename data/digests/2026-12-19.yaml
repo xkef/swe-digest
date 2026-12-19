@@ -1,5 +1,5 @@
 date: '2026-12-19'
-updated: 2026-12-19T06:39Z
+updated: 2026-12-19T10:58Z
 stories:
 - title: >-
     Anthropic will block LLM pretraining research on Claude starting with its next Opus model
@@ -182,6 +182,38 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50957517
 - title: >-
+    OpenAI releases GPT-Live-1.2, a full-duplex voice model that also takes live video, in
+    ChatGPT and the API
+  section: AI
+  category: AI
+  blurb: >-
+    OpenAI's new voice model listens, speaks and watches camera or screen video at once, and
+    ships in ChatGPT and the API with speech_eagerness.
+  summary: >-
+    On 2026-12-18 OpenAI released GPT-Live-1.2, which extends GPT-Live-1's full-duplex audio
+    architecture to live video, so the model processes speech and video frames continuously
+    and decides when to speak or delegate harder reasoning to frontier models. It is the default
+    voice model for paid ChatGPT plans and powers voice in Codex, and the API version adds
+    full-duplex video and a speech_eagerness parameter that controls how quickly the model
+    responds. OpenAI says the model may miss quick movements, misread small text or claim
+    a user finished a step they skipped.
+  why: >-
+    Teams building voice agents can now send video and screen frames into the same live session
+    and tune turn-taking speed through the API instead of building their own pipeline.
+  background: >-
+    A full-duplex model consumes input and produces output at the same time, unlike older
+    voice pipelines that wait for the user to stop talking, transcribe, then generate a reply.
+    That allows interruptions, backchannels and proactive comments. Google shipped a comparable
+    full-duplex model, Gemini Live Duplex 1, on 2026-12-17, which OpenAI includes in its video
+    benchmark comparison.
+  comments: The Hacker News thread drew 442 points and 201 comments.
+  event: openai-gpt-live-1-2-release
+  sources:
+  - label: primary
+    url: https://openai.com/index/introducing-gpt-live-1-2/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50953208
+- title: >-
     OpenAI finds Codex made 16x more research design decisions in November than April and
     disclosed under half
   section: Agentic coding
@@ -272,6 +304,59 @@ stories:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.12
 - title: >-
+    OpenWrt cuts stable security support to the latest release only, citing a surge in real
+    vulnerability reports
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Each OpenWrt major release now gets fixes only until the next one ships, and 24.10 is
+    EOL while 25.12 support should end in February 2027.
+  summary: >-
+    OpenWrt announced on 2026-12-19 that each major release is supported only until the next
+    major release, replacing at least one year or six months after the successor. It stops
+    maintaining its wiki security advisory list, says not every fix gets a CVE, and plans
+    a final 24.10.9 that will not fix all known bugs plus a 25.12.7 next week. Maintainer
+    Hauke Mehrtens writes that he no longer fully trusts 25.12 or any stable distribution's
+    security backports, and cites Chrome going from about 20 CVEs a month in 2025 to about
+    400 a month since May 2026.
+  why: >-
+    Anyone shipping or running OpenWrt-based routers must plan to track each new major release
+    or main, since backported stable fixes are no longer promised.
+  followup: The next OpenWrt major release, expected in February 2027, ends 25.12 support.
+  event: openwrt-security-support-policy-change
+  sources:
+  - label: primary
+    url: https://forum.openwrt.org/t/openwrt-changes-to-the-security-support-policy/256452
+- title: >-
+    Istio tells users to adopt hybrid ML-KEM key exchange now and move off P-256 and X25519
+    by January 2027
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Istio 1.32 offers X25519MLKEM768 by default, but mesh mTLS can only drop classical curves
+    through an experimental PQC compliance policy.
+  summary: >-
+    Responding to the NSA advisory on post-quantum cryptography, Istio's security working
+    group and committees recommend adding X25519MLKEM768 now, removing P-256 and X25519 key
+    exchange by January 2027 and moving certificates to P-384 by March 2027. Gateways can
+    set meshConfig.tlsDefaults.ecdhCurves, but sidecar, waypoint and ztunnel mTLS has no curve
+    setting, so COMPLIANCE_POLICY=pqc is the only option and it rejects any peer without the
+    hybrid group. Sidecar certificates default to RSA 2048, ztunnel uses P-256 until a P-384
+    option ships, and ML-DSA certificates are not supported.
+  why: >-
+    Mesh operators get a concrete migration order, and learn that tightening mesh mTLS today
+    can break non-Istio clients.
+  background: >-
+    X25519MLKEM768 is a hybrid TLS key exchange that combines classical X25519 with the ML-KEM
+    post-quantum key encapsulation, so a session stays confidential unless both are broken.
+    It defends against recording traffic now and decrypting it later with a quantum computer.
+    Signatures and certificates are a separate migration, which is why Istio lists key exchange,
+    certificates and token signing as distinct steps.
+  event: istio-pqc-nsa-advisory-guidance
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/18/istio-pqc-update/
+- title: >-
     Specular's agents derive TLA+ from Kafka's consumer group code and reproduce 67 bugs in
     7 hours
   section: Engineering posts
@@ -328,6 +413,92 @@ stories:
   - label: primary
     url: https://blog.cloudflare.com/bgp-during-rpki-outage/
 - title: >-
+    Trigger.dev makes Firecracker microVMs replay byte for byte from a seed by removing 43
+    sources of nondeterminism
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A virtual clock driven by RDTSC and HLT exits plus seeded randomness let Trigger.dev replay
+    VM runs exactly and catch a leaked 1 GiB disk file.
+  summary: >-
+    Trigger.dev patched host KVM, Firecracker and its guest kernel so that RDTSC and HLT exit
+    to Firecracker, which advances a virtual clock by a fixed quantum per read and skips to
+    the next timer deadline on idle, and it seeds VMGenID, virtio-rng and metadata service
+    randomness from one run seed. With the same binaries, inputs, host kernel and CPU model,
+    its five-workload matrix produced identical guest memory snapshots and console output
+    on every run. Seeded kill tests found a bug where SIGKILLing the fcrun daemon mid-create
+    left a sparse 1 GiB overlay file that restart cleanup never removed.
+  why: >-
+    It shows a practical path to deterministic simulation testing of a real hypervisor stack,
+    and which hidden time and randomness sources, such as steal time and TSC calibration,
+    break replay.
+  background: >-
+    Deterministic simulation testing runs a system with every source of time, scheduling and
+    randomness controlled, so any failure can be replayed exactly from a seed. FoundationDB
+    and TigerBeetle built it into their own code. Trigger.dev could not, because Firecracker
+    and KVM are third-party, so it took control from outside with test-only patches. The post
+    says the patches never ship in production builds.
+  comments: >-
+    The author says on Hacker News that he patches Firecracker rather than KVM, as RewindVM
+    does, because KVM is the main escape target and extra replay layers add risk. He says
+    one Firecracker patch landed upstream last week.
+  event: trigger-dev-deterministic-firecracker-dst
+  sources:
+  - label: primary
+    url: https://trigger.dev/blog/deterministic-firecracker-vms
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50924597
+- title: >-
+    Simplismart traced five-minute pod scale-ups to fsGroup permission walks over a runaway
+    CUDA graph cache on NFS
+  section: Talks
+  category: Video
+  blurb: >-
+    A cache bug added a directory per pod start, and fsGroup permission changes across a huge
+    tree of them stretched scale-ups to five minutes.
+  summary: >-
+    At ObservabilityCON on the Road in Bengaluru, Simplismart's head of engineering said its
+    serving engine created a new cache entry on every pod start instead of reusing the CUDA
+    graph compilation cache on NFS, and after about a month fsGroup permission changes over
+    the nested tree pushed pod scale-up to about five minutes. Finding it by hand took about
+    24 hours, and its in-house AI agents later found it in 35 to 40 minutes. The agents triage
+    Grafana alerts in Slack but have no permission to act on production.
+  why: >-
+    Inference fleets that share a compile cache volume should check for unbounded cache growth
+    and the cost of fsGroup ownership changes at pod start.
+  background: >-
+    In Kubernetes, setting fsGroup on a pod makes the kubelet change group ownership and permissions
+    of volume files so the container can read them. By default this walks the whole volume
+    on every mount, so cost grows with file count. The fsGroupChangePolicy setting OnRootMismatch
+    skips the walk when the root already matches.
+  event: simplismart-fsgroup-cuda-cache-incident-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=idcKaqMFEtg
+- title: >-
+    Theo landed 138 PRs from one agent swarm thread, merging only PRs that three model families
+    rate low risk
+  section: Videos
+  category: Video
+  blurb: >-
+    Theo argues swarms suit unbounded parallel work like performance hunts, and need test
+    machines per platform plus cross-model PR review.
+  summary: >-
+    Theo says swarms fit work with unbounded parallelism, such as hunting many small performance
+    wins, and not complex bugs or planning, and that roughly a third to half his PRs now come
+    from them. His setup gives agents over 20 machines across operating systems to validate
+    changes, lets one model family command its own subagents, and uses a PR sweep skill that
+    rates each PR on win and shipping risk separately, gets reviews from GPT-6.3 Astra, Fable
+    and Gemini Neon, and merges only unanimous low-risk PRs. One thread seeded with a performance
+    prompt landed 138 PRs.
+  why: >-
+    It gives a concrete review gate for bulk agent PRs: separate win from risk, require agreement
+    across model families, and keep a human merge for anything else.
+  event: theo-agent-swarms-workflow
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=XR8DKGE-fMM
+- title: >-
     Modulovalue finds three bugs in the grammar behind Anthropic's verified Rattle parser,
     drawing 406 HN points
   section: Hacker News
@@ -379,3 +550,34 @@ stories:
     url: https://www.cockroachlabs.com/blog/source-code-protection/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50957123
+- title: >-
+    libjpeg-turbo's maintainer freezes features until 2028 as AI bug reports outpace funding,
+    drawing 297 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    AI-found bug reports put the maintainer 300 unpaid hours behind, and commenters weigh
+    SQLite-style closed contribution as a response.
+  summary: >-
+    The libjpeg-turbo maintainer writes that AI raised the pace of bug reports at least tenfold,
+    mostly pedantic issues, leaving him 300 hours of unfunded labor in six months, closing
+    public pull requests and security advisories to AI spam, and freezing features until at
+    least 2028. He also says companies that once funded upstream features now keep AI-generated
+    downstream forks. The Hacker News thread drew 297 points and 130 comments, and the same
+    day OpenWrt cut its stable security support, citing the same surge in reports.
+  why: >-
+    A JPEG codec in nearly every stack now runs feature-frozen on a deficit, so downstream
+    users should expect slower fixes and judge its reports by real exploitability.
+  comments: >-
+    Commenters expect more open source, closed contribution projects, and one maintainer says
+    his team now auto-closes PRs from unvouched submitters and requires human-written PR descriptions.
+    Others point to SQLite's model of paid support and a hidden test suite, though one notes
+    D. Richard Hipp also describes being flooded with reports. A commenter reads the 3.2.1
+    and 3.2.2 changelogs and finds one CVE, a divide by zero, with much of the rest in benchmark
+    tools and sanitizer-only hits.
+  event: libjpeg-turbo-future-ai-bug-reports
+  sources:
+  - label: primary
+    url: https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50951802
