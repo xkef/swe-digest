@@ -1,5 +1,5 @@
 date: '2026-12-19'
-updated: 2026-12-19T15:07Z
+updated: 2026-12-19T17:46Z
 stories:
 - title: >-
     Anthropic will block LLM pretraining research on Claude starting with its next Opus model
@@ -156,6 +156,50 @@ stories:
     url: https://www.terra.security/blog/1leak-1password-autofill-leak
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/side-channel-attack-could-leak-1password-vault-data-to-any-site/
+- title: >-
+    Fake fixes posted on Codex and Claude Code GitHub issues trick users into running a PowerShell
+    malware loader
+  section: Security
+  category: Security
+  blurb: >-
+    Accounts reply to Codex and Claude Code bug reports with tailored fake fixes that run
+    a PowerShell loader, and one issue author ran it.
+  summary: >-
+    BleepingComputer reports that a researcher found 50 malicious comments from 36 accounts
+    across 45 repositories, each written for its issue and telling users to paste a one-line
+    PowerShell command that fetches code from syslog[.]sbs and runs it in memory. The loader
+    downloads a ZIP with runtime.exe posing as Sysinternals WinObj, and its final payload
+    is not yet known. On Claude Code issue 118635 the reporter said the fix worked, and the
+    comments are now hidden as abuse and the thread locked.
+  why: >-
+    Anyone who ran a command from an issue reply should treat the machine as compromised and
+    rotate tokens from a clean device, and maintainers should watch for fast, personalized
+    fix comments.
+  event: github-issues-fake-fix-powershell-malware
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/issues/118635
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/
+- title: >-
+    Hetzner Object Storage in Nuremberg is partially degraded, with requests to some buckets
+    failing or timing out
+  section: Outages
+  category: Outage
+  blurb: >-
+    One Hetzner Object Storage cluster in Nuremberg returns elevated errors from 16:49 UTC,
+    and requests to some buckets fail or time out.
+  summary: >-
+    Hetzner reports that Object Storage in nbg1 has been only partially available since 2026-12-19
+    16:49 UTC, with requests to some buckets failing or timing out. Its 17:43 UTC update says
+    it sees an elevated request error rate on one cluster in NBG1 and is still investigating.
+  why: >-
+    Workloads that keep backups, artifacts or state in Hetzner nbg1 buckets may see failed
+    reads and writes until Hetzner resolves the incident.
+  event: hetzner-nbg1-object-storage-degraded-2026-12-19
+  sources:
+  - label: primary
+    url: https://status.hetzner.com/incident/42ace548-8062-4ead-adac-46f869b17bef
 - title: >-
     Meta releases Muse Glimmer 1.5, a 30B dense open-weight agentic model under Apache 2.0
     for one consumer GPU
@@ -325,6 +369,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.13
+- title: >-
+    GNOME Settings can now choose the default terminal through the freedesktop Terminal Intent
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    GNOME Settings can now pick the system default terminal through the freedesktop Terminal
+    Intent, which GLib 2.91.0 and Ptyxis implement.
+  summary: >-
+    The freedesktop Terminal Intent specification was accepted after reviews from GNOME and
+    KDE developers, and GLib support shipped in the 2.91.0 development release. GNOME Settings
+    merged a default terminal dropdown, GNOME Shell's Run a Command dialog now honors the
+    intent, and Ptyxis supports it in nightly builds, while GNOME Console and Files support
+    are still in review.
+  why: >-
+    Terminal emulators such as Ghostty-based apps can register as the GNOME default once they
+    implement the intent, instead of users relying on hardcoded gnome-terminal or Ptyxis launches.
+  background: >-
+    An intent is a D-Bus contract that lets an app ask for an action, such as opening a terminal
+    in a directory, without naming the app that handles it. GNOME long had no supported way
+    to set a default terminal, so apps and the desktop hardcoded one. The work is funded through
+    the Sovereign Tech Fund's Flatpak effort, because sandboxed apps need a portable way to
+    launch the user's terminal.
+  event: freedesktop-terminal-intent-gnome-default-terminal
+  sources:
+  - label: primary
+    url: https://blogs.gnome.org/ignapk/2026/12/07/flatpak-stf-finalizing-terminal-intent/
 - title: >-
     fearless_simd 1.3 adds mask, widening and rounding operations, and its kernel! macro now
     accepts lifetimes
@@ -526,6 +596,37 @@ stories:
     url: https://trigger.dev/blog/deterministic-firecracker-vms
   - label: discussion
     url: https://news.ycombinator.com/item?id=50924597
+- title: >-
+    Specular's agents find 65 bugs in Apache Iceberg core, including REST catalog races that
+    delete live data
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Specular ran 7.5 hours on Apache Iceberg core and confirmed 65 bugs, 56 of them new, including
+    REST catalog races that delete live data.
+  summary: >-
+    Jack Vanlightly ran Specular on Iceberg's core module, covering table operations, garbage
+    collection and the REST catalog, and after 7.5 hours it reported 65 confirmed bugs, 9
+    already known and 56 new, plus one security bug he is disclosing privately. 29 bugs affect
+    data and state safety and 7 leave a table or branch permanently unreadable, and all 65
+    affect Format v3 tables. In one example, the REST client sends snapshot expiration with
+    only a table UUID check, so a concurrent rollback lets the server delete the main branch
+    and garbage collection physically remove live files, a race that CAS-based Hive, JDBC,
+    Glue and Hadoop catalogs reject.
+  why: >-
+    Teams that let several engines or SDKs write the same Iceberg tables through a REST catalog
+    should check which validations and UpdateRequirements preconditions each client sends.
+  background: >-
+    Iceberg commits with optimistic concurrency: a writer builds new metadata from a snapshot
+    and the catalog accepts it only if the table has not changed in a conflicting way. File
+    catalogs enforce this with compare-and-swap on the metadata file location, while the REST
+    catalog relies on preconditions the client attaches to each request. Specular derives
+    TLA+ models from code, model checks them, and writes reproduction tests, and the digest
+    covered its Kafka consumer group run earlier today.
+  event: specular-apache-iceberg-core-bugs
+  sources:
+  - label: primary
+    url: https://jack-vanlightly.com/blog/2026/12/19/what-i-found-running-specular-on-apache-iceberg-core
 - title: >-
     Simplismart traced five-minute pod scale-ups to fsGroup permission walks over a runaway
     CUDA graph cache on NFS
