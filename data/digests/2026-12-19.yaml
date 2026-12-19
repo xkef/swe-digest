@@ -1,5 +1,5 @@
 date: '2026-12-19'
-updated: 2026-12-19T17:46Z
+updated: 2026-12-19T20:30Z
 stories:
 - title: >-
     Anthropic will block LLM pretraining research on Claude starting with its next Opus model
@@ -257,6 +257,39 @@ stories:
     url: https://openai.com/index/introducing-gpt-live-1-2/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50953208
+- title: >-
+    JetBrains runs Qwen4-35B-A3B on 12 GB NVIDIA GPUs in Junie Local and ties server FP8 on
+    its coding benchmark
+  section: AI
+  category: AI
+  blurb: >-
+    Junie Local's Strata fork keeps hot MoE experts on the GPU, streams the rest over PCIe,
+    and decodes Qwen4 at 167 tok/s on an RTX 4070 SUPER.
+  summary: >-
+    JetBrains moved Junie Local's NVIDIA stack to its fork of the Strata inference engine
+    and runs Qwen4-35B-A3B, a 35B Mixture-of-Experts model with 3B active, on 12 GB cards
+    at up to 4,410 tok/s prefill and 167 tok/s decode on an RTX 4070 SUPER, with system RAM
+    under 20 GiB. The fork adds a 1 GiB background backup buffer so expert swaps do not stall,
+    prefetches sparse KV blocks one layer early, and shrinks the speculative drafter to fit
+    445 more experts on the GPU. After testing 67 quantized builds on real Terminal-Bench
+    2.1 sessions it chose Unsloth UD-Q3_K_XL, and Qwen4 solved 57 of 100 tasks on JetBrains'
+    private benchmark, tying full server FP8 on vLLM.
+  why: >-
+    A local coding agent on a mid-range consumer GPU now matches server FP8 quality on one
+    vendor's benchmark, with the engine code and configuration public.
+  background: >-
+    Mixture-of-Experts models route each token through a few of many expert subnetworks, so
+    only the active experts need fast memory. When the model is larger than VRAM, the engine
+    keeps frequently used experts on the GPU and loads the rest from system RAM over PCIe,
+    and the cache hit rate sets decode speed. JetBrains measured that 10% of Qwen4's experts
+    covered over half of all lookups in coding sessions, and that keeping attention, router
+    and output layers at higher precision mattered more than average bits per weight.
+  event: jetbrains-junie-local-qwen4-12gb
+  sources:
+  - label: primary
+    url: https://blog.jetbrains.com/junie/2026/12/qwen4-35b-junie-local/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50964502
 - title: >-
     OpenAI finds Codex made 16x more research design decisions in November than April and
     disclosed under half
@@ -655,6 +688,36 @@ stories:
   - label: primary
     url: https://www.youtube.com/watch?v=idcKaqMFEtg
 - title: >-
+    Greg Kroah-Hartman: Linux issues about 45 CVEs a day, and half of LLM-written fixes his
+    students tested were wrong
+  section: Talks
+  category: Video
+  blurb: >-
+    The kernel security team now rejects vulnerability reports without a fix, and two reports
+    claiming 100 bugs each held almost nothing real.
+  summary: >-
+    In his talk Linux in the Land of LLMs, Kroah-Hartman says the 7.3 cycle ran 12.5 changes
+    an hour, 137 stable changes a day and about 45 CVEs a day, and that the security team
+    no longer accepts vulnerability reports without a fix. Graduate students who used an enterprise
+    model to find and submit kernel fixes found about half were wrong, and two companies'
+    reports of 100 security bugs each yielded two minor bugs and hardening changes. He says
+    hosted models leak findings to other users, and advises running local models, updating
+    systems continuously, and sending fixes upstream.
+  why: >-
+    Kernel CVE and stable update volume will stay high for months, so node image and kernel
+    update cadence matters more than triaging each CVE.
+  background: >-
+    Since the kernel became its own CVE Numbering Authority in 2024, it assigns CVEs to most
+    fixed bugs rather than only to ones shown to be exploitable, which is why counts run far
+    above other projects. Stable trees backport these fixes to long-term branches that distributions
+    and node images ship.
+  event: gregkh-linux-land-of-llms-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=YGoV73qx12c
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50966500
+- title: >-
     Theo landed 138 PRs from one agent swarm thread, merging only PRs that three model families
     rate low risk
   section: Videos
@@ -730,37 +793,6 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50957123
 - title: >-
-    libjpeg-turbo's maintainer freezes features until 2028 as AI bug reports outpace funding,
-    drawing 297 HN points
-  section: Hacker News
-  category: Pulse
-  blurb: >-
-    AI-found bug reports put the maintainer 300 unpaid hours behind, and commenters weigh
-    SQLite-style closed contribution as a response.
-  summary: >-
-    The libjpeg-turbo maintainer writes that AI raised the pace of bug reports at least tenfold,
-    mostly pedantic issues, leaving him 300 hours of unfunded labor in six months, closing
-    public pull requests and security advisories to AI spam, and freezing features until at
-    least 2028. He also says companies that once funded upstream features now keep AI-generated
-    downstream forks. The Hacker News thread drew 297 points and 130 comments, and the same
-    day OpenWrt cut its stable security support, citing the same surge in reports.
-  why: >-
-    A JPEG codec in nearly every stack now runs feature-frozen on a deficit, so downstream
-    users should expect slower fixes and judge its reports by real exploitability.
-  comments: >-
-    Commenters expect more open source, closed contribution projects, and one maintainer says
-    his team now auto-closes PRs from unvouched submitters and requires human-written PR descriptions.
-    Others point to SQLite's model of paid support and a hidden test suite, though one notes
-    D. Richard Hipp also describes being flooded with reports. A commenter reads the 3.2.1
-    and 3.2.2 changelogs and finds one CVE, a divide by zero, with much of the rest in benchmark
-    tools and sanitizer-only hits.
-  event: libjpeg-turbo-future-ai-bug-reports
-  sources:
-  - label: primary
-    url: https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959
-  - label: discussion
-    url: https://news.ycombinator.com/item?id=50951802
-- title: >-
     chonk.cpp decodes a 95B Mistral 5 Nano model at 108 tok/s on one RTX 3090, drawing 369
     HN points
   section: Hacker News
@@ -790,3 +822,47 @@ stories:
     url: https://github.com/V3sr/chonk.cpp
   - label: discussion
     url: https://news.ycombinator.com/item?id=50956530
+- title: >-
+    Backlash to Anthropic's AI research blocks spreads on Hacker News, led by a 1,380-point
+    thread and a No Claude license
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A No Claude license, a postdoc's report of refused biology code and a scientific freedom
+    thread drew about 2,965 HN points.
+  summary: >-
+    After Anthropic said it will block LLM pretraining research starting with its next Opus
+    model, a thread calling Anthropic a threat to scientific freedom reached 1,380 points
+    and 527 comments, and MITNC-1.0, an MIT-style license that grants no rights to Anthropic,
+    its crawlers or its training pipelines, reached 1,205 points and 330 comments. A postdoc's
+    Tell HN that Opus 5.5 flags routine blood-cell analysis code as [bio] reached 380 points
+    and 152 comments, and Nathan Lambert argued at Interconnects that the blocks concentrate
+    AI knowledge in one lab.
+  why: >-
+    Teams that use Claude for ML, biology or security work should plan for flagged sessions
+    and a fallback model, and watch for dependencies under licenses that exclude a named AI
+    vendor.
+  background: >-
+    The Open Source Definition forbids discrimination against persons or groups, so MITNC-1.0
+    says it is a source-available license, not OSI open source, and GitHub shows it as a custom
+    license. It asks projects to use the SPDX identifier LicenseRef-MITNC-1.0 and also reserves
+    text and data mining rights under the EU DSM Directive.
+  comments: >-
+    A commenter who supports AI tooling at a research university says Claude has been unreliable
+    for biology and chemistry since Fable 5, and traced constant [bio] flags to a commit message
+    mentioning an oncolytic virus that ended up in the system prompt. Several engineers report
+    refusals on routine security hardening, while others say framing the work as validating
+    their own code avoids them. On MITNC, commenters argue a license cannot stop training
+    on public code, and that copyleft has not stopped it either.
+  event: anthropic-ai-research-blocks-backlash-hn
+  sources:
+  - label: primary
+    url: https://github.com/the-shop/mitnc
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50966598
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50965083
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50968353
+  - label: discussion
+    url: https://www.interconnects.ai/p/anthropics-guardrails-against-open
