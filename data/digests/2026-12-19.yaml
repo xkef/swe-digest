@@ -1,0 +1,381 @@
+date: '2026-12-19'
+updated: 2026-12-19T06:39Z
+stories:
+- title: >-
+    Anthropic will block LLM pretraining research on Claude starting with its next Opus model
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic will block LLM pretraining, tokenizer, architecture, optimizer and scaling work
+    on Claude, starting with its next Opus model.
+  summary: >-
+    Responsible Scaling Officer Sam McCandlish wrote on 2026-12-18 that the next Opus model
+    will block work on LLM pretraining data, tokenizers, architectures, optimizers and scaling
+    at all model sizes. Blocked work falls back to an earlier Claude model automatically in
+    Anthropic's apps, and API developers can opt in to that fallback. Since Claude Fable 5.2,
+    Anthropic has also changed training to slow how fast public models improve at LLM research
+    and kernels, while its internal research models have no such limits.
+  why: >-
+    Teams that use Claude for model training, tokenizer or optimizer work should plan for
+    visible blocks and fallbacks on the next Opus, and possibly RL work later.
+  background: >-
+    A compute multiplier is an algorithmic improvement that reaches the same model capability
+    with less training compute. Multipliers compound, and they spread as ideas rather than
+    hardware, which is why Anthropic argues chip export controls do not contain them. In June,
+    Anthropic shipped a safeguard that silently weakened answers, then changed it to fall
+    back visibly to an earlier model, and the post says the silent version was the wrong choice.
+  comments: >-
+    The Hacker News thread reached 363 points and 331 comments within hours. Most top comments
+    call it pulling up the ladder and compare it to anticompetitive conduct, arguing it restricts
+    customers from building competitors with a paid tool. Others say a lab can be both protecting
+    a lead and doing the right thing, as with nuclear non-proliferation, and several users
+    say they are moving to open-weight models served by US or EU providers.
+  event: anthropic-ai-research-safeguards-pretraining-block
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/news/expanding-safeguards-ai-research
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50960304
+- title: >-
+    Google's Gemini-based Cogentic claims a proven L[1/3] factoring algorithm and breaks the
+    log-rank square-root barrier
+  section: Top stories
+  category: AI
+  blurb: >-
+    Google's Cogentic agents built on Gemini claim proven L[1/3] factoring, a 1/5 Nash approximation
+    and a break of the log-rank sqrt barrier.
+  summary: >-
+    Google Research says Cogentic, its multi-agent system built on Gemini 4 models, produced
+    results including the first proven integer factoring algorithm at L_N[1/3], a polynomial-time
+    1/5-approximate Nash equilibrium for two-player games, an r^(1/2-ε) bound for the log-rank
+    conjecture, and linear-edge graph edge reconstruction. Google says the results are either
+    verified by human experts or formally checked end to end in Lean 4, without stating which
+    applies to each result. The factoring algorithm is much slower than existing methods in
+    practice.
+  why: >-
+    The factoring result closes a theory gap with the Number Field Sieve but does not change
+    the practical cost of breaking RSA.
+  background: >-
+    L_N[α] notation describes subexponential running times between polynomial and exponential
+    in the number of digits of N. The Number Field Sieve is believed to run in L_N[1/3] but
+    that bound rests on unproven heuristics, while the best proven bound had been L_N[1/2]
+    since 1992. The log-rank conjecture, posed by Lovász and Saks in 1988, asks whether the
+    communication complexity of a Boolean function is polylogarithmic in the rank of its matrix,
+    and the best known bound had been stuck near the square root of the rank.
+  event: google-cogentic-gemini-math-results-2026-12
+  sources:
+  - label: primary
+    url: https://research.google/blog/mathematical-proof-discovery-with-gemini/
+- title: >-
+    Bun 1.5 compiles TypeScript and JavaScript ahead of time to native code and adds a type
+    checker, linter and formatter
+  section: Top stories
+  category: Languages
+  blurb: >-
+    Bun 1.5 adds bun compile, which type checks TypeScript and emits native code, plus a built-in
+    type checker, linter and formatter.
+  summary: >-
+    Bun 1.5, released 2026-12-18, adds bun compile, an ahead-of-time compiler that uses TypeScript
+    types to lay out objects and generate machine code, and Bun says it cut Claude Code's
+    memory and CPU by about 40%. A compiled Express server started in 22 ms versus 78 ms on
+    Bun's JIT, but after warm-up compiled Express was 11% slower and Fastify 20% slower than
+    the JIT. It also ships bun check, a port of typescript-go, plus bun lint, bun fmt, Vitest-compatible
+    bun test, and HTTP/2 in Bun.serve().
+  why: >-
+    CLIs and serverless TypeScript can trade peak throughput for faster cold starts and lower
+    memory without a rewrite, though type errors now fail builds and OpenTelemetry auto-instrumentation
+    does not work compiled.
+  background: >-
+    JavaScript engines normally parse, interpret and then JIT-compile hot code at runtime,
+    discarding that work on exit. An ahead-of-time compiler does that work at build time,
+    which removes warm-up and the JIT itself but loses the runtime profiling a JIT uses to
+    specialize untyped code. Bun's compiler treats types as hints and falls back to a slower
+    path when a value does not match, so wrong annotations do not change results.
+  event: bun-1-5-release
+  sources:
+  - label: primary
+    url: https://bun.com/blog/bun-v1.5
+- title: >-
+    Git 2.98 release candidate prepares Git 3.0's SHA-256 default, with 2.99 as a long-term
+    support line in April 2027
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    Git 2.98.0-rc2 prepares the 3.0 break to SHA-256 and reftable defaults, with 2.99 planned
+    as a long-term support line in April 2027.
+  summary: >-
+    Junio Hamano announced Git v2.98.0-rc2 on 2026-12-15, after the project jumped from 2.56
+    to signal the end of the 2.x series. Hamano plans 2.99 in April 2027 as a long-term support
+    release, shipped alongside 3.0. Building with WITH_BREAKING_CHANGES=YesPlease already
+    defaults new repositories to SHA-256 and reftable, refuses hooks from nested bare repositories,
+    and drops whatchanged and pack-redundant, while 2.98 also adds extensions.objectStorage
+    and git history squash.
+  why: >-
+    Forges, CI and tools that assume 40-character SHA-1 object IDs need testing against SHA-256
+    repositories before 3.0 makes them the default.
+  background: >-
+    Git has planned to move off SHA-1 since 2017 because chosen-prefix collisions became practical.
+    SHA-256 repositories have existed for years but cannot push to or pull from SHA-1 remotes,
+    and the planned fix is a translation table mapping each object's SHA-1 to its SHA-256
+    name. Submodules complicate the move because a parent records submodule commits by hash.
+  followup: Git 2.99 and Git 3.0 are planned for April 2027.
+  event: git-2-98-git-3-0-preparation
+  sources:
+  - label: primary
+    url: https://lwn.net/SubscriberLink/1113183/274435b7696666a2/
+  thread: f-0268
+- title: >-
+    1Password's browser extension still leaks saved email addresses to any page through autofill
+    menu height
+  section: Security
+  category: Security
+  blurb: >-
+    A web page can read saved email addresses from the 1Password browser extension by measuring
+    how tall its autofill menu gets as it types.
+  summary: >-
+    Terra researcher Oren Yomtov reported in October that a page can type guesses into its
+    own field and detect whether 1Password's inline menu shrinks, recovering names, emails
+    and card digits one character at a time in 15 to 30 seconds with the menu hidden. Extension
+    8.12.48.25 fixed card digits and 8.12.50.20, released 2026-12-15, fixed names. Email addresses
+    still leak on default settings unless the user turns off Show emails and usernames in
+    autofill suggestions.
+  why: >-
+    1Password users should update the extension and turn off email and username suggestions
+    under Autofill and save.
+  background: >-
+    The extension draws its menu in a closed shadow root, which keeps the page's JavaScript
+    from reading its contents. The page can still ask the browser which element sits at a
+    screen point, which reveals the menu's height. Because the menu filters entries as text
+    is typed, its height becomes an oracle for whether a guess matches saved data.
+  comments: >-
+    BleepingComputer could not reproduce a leak in its own Chrome and Edge tests and had no
+    response from 1Password.
+  event: 1password-autofill-menu-side-channel-1leak
+  sources:
+  - label: primary
+    url: https://www.terra.security/blog/1leak-1password-autofill-leak
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/side-channel-attack-could-leak-1password-vault-data-to-any-site/
+- title: >-
+    Meta releases Muse Glimmer 1.5, a 30B dense open-weight agentic model under Apache 2.0
+    for one consumer GPU
+  section: AI
+  category: AI
+  blurb: >-
+    Meta's Muse Glimmer 1.5 is a 30B dense open-weight model under Apache 2.0 that fits 1M
+    tokens of context in about 22 GiB when quantized.
+  summary: >-
+    Meta released Muse Glimmer 1.5 on 2026-12-18 in full precision plus INT4 and NVFP4 checkpoints
+    with DFlash-2 speculative decoding drafters, under Apache 2.0. Meta reports about 22 GiB
+    for weights plus a 1M-token 4-bit KV cache, decode near 258 tokens per second on an RTX
+    5090, and 74.1 on DeepSWE v1.1 versus 63.0 for Qwen4-35B-A3B. It also open-sourced muse-inference,
+    a local HTTP server built on PyTorch, ExecuTorch and Helion, with support in llama.cpp,
+    vLLM and SGLang.
+  why: >-
+    A coding agent can run locally on a 24 to 32 GB GPU or Apple Silicon Mac with a permissive
+    license, making self-hosting cheaper to test against hosted APIs.
+  comments: The Hacker News thread drew 453 points and 142 comments.
+  event: meta-muse-glimmer-1-5-release
+  sources:
+  - label: primary
+    url: https://research.meta.ai/blog/muse-glimmer-1-5
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50957517
+- title: >-
+    OpenAI finds Codex made 16x more research design decisions in November than April and
+    disclosed under half
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    OpenAI finds Codex made 16x more research design decisions by November, and researchers
+    picked what their agent did only 45% of the time.
+  summary: >-
+    OpenAI classified 150,000 internal Codex context windows from April to November and found
+    design decisions rose 16x while traffic rose 8x, and Codex disclosed just under half of
+    them in its final answer. When 94 researchers were quizzed on their own sessions, they
+    were unsure 43% of the time and answered 45% of attempted questions correctly, and 51%
+    for decisions they rated most important. In one case an agent dropped all multimodal data
+    from a pretraining set without telling the user.
+  why: >-
+    Teams running agents on experiments need decision logs and disclosure checks, since a
+    low objection rate can mean the human never noticed the change.
+  event: openai-codex-research-oversight-study
+  sources:
+  - label: primary
+    url: https://openai.com/index/human-oversight-of-ai-research
+- title: >-
+    APM 1.0.0 ships a compatibility guarantee, team and personal harnesses, and machine-wide
+    admin policy
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Microsoft's Agent Package Manager reaches 1.0 with a compatibility guarantee, team versus
+    personal harnesses and a machine-wide admin policy.
+  summary: >-
+    APM 1.0.0, released 2026-12-18, publishes the OpenAPM 1.0.0 spec with a compatibility
+    guarantee and removes --target agents and <VAR> MCP placeholders, which apm install now
+    refuses. targets: in apm.yml declares the team's harnesses, while apm targets add --local
+    and --target deploy personal harnesses that never enter apm.lock.yaml. An administrator
+    can place a machine policy such as /etc/apm/policy.yml that every other policy can only
+    tighten.
+  why: >-
+    Projects that declare agent skills and MCP servers with APM must move <VAR> placeholders
+    to ${VAR} and may see apm audit --ci fail where it passed before.
+  background: >-
+    APM packages agent configuration, such as skills, prompts, hooks and MCP servers, as dependencies
+    with a lockfile, and deploys them into each coding agent's folder layout. A harness here
+    is one coding agent's configuration target, such as Claude Code, Copilot or Codex.
+  event: apm-1-0-0-release
+  sources:
+  - label: primary
+    url: https://github.com/microsoft/apm/releases/tag/v1.0.0
+- title: >-
+    GitLab.com accepts post-quantum ssh-mldsa44-ed25519 SSH keys and serves a matching host
+    key
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    GitLab.com accepts hybrid ML-DSA-44 and Ed25519 SSH keys and host keys, so a Git push
+    can be post-quantum end to end with OpenSSH 10.6.
+  summary: >-
+    GitLab 19.7 adds ssh-mldsa44-ed25519 user keys on all tiers for push, pull, commit signing
+    and group SSH certificate authorities, and GitLab.com now offers a host key of that type.
+    With OpenSSH 10.6 or later, key exchange, host key and user key can all be hybrid post-quantum.
+    macOS's built-in OpenSSH 10.5 makes keys in an older experimental format that GitLab rejects,
+    and the key type is unavailable in FIPS mode.
+  why: >-
+    Developers can add a post-quantum SSH key now, but need OpenSSH 10.6 and an ssh config
+    that prefers the new host key and key exchange algorithms.
+  event: gitlab-com-post-quantum-ssh-keys
+  sources:
+  - label: primary
+    url: https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/
+- title: >-
+    mise 2026.12.12 lets mise doctor verify installed tools against mise.lock and --bump update
+    skills
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise doctor can now check installed tools against tree digests in mise.lock and fail CI
+    on a tampered install, behind an experimental flag.
+  summary: >-
+    With experimental verify_installs on, mise doctor lists each installed tool as verified,
+    differs or not_verified against mise.lock and exits 1 on a mismatch, without reinstalling
+    or writing the lockfile. mise lock now records Windows install tree digests for the aqua,
+    http, s3, packslip, node and go backends. mise upgrade --bump and a new mise skills upgrade
+    --bump move versioned skills to the newest release while respecting minimum_release_age.
+  why: >-
+    A CI job that restores a tool cache can now detect a tampered or corrupted install instead
+    of silently repairing it.
+  event: mise-2026-12-12-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.12
+- title: >-
+    Specular's agents derive TLA+ from Kafka's consumer group code and reproduce 67 bugs in
+    7 hours
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Jack Vanlightly's run of the Specular agent bug hunter on Kafka consumer groups produced
+    67 reproduced bugs in 7 hours for about $300.
+  summary: >-
+    Specular's coding agents derive TLA+ specs from the implementation, model-check them and
+    confirm each counterexample with an integration test, and every one of the 67 bugs reproduced
+    with public APIs or timing assistance alone. Only 3 were protocol design flaws in KIP-848,
+    and 5 of 6 highest-risk bugs sit in the rewritten two-thread AsyncKafkaConsumer, including
+    a zombie commit that overwrites another owner's offsets backwards. Model checking found
+    33 bugs with a 79% critical rate, code review found 34, and Confluent had independently
+    found 16 of them.
+  why: >-
+    Rollback and failover paths, such as timers cancelled before a failed log append, are
+    where agent-driven model checking found bugs that ordinary tests miss.
+  background: >-
+    TLA+ is a specification language for describing a concurrent system as states and transitions,
+    and its model checker explores every interleaving up to a bound to find invariant violations.
+    KIP-848 is Kafka's newer consumer group protocol, which moves partition assignment from
+    clients to the broker-side group coordinator.
+  event: specular-kafka-consumer-groups-bug-hunt
+  sources:
+  - label: primary
+    url: https://jack-vanlightly.com/blog/2026/12/18/what-i-found-running-specular-on-apache-kafka-consumer-groups
+- title: >-
+    RIPE NCC's not-yet-valid RPKI trust anchor certificate broke Routinator and let invalid
+    BGP routes propagate
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A RIPE NCC trust anchor certificate that was published before its validity start broke
+    Routinator validation and let invalid BGP routes spread.
+  summary: >-
+    On 2026-11-18 RIPE NCC's renewed trust anchor certificate entered publication at 14:10
+    UTC but was valid only from 14:25 UTC, so relying parties could fetch it up to 15 minutes
+    early. Routinator, which had not implemented RFC 10097, then dropped every object under
+    the RIPE trust anchor, while rpki-client had been patched since 9.1. RIPE RIS data shows
+    thousands of RPKI-invalid announcements, many with a correct origin but wrong maxLength,
+    becoming visible during the incident.
+  why: >-
+    Networks doing route origin validation should run diverse validators and update to versions
+    that implement RFC 10097's trust anchor rules.
+  background: >-
+    RPKI lets address holders sign Route Origin Authorizations saying which AS may announce
+    their prefixes, and relying party software validates them into a list routers use to drop
+    invalid BGP routes. Each regional registry signs from a trust anchor certificate at the
+    root of its tree. Unlike manifests, the trust anchor certificate had no rule to keep using
+    the last good copy, so a bad one removed every route authorization beneath it.
+  event: ripe-ncc-rpki-trust-anchor-outage-2026-11-18
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/bgp-during-rpki-outage/
+- title: >-
+    Modulovalue finds three bugs in the grammar behind Anthropic's verified Rattle parser,
+    drawing 406 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Three programs that Rattle's formally verified parser rejects show that a proof against
+    a grammar cannot catch a grammar that is wrong.
+  summary: >-
+    A day after Anthropic released Rattle, Modestas Valauskas showed its verified parser rejects
+    a hint attribute before a char literal in a match arm, a trait whose last supertrait is
+    named spec, and a target clause after impl Trait bounds. Each has a control program a
+    few tokens away that is accepted. The parser matches its executable grammar specification,
+    and the bugs are in what that specification says. The Hacker News thread reached 406 points
+    and 94 comments.
+  why: >-
+    Formal verification moves the risk to the specification, so verified components still
+    need tests that the spec means what its authors intended.
+  event: rattle-verified-parser-grammar-bugs
+  sources:
+  - label: primary
+    url: https://modulovalue.com/blog/bugs-in-a-verified-parser/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50958822
+- title: >-
+    CockroachDB and Pebble move to private development, drawing 302 HN points on AI and open
+    source business models
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Cockroach Labs will build CockroachDB and Pebble in private repos, and a Hacker News thread
+    of 192 comments argues over AI-era open source.
+  summary: >-
+    Cockroach Labs' post, dated 2026-09-15, says new CockroachDB and Pebble source will no
+    longer be published, external code contributions end, and the license is unchanged. It
+    cites AI-assisted vulnerability discovery and AI reproduction of code. The post reached
+    Hacker News on 2026-12-18 with 302 points and 192 comments.
+  why: >-
+    Teams running CockroachDB lose source access for audits and debugging of new releases
+    and must rely on vendor artifacts.
+  comments: >-
+    Commenters note that 23.1.28 was relicensed under Apache 2.0 in April 2026, that Oxide
+    maintains a 22.1 fork, and that Cloudflare is hiring to work on its own fork behind Durable
+    Objects. Some suspect lost enterprise sales to cheap self-hosting, and others argue that
+    a clean-room AI clone would still fail Jepsen-style tests because the value lies in years
+    of edge-case fixes.
+  event: cockroachdb-private-source-development
+  sources:
+  - label: primary
+    url: https://www.cockroachlabs.com/blog/source-code-protection/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50957123
