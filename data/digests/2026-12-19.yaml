@@ -1,5 +1,5 @@
 date: '2026-12-19'
-updated: 2026-12-19T10:58Z
+updated: 2026-12-19T15:07Z
 stories:
 - title: >-
     Anthropic will block LLM pretraining research on Claude starting with its next Opus model
@@ -304,6 +304,55 @@ stories:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.12
 - title: >-
+    mise 2026.12.13 groups upgrade pull requests in mise.toml and adds a prompt setting that
+    fails instead of waiting
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    An [upgrade_prs] table opens one PR per group of tools and dependency providers, and prompt
+    = false stops agents hanging on trust dialogs.
+  summary: >-
+    The experimental [upgrade_prs] table lets one mise upgrade --pr open a pull request per
+    group, mixing tools with cargo, npm, go, uv, docker and github-actions providers, with
+    per-group minimum_release_age, bump and a breaking = separate option. mise deps upgrade
+    --pr now works for any provider, stale PRs are closed, branches pushed by humans are left
+    alone, and PRs get a rebase checkbox. Setting prompt = false or MISE_PROMPT=0 makes every
+    confirmation count as declined, so an untrusted config errors out instead of blocking.
+  why: >-
+    Teams can replace Renovate-style grouped dependency PRs with mise config, and coding agents
+    running in a PTY no longer stall on mise trust prompts.
+  event: mise-2026-12-13-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.13
+- title: >-
+    fearless_simd 1.3 adds mask, widening and rounding operations, and its kernel! macro now
+    accepts lifetimes
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Rust SIMD crate grew from 30 to 150 direct dependents since 1.0, and the nightly parallel
+    frontend halves its clean build at 8 threads.
+  summary: >-
+    Linebender's 2026-12-17 post covers fearless_simd 1.0 to 1.3: fuller mask APIs, float
+    classification, widening integer add, multiply and dot product, fast fused multiply-add
+    on SSE2 and WASM, and explicit SIMD trunc, floor, ceil and round_ties_even on SSE2 after
+    the standard library versions proved slow on x86, which was reported to LLVM. The kernel!
+    macro for safe platform intrinsics now supports lifetimes and const generics. Compress
+    and expand emulation raised debug build times about 10%.
+  why: >-
+    Rust projects that want portable SIMD on stable get more std::simd-compatible operations
+    and a safe path to raw intrinsics with little unsafe code.
+  background: >-
+    Function multi-versioning compiles a kernel for several CPU feature levels, such as SSE2,
+    AVX2 and AVX-512, and picks one at runtime, so one binary uses the best instructions available.
+    Rust's std::simd still requires nightly, which is why crates such as fearless_simd provide
+    the portable layer on stable.
+  event: fearless-simd-1-3-progress
+  sources:
+  - label: primary
+    url: https://linebender.org/blog/progress-since-fearless-simd-1-0/
+- title: >-
     OpenWrt cuts stable security support to the latest release only, citing a surge in real
     vulnerability reports
   section: Linux and kernel
@@ -327,6 +376,35 @@ stories:
   sources:
   - label: primary
     url: https://forum.openwrt.org/t/openwrt-changes-to-the-security-support-policy/256452
+- title: >-
+    Project Zero shows IP fragmentation can split one TCP connection's packets across two
+    CPU cores under RSS
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Fragmented TCP packets hash on IP addresses only, so mixing them with normal packets spreads
+    one connection over two NIC receive queues.
+  summary: >-
+    Jann Horn's 2026-12-18 post shows that NICs using Receive-Side Scaling hash IP-fragmented
+    TCP packets on source and destination addresses only, while unfragmented packets hash
+    on the full 4-tuple, so the two kinds land on different hardware queues and CPU cores.
+    Sending a fragmented duplicate SYN to sshd on a Linux 7.2.9 KASAN build with an added
+    delay produced a use-after-free in ip_options_build through the TCP race CVE-2026-98432.
+    Horn says this path, not only Multipath TCP, should count when rating such network stack
+    races.
+  why: >-
+    Kernel TCP races once thought reachable mainly through Multipath TCP can be driven remotely
+    on ordinary RSS NICs, which raises their patch priority.
+  background: >-
+    Receive-Side Scaling lets a NIC spread incoming packets over several hardware queues,
+    each with its own interrupt pinned to a CPU core, by hashing header fields so one flow
+    stays on one queue. IP fragments after the first carry no TCP header, so the NIC cannot
+    read port numbers and falls back to an address-only hash for the whole fragmented packet.
+    That breaks the usual guarantee that one connection is processed serially on one core.
+  event: project-zero-rss-ip-fragmentation-tcp-concurrency
+  sources:
+  - label: primary
+    url: https://projectzero.google/2026/12/linux-ip-concurrency.html
 - title: >-
     Istio tells users to adopt hybrid ML-KEM key exchange now and move off P-256 and X25519
     by January 2027
@@ -581,3 +659,33 @@ stories:
     url: https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959
   - label: discussion
     url: https://news.ycombinator.com/item?id=50951802
+- title: >-
+    chonk.cpp decodes a 95B Mistral 5 Nano model at 108 tok/s on one RTX 3090, drawing 369
+    HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    CUDA patches for llama.cpp keep hot MoE experts in VRAM and overlap PCIe expert fills
+    with compute, decoding 2.45x faster than stock.
+  summary: >-
+    The repo reports its NemoChonk-Nano-95B-A7B weights (49.7 GiB) decoding at 108.2 tok/s
+    on 4K prompts on a 24 GB RTX 3090 with 64 GB of host RAM, against 37.2 tok/s for stock
+    llama.cpp on the same machine, using an expert cache, router-ahead prefetch and MTP-2
+    speculative decoding. Eight concurrent requests cut PCIe traffic from 161.5 to 47.8 MiB
+    per token. The Show HN drew 369 points and 106 comments.
+  why: >-
+    Sparse MoE models far larger than VRAM become practical on one consumer GPU when expert
+    transfers are cached and overlapped with compute.
+  comments: >-
+    Commenters report 140 to 200 tok/s for Qwen4-35B-A3B on 12 to 24 GB cards with other runtimes,
+    and one says he cancelled paid OpenAI and Anthropic plans for local Qwen4. Others argue
+    break-even only works for batch workloads, since a $3,000 machine equals 30 months of
+    a $100 plan. One warns that the repo ships the author's own modified weights and advises
+    isolating the agent harness. A moderator noted some of the author's comments were removed
+    as generated text.
+  event: chonk-cpp-moe-expert-cache-3090
+  sources:
+  - label: primary
+    url: https://github.com/V3sr/chonk.cpp
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50956530
