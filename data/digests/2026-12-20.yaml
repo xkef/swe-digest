@@ -1,5 +1,5 @@
 date: '2026-12-20'
-updated: 2026-12-20T11:01Z
+updated: 2026-12-20T15:24Z
 stories:
 - title: >-
     OpenAI posts a preprint claiming a proof of the Birch and Swinnerton-Dyer rank conjecture
@@ -220,6 +220,65 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9I3
+- title: >-
+    AMD Venice reads 1.42 TB/s per socket, but its split IO dies add 17 to 18 ns of DRAM latency
+    in NPS1
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Chips and Cheese measures AMD Venice reading 1.42 TB/s per socket, while striping memory
+    across its two IO dies in NPS1 adds 17 to 18 ns.
+  summary: >-
+    Chips and Cheese measured the EPYC 9996 (Zen 6c) reading about 1.42 TB/s from one socket
+    of 16-channel MRDIMM-12800, 86% of theoretical and about 2.5 times Turin, while the 9686F
+    (Zen 6) tops out near 1.25 TB/s because its three CCD links per die run out before DRAM
+    does. Venice splits the IO die in two, so NPS1 striping sends about half of each die's
+    traffic across a die-to-die link and adds 17 to 18 ns over NPS2, which lifts SPEC CPU2026
+    scores by up to 7% integer and 14% floating point. Cross-CCD cache line transfers regress
+    to 180 to 265 ns from Turin's roughly 150 ns.
+  why: >-
+    On Venice hosts, keep AMD's NPS2 default for memory-bound work and expect costlier cross-CCD
+    sharing than on Turin.
+  background: >-
+    AMD EPYC chips are built from core complex dies (CCDs) that connect to a separate IO die
+    holding the memory controllers. NPS, or NUMA nodes per socket, sets whether the BIOS presents
+    memory as one interleaved pool (NPS1) or as several pools closer to particular cores (NPS2
+    and up), trading even bandwidth for lower local latency. Every EPYC generation from Rome
+    to Turin used a single IO die, so NPS1 had no die-to-die hop before Venice.
+  event: chipsandcheese-amd-venice-soc-analysis
+  sources:
+  - label: primary
+    url: https://chipsandcheese.com/p/amds-venice-soc-navigating-the-data
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50973175
+- title: Bernstein and Smaragdakis write a full linear scan register allocator in Datalog
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Max Bernstein and Yannis Smaragdakis encode liveness and a full linear scan register allocator
+    as Datalog rules, using a forall emulation.
+  summary: >-
+    The post encodes a program as per-instruction use, def and jump facts, recovers basic
+    blocks and the control-flow graph in Datalog, and computes liveness with four mutually
+    recursive rules before taking min and max to form intervals. The sequential linear scan
+    step is simulated by a reg_assignment relation per instruction, with empty registers holding
+    pseudo-variables and the spill victim chosen by a forall emulation that walks registers
+    in order. The authors list missing optimizations, such as skipping uninteresting instructions
+    and comparing victims on demand.
+  why: >-
+    It shows where declarative program analysis is concise, such as liveness, and what it
+    costs to express an inherently sequential compiler pass in Datalog.
+  background: >-
+    Linear scan register allocation, popularized by Poletto and Sarkar and later by Wimmer's
+    SSA variant, sorts variable live intervals and walks them once, spilling the interval
+    that ends last when registers run out. Datalog is a logic language of facts and recursive
+    rules evaluated to a fixpoint, widely used for static analysis tools such as Doop and
+    Soufflé-based analyzers. Plain Datalog lacks a direct universal quantifier over recursively
+    defined sets, so iterating to a best choice needs an ordering trick.
+  event: lsra-in-datalog-bernstein-smaragdakis
+  sources:
+  - label: primary
+    url: https://bernsteinbear.com/blog/lsra-datalog/
 - title: >-
     Lukas Schwab's case against paying Claude API rates draws 654 Hacker News points and 297
     comments
