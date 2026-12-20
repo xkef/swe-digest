@@ -1,5 +1,5 @@
 date: '2026-12-20'
-updated: 2026-12-20T17:53Z
+updated: 2026-12-20T20:41Z
 stories:
 - title: >-
     OpenAI posts a preprint claiming a proof of the Birch and Swinnerton-Dyer rank conjecture
@@ -75,6 +75,29 @@ stories:
   sources:
   - label: primary
     url: https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack
+- title: >-
+    Signed-out users could stream other people's Gemini chat titles through Google's Punctual
+    update service
+  section: Security
+  category: Security
+  blurb: >-
+    A signed-out browser could subscribe to Gemini's task update stream and receive chat titles
+    and IDs from other users' conversations.
+  summary: >-
+    Paul Koeck found that Gemini's per-user task notifications on Google's Punctual change-stream
+    service were marked public, so a watch that omitted the user ID returned title updates
+    across accounts with no cookies or token. Events carried a stable pseudonymous user ID,
+    chat and turn IDs and the generated chat title, not prompts or replies. Google marked
+    it fixed on 2026-11-19 and paid a $31,337 reward.
+  why: >-
+    Putting a user ID in a subscription path is not an access check, and fix tests should
+    confirm the owner still receives events.
+  event: gemini-punctual-chat-title-leak
+  sources:
+  - label: primary
+    url: https://paul.koeck.dev/writeups/gemini-chat-titles
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50980867
 - title: >-
     Google open-sources SpannerCG, a code graph MCP tool it says cuts coding agent tokens
     by up to 50%
@@ -189,6 +212,83 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50974454
 - title: >-
+    Tokio 1.55.0 stops enabling parking_lot through the full feature and adds cfg support
+    on select! branches
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Tokio 1.55.0 stops enabling parking_lot through the full feature, adds cfg on select!
+    branches and supports the wasm32-wasip3 target.
+  summary: >-
+    Tokio 1.55.0, released 2026-12-20, no longer enables parking_lot from the full feature,
+    and enabling it explicitly with parking_lot 0.13 raises the MSRV to 1.95. It adds #[cfg]
+    on select! branches, TcpListener::take_error, Interval::deadline, owned blocking RwLock
+    guards and wasm32-wasip3 support, and coalesces driver wakeups on the current_thread runtime.
+    Fixes cover lost Semaphore permits when close races an acquire, child reaping races, BufWriter
+    seek state and timer oversleeping.
+  why: >-
+    Crates that relied on full to pull in parking_lot now use std locks unless they opt in,
+    which can change lock performance.
+  event: tokio-1-55-0-release
+  sources:
+  - label: primary
+    url: https://github.com/tokio-rs/tokio/releases/tag/tokio-1.55.0
+- title: Linux 7.4 is released, opening the Linux 7.5 merge window
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Linus Torvalds tagged Linux 7.4 on 2026-12-20, opening the merge window for the Linux
+    7.5 changes queued in subsystem trees.
+  summary: >-
+    Linus Torvalds tagged v7.4 in the mainline Linux repository at 2026-12-20T20:38Z. The
+    tag marks the final 7.4 release and starts the merge window for 7.5.
+  why: >-
+    Distribution and node image kernels can now move to 7.4, and features queued for 7.5 start
+    landing in mainline.
+  background: >-
+    Linux follows a roughly nine-week cycle: a two-week merge window that takes new features
+    from subsystem maintainers, then weekly release candidates that only take fixes. The 7.4
+    cycle ran through rc7, which fixed a scheduler regression that slowed CPU-bound threaded
+    work on systems with small last-level caches. Subsystem trees for 7.5 have already queued
+    changes such as kbuild modpost speedups and driver_override defaults.
+  followup: >-
+    Linux 7.5-rc1 at the close of the merge window, about two weeks after 2026-12-20.
+  event: linux-7-4-release
+  sources:
+  - label: primary
+    url: https://github.com/torvalds/linux/releases/tag/v7.4
+  thread: f-0269
+- title: >-
+    macOS install -C clears the compressed flag on identical files, making HFS-compressed
+    files read as empty
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    On macOS, install -C copies file flags even when contents match, clearing UF_COMPRESSED
+    so a transparently compressed file reads as empty.
+  summary: >-
+    William Woodruff traced failing git HTTPS calls on Astral's macOS CI to install -C rewriting
+    /etc/ssl/cert.pem with byte-identical contents after macOS 26.7.3 shipped Apple's own
+    eMudhra fix. Apple's install always copies the source's BSD file flags onto the target,
+    which drops UF_COMPRESSED and leaves the data orphaned in the decmpfs xattr and resource
+    fork, so the file reads as 0 bytes. Astral now skips install when cmp shows the bundle
+    unchanged.
+  why: >-
+    Scripts that use install -C, chflags or fchflags on system files on macOS can silently
+    empty them and should skip the copy when contents already match.
+  background: >-
+    Since Mac OS X 10.6 in 2009, macOS can store files compressed at the filesystem level,
+    marking them with the UF_COMPRESSED flag and keeping the data in a com.apple.decmpfs xattr
+    or the resource fork. Reads decompress transparently only while the flag is set. macOS
+    also keeps a second CA bundle at /etc/ssl/cert.pem, used by curl, LibreSSL and git, that
+    updates only with OS releases.
+  event: macos-install-c-uf-compressed-bug
+  sources:
+  - label: primary
+    url: https://blog.yossarian.net/2026/12/20/a-17-year-old-macos-bug
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50979750
+- title: >-
     Awide partitions PolarDB's primary flush list and buffer map and replaces the WAL reservation
     spinlock with a 128-bit CAS
   section: Engineering posts
@@ -279,6 +379,34 @@ stories:
   sources:
   - label: primary
     url: https://bernsteinbear.com/blog/lsra-datalog/
+- title: >-
+    Specular finds 82 reproducible bugs in Debezium's core, Postgres and MySQL connectors
+    in 8 hours
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Jack Vanlightly's Specular run on Debezium found 82 reproducible CDC bugs in 8 hours,
+    50 of them new, including silent data loss paths.
+  summary: >-
+    Jack Vanlightly ran Specular on Debezium's core, embedded engine, PostgreSQL, MySQL and
+    Kafka storage modules and reported 82 reproduced bugs, 50 new after an audit against 3,320
+    issues and PRs. One inverted guard using && instead of || runs PostgreSQL snapshots under
+    READ COMMITTED whenever the replication slot already exists, and AsyncEmbeddedEngine retries
+    drop a polled batch while committing later offsets. Incremental snapshots of keyless tables
+    with a surrogate key keep only the last row of each 1,024-row chunk because rows share
+    a null map key.
+  why: >-
+    Teams running Debezium on Postgres with pre-provisioned slots or the embedded engine may
+    have torn snapshots or missing changes and should watch for upstream fixes.
+  background: >-
+    Debezium is a change data capture system that snapshots tables and then streams changes
+    from the database log, such as Postgres logical replication or the MySQL binlog. Specular
+    uses agents to derive TLA+ models from source code, model check them and write reproducers.
+    Earlier runs found bugs in Kafka consumer groups and Apache Iceberg core.
+  event: specular-debezium-bug-hunt
+  sources:
+  - label: primary
+    url: https://jack-vanlightly.com/blog/2026/12/20/what-i-found-running-specular-on-debezium
 - title: >-
     Lukas Schwab's case against paying Claude API rates draws 654 Hacker News points and 297
     comments
