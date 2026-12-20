@@ -1,0 +1,182 @@
+date: '2026-12-20'
+updated: 2026-12-20T06:47Z
+stories:
+- title: >-
+    OpenAI posts a preprint claiming a proof of the Birch and Swinnerton-Dyer rank conjecture
+    over the rationals
+  section: Top stories
+  category: AI
+  blurb: >-
+    OpenAI claims every elliptic curve over Q has rank equal to the order of vanishing of
+    its L-function at s=1, with no independent check yet.
+  summary: >-
+    OpenAI's math repository added a preprint dated 2026-12-19 stating that for every elliptic
+    curve E over Q, the rank of E(Q) equals the order of vanishing of L(E,s) at s=1. The paper
+    proves the two inequalities separately using companion OpenAI papers on symmetric powers
+    and Tate-Shafarevich groups, and it leaves the leading coefficient of the full conjecture
+    undetermined in general. The README points to a Lean guide for the scope of the formalization,
+    and no independent verification has been reported.
+  why: >-
+    It is the largest AI-produced claim yet on a Millennium Prize problem, and it stays unverified
+    until outside mathematicians or Lean checks confirm it.
+  background: >-
+    An elliptic curve over Q is a cubic curve y^2 = x^3 + ax + b with rational coefficients,
+    and Mordell's theorem says its rational points form a finitely generated group whose rank
+    counts the independent generators. The Birch and Swinnerton-Dyer conjecture, one of the
+    Clay Millennium Prize problems, predicts that this rank equals the order of the zero of
+    the curve's L-function at s=1, and a stronger form gives the leading Taylor coefficient.
+    Before this, the rank statement was known only for analytic rank 0 or 1, through the work
+    of Gross, Zagier and Kolyvagin. The preprint follows OpenAI's December claims on abc,
+    the extended Riemann hypothesis, Schanuel's conjecture and Beal's conjecture, of which
+    MIT's independent Lean checks so far accepted the extended Riemann hypothesis proof.
+  followup: Independent review of the proof and an audit of the Lean formalization's scope.
+  comments: >-
+    The Hacker News thread drew 195 points and 152 comments. William Stein writes that the
+    method differs from Gross-Zagier, Kolyvagin, Euler systems, Iwasawa theory and modularity,
+    and that it proves the rank statement without finiteness of Sha, then proves Sha finiteness
+    separately in wide generality. Another commenter notes the paper runs over 800 pages,
+    and several ask whether anyone can yet discuss the proof itself rather than the setup.
+  event: openai-bsd-rank-conjecture-preprint
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/tree/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-rank-conjecture-of-Birch-and-Swinnerton-Dyer-for-elliptic-curves-over-Q-December-19-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50972208
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50972351
+- title: >-
+    One GitHub account ran code in gemini-cli CI and in Vercel and Netlify preview builds
+    of seven projects
+  section: Security
+  category: Security
+  blurb: >-
+    Fork pull requests abused workflow_run jobs that ran fork code with secrets, and swapped
+    build commands in preview deployments to grab env vars.
+  summary: >-
+    StepSecurity reports that the account massimotest2028 opened 20 pull requests against
+    11 repositories on 2026-12-18 and 2026-12-19. In gemini-cli and genesis-world, workflow_run
+    jobs checked out the fork's code with secrets in the environment, so a changed npm script
+    and a malicious Python build backend encrypted GEMINI_API_KEY and private repository data
+    into files the workflows uploaded as public artifacts. In Supabase, Excalidraw, tRPC,
+    Material UI, Chakra UI, nodejs.org and Strapi docs, changed build commands read the build
+    environment, /proc and .npmrc and likely sent it encrypted to ntfy.sh.
+  why: >-
+    Any workflow_run job that checks out pull request code, and any preview platform that
+    lets a fork's vercel.json, netlify.toml or package script choose the build command, hands
+    secrets to outsiders.
+  background: >-
+    GitHub's workflow_run trigger starts a workflow in the base repository after another workflow
+    finishes, with access to the base repository's secrets, so it is often used to give fork
+    pull requests a privileged follow-up job. If that job checks out the pull request's head
+    commit and runs its scripts, the fork controls code that runs beside the secrets, the
+    same pattern as the older pull_request_target pwn request. GitHub began blocking pull_request_target
+    by default in public repositories on 2026-12-02, but that block does not cover workflow_run.
+  event: massimotest2028-fork-pr-ci-secret-theft
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack
+- title: >-
+    Google open-sources SpannerCG, a code graph MCP tool it says cuts coding agent tokens
+    by up to 50%
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    SpannerCG indexes symbols, call paths and cross-repo dependencies into Spanner so agents
+    query a graph instead of grepping and reading files.
+  summary: >-
+    Google released SpannerCG, an open-source indexer and MCP tool that builds code graphs
+    of repositories in a customer's Spanner instance, optionally using SCIP files for compiler-verified
+    references, and syncs them from CI. Plugins connect it to Claude Code, Codex and Antigravity.
+    Google's internal A/B tests on open-source repositories found up to 50% fewer tokens and
+    up to 65% fewer tool calls, with savings varying by codebase, language, reasoning effort
+    and harness.
+  why: >-
+    Teams paying for agent exploration can index once in CI and share precise caller chains
+    and blast-radius queries across every developer's agent, though the savings figures are
+    Google's own upper bounds.
+  background: >-
+    SCIP is a language-agnostic index format for code intelligence that records symbol definitions
+    and references as emitted by compiler-aware indexers. Coding agents usually find code
+    with grep, find and full-file reads, and every file they load stays in context and is
+    re-sent on later turns.
+  event: google-spannercg-code-graph-mcp
+  sources:
+  - label: primary
+    url: https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50967147
+- title: >-
+    mise 2026.12.14 fetches per-host credentials for private mirrors from a command or git
+    credential helper
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    A global http.credentials setting replaces ~/.netrc for tool mirrors and passes Basic
+    logins to uv so private PyPI indexes stop returning 401.
+  summary: >-
+    The new http.credentials setting runs a command or git credential fill per host, sends
+    the result as a bearer or Basic login, never writes it to disk and withholds it on HTTPS
+    to HTTP redirects. Project mise.toml files cannot set it. Experimental upgrade pull request
+    groups can now match one tool twice, exclude named GitHub Actions or Docker images, select
+    cargo crates by source URL, and cargo bump groups refresh in-range crates in Cargo.lock.
+  why: >-
+    Teams behind Artifactory or Nexus mirrors can keep tokens in a keychain helper instead
+    of a plaintext netrc and use mise lock against private PyPI indexes.
+  event: mise-2026-12-14-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.14
+- title: >-
+    SSHush, an open-source macOS SSH agent, shows which process and repo want a key and asks
+    once per session
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Each signing request shows the caller's process chain, server and repo, and Claude Code,
+    Codex and Cursor Agent can be made to ask every time.
+  summary: >-
+    SSHush is an MIT-licensed SSH agent for Apple silicon Macs on macOS 26 that prompts with
+    Touch ID before a key signs, showing the process chain with code signers, the server checked
+    against its pinned host key, and the repository. Approvals can be scoped to a terminal
+    session, an app or one repository, requests from VMs and containers always ask, and keys
+    can live in the Secure Enclave or on a YubiKey PIV slot. It is an unaudited early preview
+    built from source, and it also sets up SSH commit signing.
+  why: >-
+    Engineers who let coding agents push over SSH get a way to tell an agent's or install
+    script's signing request from their own without approving every signature.
+  event: sshush-policy-aware-ssh-agent
+  sources:
+  - label: primary
+    url: https://sshu.sh/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50970919
+- title: >-
+    Lukas Schwab's case against paying Claude API rates draws 654 Hacker News points and 297
+    comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Using Artificial Analysis cost per task, he finds only Claude Fable 5.2 on the price and
+    capability frontier, and commenters share spend data.
+  summary: >-
+    Schwab plots the Artificial Analysis Intelligence Index against cost per task on a linear
+    scale and finds every Anthropic model except Fable 5.2 beaten on both cost and score.
+    He notes Fable and GPT-6.3 Astra have the same per-token prices, so Claude's higher token
+    use per task drives the gap, with Fable scoring slightly higher at 4.3 times Astra's cost.
+    The thread reached 654 points and 297 comments within about seven hours.
+  why: >-
+    Teams choosing a model for agent workloads should compare cost per completed task, not
+    per-token price, and test on their own tasks.
+  comments: >-
+    Commenters report $200 subscriptions yielding $1,000 to $8,000 a month of Opus usage at
+    API prices, and one engineering lead describes routing work across open-weight and cheaper
+    frontier models while measuring per-domain fit before the subscription gap closes. Others
+    object that cost per task on benchmark questions misses multi-turn work and compaction,
+    that Artificial Analysis has commercial incentives, and debate whether Anthropic's reported
+    inference margins mean subscriptions are subsidized.
+  event: dont-pay-claude-api-rates-hn
+  sources:
+  - label: primary
+    url: https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50971112
