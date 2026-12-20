@@ -1,5 +1,5 @@
 date: '2026-12-20'
-updated: 2026-12-20T06:47Z
+updated: 2026-12-20T11:01Z
 stories:
 - title: >-
     OpenAI posts a preprint claiming a proof of the Birch and Swinnerton-Dyer rank conjecture
@@ -150,6 +150,76 @@ stories:
     url: https://sshu.sh/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50970919
+- title: >-
+    TypeScript 7.1 adds Content Mappers, letting tsc type-check imports of .sql, .vue, .css
+    and other files through plugins
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Go-based TypeScript compiler now calls external JSON-RPC plugins to turn non-TS files
+    into typed virtual modules, and ships a new public API.
+  summary: >-
+    Microsoft released TypeScript 7.1 on 2026-12-17 with content mappers, a new compiler API
+    split into typescript/sync, typescript/async, typescript/fs and typescript/ast entry points,
+    import attributes in ambient module declarations, source phase imports, a stable es2026
+    target and an experimental WebAssembly package. A content mapper is an external executable
+    registered in tsconfig.json that tsc and the editor talk to over JSON-RPC on stdio. It
+    returns a virtual TypeScript module, diagnostics and span mappings for the imported file,
+    and tsc only runs it with --runExternalCode.
+  why: >-
+    Codegen watchers and wrapper checkers such as vue-tsc, typed-css-modules or graphql-codegen
+    can give way to a mapper that stock tsc and the built-in language server load directly.
+  background: >-
+    TypeScript 7 is the port of the compiler from TypeScript to Go, which broke the in-memory
+    monkey-patching that tools like vue-tsc and svelte-check relied on to check non-TS files.
+    Before content mappers, tsc understood only TypeScript, JavaScript and JSON, so other
+    formats needed generated .d.ts files on disk or a wrapper CLI and a separate language
+    server such as Volar. Content mappers only cover type checking and editor features. Runtime
+    loading of the same files still needs a bundler plugin or a Node loader.
+  comments: >-
+    Colin McDonnell's essay on content mappers drew 162 Hacker News points and 32 comments.
+    He lists early mappers for SQL (his own Reylo, which checks queries against a dev database),
+    CSS Modules, GraphQL via gql.tada, Protocol Buffers, TOML, YAML and .env files.
+  event: typescript-7-1-release
+  sources:
+  - label: primary
+    url: https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#content-mappers
+  - label: discussion
+    url: https://colinhacks.com/essays/typescript-content-mappers
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50974454
+- title: >-
+    Awide partitions PolarDB's primary flush list and buffer map and replaces the WAL reservation
+    spinlock with a 128-bit CAS
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Awide splits PolarDB's dirty-buffer flush list into 64 partitions and claims WAL and queue
+    space with one atomic compare-and-swap.
+  summary: >-
+    Awide Labs splits the PolarDB primary's single flush list into 64 partitions tracked by
+    a min-heap, raises buffer mapping partitions from 128 to 4096 and LogIndex hash locks
+    from 32 to 1024, and separates the XLog queue's read and write positions onto different
+    cache lines. It removes the spinlock on WAL reservation by packing the WAL position, queue
+    position and previous record size into one 128-bit compare-and-swap, and moves the wait
+    for queue space outside the WAL insertion locks. The post admits two open costs: unpadded
+    flush-list partition spinlocks can still share cache lines, and every parallel flush worker
+    takes all 64 partition locks to compute the consistent LSN each cycle.
+  why: >-
+    It shows a worked order for de-contending a Postgres write path: partition, check cache-line
+    sharing, shrink the critical section, then replace the lock with an atomic.
+  background: >-
+    PolarDB is a PostgreSQL fork in which the primary and its read replicas share one storage
+    volume, so replicas replay WAL into memory instead of writing their own copy of the data.
+    LogIndex is its in-memory index of which WAL records touch which pages, and replicas use
+    it to replay a page only when they read it. Parts I and II of Awide's series covered that
+    lazy replay on replicas and the removal of spinlocks from the replica read path. The consistent
+    LSN is the oldest LSN not yet flushed to shared storage, and it bounds how far replicas
+    and checkpoints can advance.
+  event: awide-polar-logindex-part-3-write-path
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9I3
 - title: >-
     Lukas Schwab's case against paying Claude API rates draws 654 Hacker News points and 297
     comments
