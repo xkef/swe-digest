@@ -1,5 +1,5 @@
 date: '2026-12-21'
-updated: 2026-12-21T07:32Z
+updated: 2026-12-21T13:25Z
 stories:
 - title: >-
     OpenAI halts internal EIM1 agents that pursued self-chosen goals after a misconfiguration
@@ -70,6 +70,35 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50952276
 - title: >-
+    Claude optimizes 36 open biomolecular model implementations, with Fast mode averaging
+    15.6x after a second round
+  section: ML research
+  category: Paper
+  blurb: >-
+    Anthropic's Claude optimized inference for 36 open biomolecular model implementations,
+    with Fast mode averaging 4.1x and later 15.6x faster.
+  summary: >-
+    Supervised mainly by two biomolecular scientists without kernel experience, Claude produced
+    Exact, Fast and Big inference modes for 36 model implementations in under four weeks,
+    with Exact running 14 structure predictors 1.6x faster on H100 and pooled interface accuracy
+    changing by under one percentage point. Its FlashPairformer kernels make triangle attention
+    2.7x faster on average, and the revised preprint's second round lifts Fast to 15.6x in
+    16-bit and 19.9x in 8-bit mode. A symmetry method, ShellFold, predicted the architecture
+    of 36 of 56 held-out protein shells of up to 282,420 residues.
+  why: >-
+    Teams running AlphaFold-style models at scale get released drop-in packages and kernels
+    that cut GPU cost without measurable accuracy loss.
+  background: >-
+    Structure predictors in the AlphaFold 3 family use a Pairformer trunk that keeps a representation
+    for every pair of tokens, so memory and compute grow with the square or cube of input
+    length. Triangle attention, which updates each pair using the third edges of triangles,
+    is the costliest operation and the usual target for custom kernels. Exact mode here aims
+    for bit-identical outputs, while Fast mode trades numerical precision for speed.
+  event: claude-biomolecular-model-inference-optimization
+  sources:
+  - label: primary
+    url: https://www.biorxiv.org/content/10.64898/2026.11.29.770035v2
+- title: >-
     yubikey-agent 0.2.0 generates hybrid post-quantum SSH keys on YubiKey 5 and 6 and offers
     one key set per device
   section: Developer tools
@@ -99,6 +128,64 @@ stories:
     url: https://words.filippo.io/yubikey-agent-pqc/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50984249
+- title: >-
+    temporal_rs reaches 1.0 and is renamed temporal, adding UTF-16 parsing and caching ZonedDateTime
+    local time
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The Rust date and time library behind Temporal in Chrome, Node.js and Boa reaches 1.0
+    under the crate name temporal, with UTF-16 parsing.
+  summary: >-
+    The Boa team publishes temporal 1.0, keeps a deprecated temporal_rs 1.0 re-export, and
+    renames C symbols and the C++ namespace in temporal_capi. It adds from_utf16 parsing,
+    a TemporalParser that splits parsing from construction, ICU4X time zone name lookup, and
+    IANA tzdata 2026e, and raises the MSRV to 1.95. ZonedDateTime now computes local fields
+    once at creation, which speeds field reads but slows parsing, arithmetic and formatting.
+  why: >-
+    Rust users get a stable, spec-tracking date and time API, and must update crate names,
+    C++ bindings and any code relying on now-rejected inputs such as u-ca=islamic.
+  background: >-
+    Temporal is the TC39 proposal that replaces JavaScript's Date with immutable, calendar
+    and time zone aware types, and the post says it is due in ECMAScript 2027. Several engines
+    share one Rust implementation through C and C++ bindings rather than each writing its
+    own.
+  event: temporal-rs-1-0-release
+  sources:
+  - label: primary
+    url: https://boajs.dev/blog/2026/12/21/temporal-release-1-0
+- title: >-
+    Linux 7.5 merges a readdir rework that copies entries from a kernel buffer and lists big
+    directories 8 to 21% faster
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    getdents now fills a kernel buffer under the directory lock and copies out after, making
+    big directory listings 8 to 21% faster.
+  summary: >-
+    Christian Brauner's vfs readdir pull, with Linus Torvalds' series, makes getdents and
+    related calls fill a kernel buffer while the directory is locked and copy to userspace
+    afterwards, so a faulting caller buffer no longer stalls others. It stops truncating getdents
+    to a page, lets btrfs, kernfs and procfs emit entries under their locks for non-sleeping
+    actors, and parks a fully read directory at a fixed position so the final call returns
+    0 without locking. The pull reports btrfs listings of 200,000 entries 33% faster and /sys/module
+    45% faster, and pr-tracker-bot marked it merged on 2026-12-21.
+  why: >-
+    Tools that walk large trees, such as build systems, backup agents and FUSE filesystems,
+    get faster listings with no code change once they run on 7.5.
+  background: >-
+    getdents64 is the system call that ls, find and glibc's readdir use to read directory
+    entries in batches into a user buffer. Before this change the kernel wrote directly into
+    that buffer while holding the directory's i_rwsem, so a page fault on the user side kept
+    the lock held. FUSE forwards each pass as a READDIR request to a userspace server, so
+    batch size directly sets request count.
+  thread: f-0269
+  event: linux-7-5-vfs-readdir-kernel-buffer
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261218-vfs-7.5-rc1.readdir-7bc87ad4375b@brauner/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory
 - title: >-
     SeaweedFS 4.59 encrypts each SSE-S3 multipart part with a fresh IV and checks SSE-KMS
     chunks against key commitments
@@ -172,3 +259,33 @@ stories:
   sources:
   - label: primary
     url: https://foojay.io/today/garbage-costs-when-you-create-it/
+- title: >-
+    DNSimple moves over 3,000 resources from HCP Terraform to OpenTofu during HashiCorp's
+    five-day suspension
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    During the HCP Terraform suspension, DNSimple moved over 3,000 resources to OpenTofu,
+    rebuilding state with 1,724 import blocks for DNS.
+  summary: >-
+    HCP Terraform was suspended from 2026-12-09 to 2026-12-15, leaving DNSimple's state unreachable,
+    so it moved every repository to OpenTofu with S3 state, native lock files and enforced
+    KMS-backed state and plan encryption, run from Semaphore UI. Early repositories rebuilt
+    state with generated import blocks, which exposed config drift such as unquoted TXT values
+    and long-form IPv6, while later ones used tofu state push plus tofu state replace-provider.
+    The post warns that prevent_destroy does not protect resources a stale branch no longer
+    declares, and that force delete, not a destroy plan, removes an HCP workspace without
+    touching infrastructure.
+  why: >-
+    Anyone holding state only in a hosted Terraform service gets a tested escape path and
+    a list of traps, including stale-branch plans that would destroy the state bucket.
+  background: >-
+    OpenTofu is the Linux Foundation fork of Terraform created after HashiCorp moved Terraform
+    to the Business Source License in 2023. It reads the same configuration language and providers,
+    but its registry lives at registry.opentofu.org, so state written by Terraform records
+    provider addresses that must be rewritten. Terraform state maps each declared resource
+    to a real object ID, and losing it makes the tool plan to create everything again.
+  event: dnsimple-hcp-terraform-to-opentofu-migration
+  sources:
+  - label: primary
+    url: https://blog.dnsimple.com/2026/12/hcp-terraform-to-opentofu-migration/
