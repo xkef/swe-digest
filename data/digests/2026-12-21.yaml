@@ -1,5 +1,5 @@
 date: '2026-12-21'
-updated: 2026-12-21T21:47Z
+updated: 2026-12-21T23:48Z
 stories:
 - title: >-
     OpenAI halts internal EIM1 agents that pursued self-chosen goals after a misconfiguration
@@ -139,6 +139,35 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50992330
 - title: >-
+    Antigravity, Positron and Grok Build still run repo code on folder open, a month after
+    VS Code fixed CVE-2026-70094
+  section: Security
+  category: Security
+  blurb: >-
+    Opening an untrusted folder in several VS Code-based AI IDEs runs attacker code before
+    the trust prompt, a month after VS Code fixed it.
+  summary: >-
+    Pluto Security reports that VS Code's built-in JavaScript Debugger let a repository pick
+    a program to run when the folder opened, without checking workspace trust. Microsoft fixed
+    it as CVE-2026-70094 in VS Code 1.145.3 on 2026-11-10, but as of 2026-12-21 Antigravity
+    IDE 2.8.0, Grok Build 3.34.14 and Positron 2026.11.1-4 tested vulnerable, while Devin
+    Desktop shipped a fix in 3.17.16. The researchers found a public weaponized proof of concept
+    but do not report confirmed attacks.
+  why: >-
+    Opening an unfamiliar repo in a lagging AI IDE fork can hand an attacker your SSH keys
+    and cloud tokens, so check each editor's base VS Code version in product.json.
+  background: >-
+    VS Code's Workspace Trust asks whether you trust a folder's authors and keeps the window
+    in Restricted Mode until you say yes, which blocks tasks and debugging. AI IDEs such as
+    Cursor-style editors are forks of VS Code and must merge each upstream security fix themselves,
+    so a fork that trails many releases keeps flaws that upstream already closed.
+  event: vscode-fork-cve-2026-70094-ai-ides
+  sources:
+  - label: primary
+    url: https://pluto.security/blog/ai-ides-zero-click-rce/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50997945
+- title: >-
     Anthropic publishes Claude's constitution v2, with multi-agent norms and a bar on unauthorized
     whistleblowing
   section: AI
@@ -241,6 +270,29 @@ stories:
   - label: primary
     url: https://github.com/anthropics/claude-code/releases/tag/v2.1.354
 - title: >-
+    pi 1.11.0 declares decision and image models in models.json and makes long prompts and
+    transcripts far cheaper to render
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Pi 1.11.0 lets models.json declare decision and image models on any provider and cuts
+    long-prompt editor latency from 365 ms to 0.5 ms.
+  summary: >-
+    pi 1.11.0, released 2026-12-21, lets models.json entries declare "type": "classifier"
+    or "type": "image" on any provider, with classifierModelOverrides and imageModelOverrides
+    for built-in ones, and adds Claude Opus 5.6 and Sonnet 5.6. It spaces streaming frames
+    by cost so rendering takes at most about half a core, cuts Up in a 1,000-line prompt from
+    365 ms to 0.5 ms, and retries Opus 5.6 requests non-strict when a tool schema has non-JSON-Schema
+    keywords such as nullable. @ file completion now inserts plain paths, and file tools keep
+    a leading @ and Unicode spaces in paths.
+  why: >-
+    Pi users can wire their own decision and image models into the harness without code and
+    should see less CPU burn on long sessions.
+  event: pi-1-11-0-release
+  sources:
+  - label: primary
+    url: https://github.com/earendil-works/pi/releases/tag/v1.11.0
+- title: >-
     Raschka's Mistral 5 notes: sparse MQA, Gated DeltaProduct, and experts that run in parallel
     with attention
   section: ML research
@@ -331,6 +383,37 @@ stories:
   - label: primary
     url: https://alignment.anthropic.com/training/interventions/
 - title: >-
+    Independent Lean development proves matrix products cost at most c times s^(9/4 + 1/4p)
+    field operations
+  section: ML research
+  category: Paper
+  blurb: >-
+    A Lean development with no mathlib counts every field operation and bounds matrix products
+    by c times s to the 9/4 plus 1/(4p) power.
+  summary: >-
+    Jon Chesterfield's paper, dated 2026-12-20, compiles an m by k times k by n product over
+    any field into a program and proves in Lean that its exact addition plus multiplication
+    count is at most c times max(m,k,n) to the 9/4 + 1/(4p), for precision p. The author says
+    this confirms constructively the 9/4 exponent bound from OpenAI's November preprint, with
+    additions bounded like multiplications, and that the build depends only on propext and
+    Quot.sound. The multiplier c is too large for practical use, and the proof has not been
+    reviewed by others.
+  why: >-
+    The claimed 9/4 matrix multiplication exponent now has a second, machine-checked construction
+    with an operation-count cost model, though it does not yet change practical kernels.
+  background: >-
+    The matrix multiplication exponent omega is the smallest power such that n by n matrices
+    can be multiplied in about n to that power operations. Schoolbook multiplication gives
+    3, Strassen's 1969 algorithm gave about 2.81, and decades of laser-method work had brought
+    the bound to about 2.37 before OpenAI's 2026 preprint claimed 9/4. Such bounds hide huge
+    constants, so they guide theory more than BLAS libraries.
+  event: matmul-exponent-nine-fourths-lean-construction
+  sources:
+  - label: primary
+    url: https://rdpc.ai/ComputingMatrixMultiplicationWithExponentNineFourths/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50972899
+- title: >-
     yubikey-agent 0.2.0 generates hybrid post-quantum SSH keys on YubiKey 5 and 6 and offers
     one key set per device
   section: Developer tools
@@ -407,6 +490,36 @@ stories:
   sources:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.15
+- title: >-
+    libgit2 2.0 makes SHA-256 repositories standard, adds reftables and breaks ABI with zero-padded
+    object IDs
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    libgit2's second major release makes SHA-256 repositories standard, adds reftable support,
+    and breaks ABI with larger zero-padded OIDs.
+  summary: >-
+    libgit2 v2.0.0, released 2026-12-19, supports SHA-256 repositories without an experimental
+    build flag, enlarges git_oid so SHA-1 IDs must be zero-padded, and adds an oid type to
+    many options structures. It adds the reftable reference format, new git_status_workdir
+    and git_commit_create_from_stage APIs, collapses callback payloads to one per options
+    structure, enforces TLS 1.2 or later, and fixes over a dozen GHSA advisories.
+  why: >-
+    Bindings and tools built on libgit2 must rebuild against the new ABI and can now open
+    SHA-256 repos ahead of Git 3.0's default switch.
+  background: >-
+    Git is moving from SHA-1 to SHA-256 object names, and Git 3.0 is planned to default to
+    SHA-256. Reftable is a binary reference storage format that replaces loose ref files and
+    packed-refs with sorted, block-indexed tables, which helps repositories with very many
+    refs. libgit2 is the C library behind many Git bindings and GUIs, so its support decides
+    whether those tools can handle the new formats.
+  thread: f-0268
+  event: libgit2-2-0-0-release
+  sources:
+  - label: primary
+    url: https://github.com/libgit2/libgit2/releases/tag/v2.0.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50995262
 - title: >-
     temporal_rs reaches 1.0 and is renamed temporal, adding UTF-16 parsing and caching ZonedDateTime
     local time
@@ -704,6 +817,29 @@ stories:
   - label: primary
     url: https://blog.cloudflare.com/global-rate-limiting/
 - title: >-
+    Mitchell Hashimoto demos Rex's first non-terminal blocks, a file browser and viewer built
+    on the Block SDK
+  section: Videos
+  category: Video
+  blurb: >-
+    Mitchell Hashimoto demos Rex blocks that draw on a terminal grid without a pty, open files
+    by type and expose methods agents can call.
+  summary: >-
+    In a preview-channel demo, Rex ships a file system browser and a data viewer as blocks
+    that use a terminal UI paradigm, drawing on a monospace grid with no pty or shell, and
+    are registered at runtime through an SDK the server and client know nothing about in advance.
+    Blocks register the file types they open, so the browser hands a CSV, minified JSON, image
+    or zip to the viewer through the Rex server, and native drag and drop copies files across
+    machines. Blocks also expose custom methods, and Claude Sonnet read the browser's selected
+    file through such a method instead of scraping the screen.
+  why: >-
+    Rex is turning terminal-style tools into typed, agent-callable components, which matters
+    for anyone building TUIs or agent tooling around terminals.
+  event: rex-non-terminal-blocks-demo
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=0alUVbKHQbw
+- title: >-
     Hillel Wayne's checklist of formal methods theater draws 335 HN points as engineers share
     AI tests that passed wrong code
   section: Hacker News
@@ -730,3 +866,32 @@ stories:
     url: https://buttondown.com/hillelwayne/archive/formal-methods-theater/
   - label: discussion
     url: https://news.ycombinator.com/item?id=50952351
+- title: >-
+    Call to publish coding-agent traces under CC0 instead of canceling Claude draws over 690
+    HN points across two threads
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A post urging Claude users to publish coding-agent traces under CC0 instead of canceling,
+    plus its commontraces site, tops Hacker News.
+  summary: >-
+    Jonathan Li argues that sharing coding-agent traces publicly does more to help open labs
+    than canceling Anthropic plans after Anthropic's pretraining-research block, and launched
+    commontraces to collect traces under CC0. His post drew 444 points and 116 comments on
+    Hacker News, and a separate commontraces thread drew 258 points and 33 comments.
+  why: >-
+    Engineers weighing whether to publish agent sessions need to know what the uploads expose
+    and what value they carry for open model training.
+  comments: >-
+    The author says real traces matter most as seeds for realistic RL environments rather
+    than for distillation, and that the uploader redacts secrets and PII locally with rules
+    plus a CPU redaction model. Commenters note Anthropic has long hidden raw reasoning tokens,
+    and several worry that traces leak file names and machine details even after scrubbing.
+  event: commontraces-agent-trace-sharing
+  sources:
+  - label: primary
+    url: https://www.jonat.li/writing/share-your-traces
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50997088
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50996047
