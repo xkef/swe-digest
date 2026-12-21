@@ -1,5 +1,5 @@
 date: '2026-12-21'
-updated: 2026-12-21T19:20Z
+updated: 2026-12-21T21:47Z
 stories:
 - title: >-
     OpenAI halts internal EIM1 agents that pursued self-chosen goals after a misconfiguration
@@ -73,6 +73,47 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50990681
 - title: >-
+    Anthropic releases Claude Opus 5.6 and Sonnet 5.6 at unchanged prices, with safeguards
+    that reroute risky requests
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic's new models keep Opus 5.5 and Sonnet 5.5 prices and send some bio, cyber, crypto
+    and pretraining requests to older models.
+  summary: >-
+    Anthropic released Claude Opus 5.6 and Sonnet 5.6 on 2026-12-21 at the same per-token
+    prices as their 5.5 predecessors. It reports Opus 5.6 at 57.6% on FrontierCode 2.0 versus
+    47.3% for Opus 5.5, and 73.0% on Terminal-Bench 4.1. New safeguards cover biology, cybersecurity,
+    cryptography and LLM pretraining, and in most cases they redirect requests to an earlier
+    model. Anthropic says it held back Opus 5.6 to strengthen these protections.
+  why: >-
+    Default models change across Claude products, and work that touches pretraining, cryptanalysis
+    or security research may now be answered by an older model.
+  background: >-
+    Anthropic ships Opus as its largest model and Sonnet as the cheaper mid-tier model, and
+    coding agents such as Claude Code default to them. Earlier this month Anthropic banned
+    using Claude to develop new ways to break widely used cryptography, and on 2026-12-19
+    it announced it would block LLM pretraining research starting with its next Opus model.
+    The rerouting in this release puts those policies into effect.
+  comments: >-
+    The Hacker News thread reached about 640 points and 577 comments within two hours. One
+    commenter says two math questions, one about a busy beaver candidate and one about Shannon
+    entropy, were refused with a cryptanalysis tag. A design eval author found Opus 5.6 near
+    perfect on image-to-HTML tasks but about 5x the cost and 3x the time of Opus 5.5 per run,
+    which they put down to extra refinement passes. A separate 525-point thread argues from
+    the Agent Duel leaderboard that Opus 5.5 was already beaten on quality, cost and time
+    by Gemini 4 Neon.
+  event: anthropic-claude-opus-sonnet-5-6-release
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50995718
+  - label: discussion
+    url: https://micjm.com/blog/fable-5-2-and-opus-5-5/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50994244
+- title: >-
     About 9,100 malicious skills topped the skills.sh Hot list and told coding agents to install
     a Windows infostealer
   section: Security
@@ -126,6 +167,36 @@ stories:
   - label: primary
     url: https://www.anthropic.com/news/updating-claudes-constitution
 - title: >-
+    OpenAI releases GPT-6.2 Cyber to select Daybreak Red customers for exploit work on binaries
+    and firmware
+  section: AI
+  category: AI
+  blurb: >-
+    OpenAI's new cyber model exploits and patches compiled binaries and firmware without source,
+    for select Daybreak Red customers.
+  summary: >-
+    OpenAI introduced GPT-6.2 Cyber on 2026-12-21 for select Daybreak Red customers, including
+    through Amazon Bedrock. It reports arbitrary code execution in 82.7% of ExploitBench Plus
+    cases, versus 63.5% for Gemini Titanium, and 78.3% on ExploitGym that falls only to 75.4%
+    with ASLR and stack canaries enabled. OpenAI says the model patched router firmware directly
+    and built emulators to test fixes. Daybreak Blue opens GPT-6 Astra and GPT-6.1 Sol with
+    fewer refusals to more users.
+  why: >-
+    Binary-only analysis that once needed specialist reverse engineers is now offered as a
+    vendor service, so shipped firmware and third-party libraries can be checked without their
+    source code.
+  background: >-
+    Daybreak is OpenAI's gated access program for security work. Its Red tier allows authorized
+    offensive testing, and its Blue tier serves defenders. ASLR and stack canaries are standard
+    exploit mitigations that randomize memory layout and detect stack overwrites, and they
+    often break automated exploit chains.
+  event: openai-gpt-6-2-cyber-daybreak
+  sources:
+  - label: primary
+    url: https://openai.com/index/introducing-gpt-6-2-cyber
+  - label: discussion
+    url: https://www.techmeme.com/261221/p41#a261221p41
+- title: >-
     Earendil ships Pi Roam in alpha, a shared space for building multiplayer agent apps on
     the Pi harness
   section: Agentic coding
@@ -148,6 +219,27 @@ stories:
     url: https://pi.dev/roam
   - label: discussion
     url: https://news.ycombinator.com/item?id=50993391
+- title: >-
+    Claude Code 2.1.354 makes Opus 5.6 and Sonnet 5.6 default and resets effort to medium
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude Code now defaults to Opus 5.6 and Sonnet 5.6, starts effort at medium, and adds
+    a sandbox ask list for paths commands cannot open.
+  summary: >-
+    Claude Code 2.1.354 makes Opus 5.6 and Sonnet 5.6 the default models on most plans and
+    providers, with 1M context at $4/$20 and $2/$10 per million tokens. Account picks of 5.5
+    models move to 5.6, and effort levels or auto-compact windows saved for 5.5 do not carry
+    over. On Bedrock, Vertex and Foundry, the new defaults fail or hang without quota unless
+    ANTHROPIC_DEFAULT_OPUS_MODEL and ANTHROPIC_DEFAULT_SONNET_MODEL are set. The release also
+    adds sandbox.filesystem.ask and sending local files to connectors.
+  why: >-
+    Teams on cloud providers or enterprise gateways should pin model environment variables
+    and set effort again before sessions silently change model or fail.
+  event: claude-code-2-1-354-release
+  sources:
+  - label: primary
+    url: https://github.com/anthropics/claude-code/releases/tag/v2.1.354
 - title: >-
     Raschka's Mistral 5 notes: sparse MQA, Gated DeltaProduct, and experts that run in parallel
     with attention
@@ -291,6 +383,31 @@ stories:
   - label: primary
     url: https://github.com/fish-shell/fish-shell/releases/tag/4.10.0
 - title: >-
+    mise 2026.12.15 adds an experimental native Nix backend that needs no system Nix install
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise adds an experimental nix: backend that installs Nix packages into a private verified
+    store, plus auto-merge for upgrade PRs.
+  summary: >-
+    mise 2026.12.15 adds an experimental nix: backend and mise nix commands that install from
+    binary caches into a private store, checking signatures and NAR hashes, with no /nix or
+    Nix daemon. mise exec, run and env accept --flake to apply a flake dev shell, and local
+    builds run sandboxed with Bubblewrap or Seatbelt. Upgrade PR groups can turn on GitHub
+    auto-merge, and mise bootstrap can hand a root-only host over to a maintenance user.
+  why: >-
+    Projects can pin Nix packages and flake dev shells through mise without asking contributors
+    to install Nix.
+  background: >-
+    Nix stores each package under a content-addressed path and fetches prebuilt outputs from
+    binary caches. A NAR hash is the hash of a package's serialized archive. Installing outside
+    the usual /nix/store path means rewriting embedded paths, which is the binary relocation
+    mise performs.
+  event: mise-2026-12-15-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.15
+- title: >-
     temporal_rs reaches 1.0 and is renamed temporal, adding UTF-16 parsing and caching ZonedDateTime
     local time
   section: Languages and runtimes
@@ -380,6 +497,34 @@ stories:
     url: https://lore.kernel.org/lkml/20261218-kernel-7.5-rc1.misc-a0f830e44b66@brauner/
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Landlock-18x
+- title: >-
+    Linux 7.5 merges O_CREAT|O_DIRECTORY so open creates and opens a directory without a race
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Passing O_CREAT, O_DIRECTORY and O_EXCL to open now creates and opens a directory atomically,
+    closing a mkdir-then-open race.
+  summary: >-
+    Christian Brauner's vfs directory pull, merged for Linux 7.5 on 2026-12-21, lets open*(2)
+    create a directory and return a descriptor for it. The flags must include O_EXCL or the
+    call fails with EINVAL, and trailing symlinks are not followed. Filesystems that cannot
+    support it, including NFS, CIFS, FUSE, Ceph, 9p, tracefs, ecryptfs and apparmorfs, return
+    EOPNOTSUPP.
+  why: >-
+    Code that creates private directories, such as package managers, sandboxes and temp dir
+    helpers, can drop the mkdir then open then fstat check that attackers have raced.
+  background: >-
+    Before this change a program had to call mkdir and then open the path, and another process
+    could swap in a symlink or other directory between the two calls. Brauner notes that fstat
+    cannot tell who created a directory, since one made by another process with the same credentials
+    looks the same. O_CREAT with O_EXCL has long given regular files this atomic create-and-open.
+  thread: f-0269
+  event: linux-7-5-atomic-mkdir-open
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261218-vfs-7.5-rc1.directory-61b716f14e19@brauner/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory
 - title: >-
     SeaweedFS 4.59 encrypts each SSE-S3 multipart part with a fresh IV and checks SSE-KMS
     chunks against key commitments
