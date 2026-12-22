@@ -1,5 +1,5 @@
 date: '2026-12-22'
-updated: 2026-12-22T20:00Z
+updated: 2026-12-22T22:23Z
 stories:
 - title: >-
     Git 2.98.0 ships an opt-in incremental connectivity check, and 2.99 will be the last feature
@@ -268,6 +268,36 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51009951
 - title: >-
+    OpenAI requires an approved safety case for every research job that runs inference, enforced
+    by Control Room
+  section: AI
+  category: AI
+  blurb: >-
+    OpenAI's Control Room blocks research inference jobs without an approved safety case,
+    and logged 41 output pauses from September to November.
+  summary: >-
+    OpenAI says every research job involving inference now needs an approved safety case,
+    which its Control Room system enforces and can use to stop model output across research
+    infrastructure. It paused large agent-fleet research from 2026-09-10 to 2026-10-20, resumed
+    at 64 concurrent agents and raised that to 2,048 on 2026-10-28. It published a redacted
+    safety case for its IM2 frontier RL run and counted at least 41 output pauses from September
+    to November, 33 of them caused by monitoring or control failures.
+  why: >-
+    Teams running agents at scale get a concrete template for gating workloads on containment,
+    monitoring and pause triggers that the infrastructure enforces automatically.
+  background: >-
+    A safety case is a structured argument, backed by evidence, that a system is acceptably
+    safe for a specific use. Aviation, rail and nuclear engineering use it so reviewers can
+    test each claim against its evidence before operation. OpenAI's version asks three questions:
+    how aligned the model checkpoints are, whether the workload's perimeter prevents egress,
+    and whether the model can be monitored while it runs.
+  event: openai-safety-cases-control-room
+  sources:
+  - label: primary
+    url: https://openai.com/index/openai-safety-cases-update
+  - label: discussion
+    url: https://www.techmeme.com/261222/p39#a261222p39
+- title: >-
     GitHub's Qubot analytics agent learns from nightly query mining and weekly session-log
     reviews that open PRs
   section: Agentic coding
@@ -290,6 +320,56 @@ stories:
   sources:
   - label: primary
     url: https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/
+- title: >-
+    Google DeepMind's hybrid security oversight agent lets 4x fewer attacks through than a
+    purely AI-based monitor
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A monitor that decides mostly in code, calling AI only for targeted checks, now screens
+    Antigravity Auto mode commands and web links.
+  summary: >-
+    Google DeepMind describes a security oversight agent that inspects agent actions before
+    they run, makes most decisions in code, calls AI selectively and queries tools such as
+    Open Source Insights to block known malicious packages. It reports 4x fewer successful
+    attacks than a purely AI-based monitor, nearly 3x fewer in Gray Swan testing, and lets
+    nearly 99% of Google's live internal actions pass without interruption. It protects tens
+    of millions of internal developer actions and is rolling out in Google Antigravity's Auto
+    mode and Gemini app code execution.
+  why: >-
+    Builders of agent harnesses get evidence that deterministic rules plus selective model
+    checks beat a single LLM judge for blocking prompt injection.
+  background: >-
+    Indirect prompt injection hides instructions in content an agent reads, such as a web
+    page or repository, so the agent misuses its own permissions. A pure LLM monitor can be
+    fooled by the same injected text, while static allowlists fail on open-ended tasks. Execution-time
+    oversight checks each concrete action, such as a shell command or outbound request, and
+    can track where data came from across a session.
+  event: deepmind-security-oversight-agent
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/
+- title: >-
+    Niko Matsakis proposes Bloom, a design language of partial specs that coding agents turn
+    into code and then verify
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Bloom programs mix Rust declarations, diagrams and natural-language intents, and agents
+    must leave evidence files that the code meets them.
+  summary: >-
+    Bloom programs are sets of declarations that state what must be true of the final artifact,
+    with intents in double single quotes standing in for unspecified details. Plugins called
+    flora, shipped as WebAssembly components, add declaration kinds such as Rust structs and
+    Mermaid flowcharts, supply agent skills, and turn declarations into properties checked
+    by tools or by agents that write evidence files. There is no working prototype yet.
+  why: >-
+    It sketches a way to keep human-owned design intent checked in beside agent-written code,
+    treating the code like a lock file for the spec.
+  event: bloom-design-language-matsakis
+  sources:
+  - label: primary
+    url: https://smallcultfollowing.com/babysteps/blog/2026/12/22/bloom/
 - title: >-
     Prime Intellect releases INTELLECT-4, a 284B MoE agent model post-trained from DeepSeek-V4-Flash-Base
   section: ML research
@@ -560,6 +640,62 @@ stories:
   - label: primary
     url: https://github.com/siderolabs/talos/releases/tag/v1.14.9
 - title: >-
+    CloudNativePG 1.31 sets client certificate lifetime per role, and old certificates stay
+    valid until they expire
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A five-minute test shows open sessions survive rotation but apps that load certificates
+    only at startup fail once the old one expires.
+  summary: >-
+    CloudNativePG 1.31 adds duration and renewBefore to a DatabaseRole's clientCertificate
+    stanza, overriding the operator-wide 90-day lifetime and 7-day renewal window. Gabriele
+    Bartolini's test shows renewed certificates leave the old one valid until expiry, open
+    sessions keep running, and new connections with an expired certificate fail. CloudNativePG
+    has no revocation lists, so invalidating a stolen key early requires rotating the client
+    CA.
+  why: >-
+    Before shortening lifetimes on a CloudNativePG cluster, verify your drivers reread mounted
+    certificate files, or connections will break weeks after deploy.
+  background: >-
+    PostgreSQL cert authentication maps a TLS client certificate's common name to a database
+    role through a pg_hba.conf rule, so no password is needed. PostgreSQL checks credentials
+    only at connection start, so rotation affects new connections, not open ones. Kubernetes
+    updates Secrets mounted as directories in running pods, but not files mounted with subPath
+    or values copied into environment variables.
+  event: cloudnativepg-1-31-client-cert-lifetime
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9In
+- title: >-
+    Joseph Koshakow splits slow Raft operations into stage and apply log entries to avoid
+    head-of-line blocking
+  section: Infrastructure
+  category: Engineering post
+  blurb: >-
+    Replicas fetch bulk data in the background after a StageDownload entry, so reads and writes
+    keep flowing until an ApplyDownload entry lands.
+  summary: >-
+    The post compares ways to add a slow bulk-download operation to a Raft-replicated map:
+    running it in apply, shipping the data in the log as rqlite and CockroachDB do, and preloading
+    outside Raft as TiKV does. It proposes StageDownload, ApplyDownload and AbortDownload
+    entries so the slow commutative part runs in the background while Raft still handles membership
+    changes and leader failover. It notes MongoDB index builds use a similar two-entry pattern
+    with a side table for concurrent writes.
+  why: >-
+    Anyone adding bulk ingest, index builds or compaction to a Raft state machine gets a pattern
+    that avoids stalling the shard without leaving consensus.
+  background: >-
+    Raft replicas apply committed log entries one at a time in log order, which gives every
+    replica the same state but lets one slow entry block everything queued behind it. Systems
+    usually shard state across many Raft groups, which helps other shards but not the blocked
+    one. Two operations commute when running them in either order gives the same result, which
+    is what lets part of a slow operation run outside the serial apply loop.
+  event: raft-head-of-line-blocking-stage-commit
+  sources:
+  - label: primary
+    url: https://joekoshakow.com/blogs/2026-12-21-addressing-head-of-line-blocking-in-raft.html
+- title: >-
     MetalBear's rammux has the sender divide flow-control credit, moving 2x hyper HTTP/2's
     data under one memory cap
   section: Engineering posts
@@ -777,3 +913,34 @@ stories:
     url: https://news.ycombinator.com/item?id=51002983
   - label: discussion
     url: https://news.ycombinator.com/item?id=51010756
+- title: >-
+    Mistral Discovery, a science team pitched against gated AI access, draws 1,120 HN points
+    and local model reports
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Mistral says Mistral 5 Nano solved four Erdős problems on a laptop for under $3, and HN
+    readers compare Nano with Qwen and Muse Glimmer.
+  summary: >-
+    Mistral launched Mistral Discovery, a research team of about a dozen scientists working
+    on physics simulation and scientific reasoning, framed against companies that decide what
+    scientists may ask. It claims Mistral 5 Flash and Nano lead open-weight models on CritPt
+    and RiemannBench and that both solved 11 of 12 Putnam 2026 problems. The Hacker News thread
+    reached 1,120 points and 225 comments, on a day when Opus 5.6 refusal threads also topped
+    the site.
+  why: >-
+    It shows open-weight science and math models being positioned as the answer to closed-model
+    research restrictions, with practitioners testing them locally.
+  comments: >-
+    Several commenters run Mistral 5 Nano locally and compare it with Qwen 3.8 Flash Next.
+    One found Qwen faster per task on agentic coding because Nano thinks longer, another reports
+    Muse Glimmer failed half of an under-specified task set, and one reports 1.3B local tokens
+    on a PWA project. Much of the thread debates whether European AI can be sovereign while
+    depending on TSMC, ASML and US chip IP. One user says the Vibe desktop harness stopped
+    long goals early and recommends the API through OpenCode or Pi.
+  event: mistral-discovery-launch
+  sources:
+  - label: primary
+    url: https://mistral.ai/news/mistral-discovery/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51008586
