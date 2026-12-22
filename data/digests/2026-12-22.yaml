@@ -1,5 +1,5 @@
 date: '2026-12-22'
-updated: 2026-12-22T12:55Z
+updated: 2026-12-22T17:04Z
 stories:
 - title: >-
     Git 2.98.0 ships an opt-in incremental connectivity check, and 2.99 will be the last feature
@@ -203,6 +203,29 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51000756
 - title: >-
+    GitHub's Qubot analytics agent learns from nightly query mining and weekly session-log
+    reviews that open PRs
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A nightly job mines repeated SQL into a searchable library, lifting hard-question accuracy
+    about 20 points, and a weekly job opens fix PRs.
+  summary: >-
+    GitHub's in-house data agent Qubot now has two learning loops that run between requests.
+    A nightly job filters human ad hoc queries, fingerprints them to collapse repeats, ranks
+    them by multi-user and multi-day adoption, and has an agent describe each one so Qubot
+    can search past queries by intent, which raised accuracy on hard questions by about 20
+    percentage points in offline evals with no meaningful latency increase. A weekly Copilot
+    automation reads Qubot's session logs for recurring errors and corrections and opens one
+    pull request per pattern against its skills, instructions or data catalog.
+  why: >-
+    It is a concrete pattern for agents that propose fixes to their own skills and context
+    from transcripts, gated through normal PR review.
+  event: github-qubot-learning-loops
+  sources:
+  - label: primary
+    url: https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/
+- title: >-
     Prime Intellect releases INTELLECT-4, a 284B MoE agent model post-trained from DeepSeek-V4-Flash-Base
   section: ML research
   category: Paper
@@ -255,6 +278,48 @@ stories:
     url: https://www.vals.ai/research/hand-built-language-model
   - label: discussion
     url: https://news.ycombinator.com/item?id=51005287
+- title: create-cloudflare 3.0.0 retires the scaffolding CLI and points users to cf init
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The create-cloudflare executable now prints a migration notice and exits, and wrangler
+    4.177.0's init shows setup steps instead of scaffolding.
+  summary: >-
+    create-cloudflare 3.0.0, released 2026-12-22, no longer creates projects and tells users
+    to run cf init my-worker for a standalone Worker or follow the Workers framework guides.
+    cf init --from-worker imports a deployed Worker. Wrangler 4.177.0 changes wrangler init
+    the same way.
+  why: >-
+    Scripts, templates and CI jobs that call create-cloudflare or wrangler init to scaffold
+    Workers will stop producing projects and need to move to the cf CLI.
+  event: create-cloudflare-retirement
+  sources:
+  - label: primary
+    url: https://github.com/cloudflare/workers-sdk/releases/tag/create-cloudflare%403.0.0
+  - label: primary
+    url: https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.177.0
+- title: >-
+    Niko Matsakis calls 2027 pivotal for Rust and proposes a compiler API for pluggable proof
+    tools
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    His Rust2027 post asks for provable unsafe code via tools like Verus, faster iteration
+    builds, steady maintainer funding and less consensus.
+  summary: >-
+    Niko Matsakis opens a Rust2027 series arguing that Rust's success rests on performance
+    knobs, safe abstractions and community. He proposes an extensible compiler API so people
+    can prove unsafe code with Verus, Aeneas, Anneal or other provers on stable Rust, plus
+    custom lints and backends, and wants radically faster iteration and distributed builds.
+    He also says the project has over-rotated on consensus and must grow funding programs
+    such as the Rust Foundation Maintainer Fund.
+  why: >-
+    It signals where a long-time Rust language lead wants verification, build speed and governance
+    to go, with concrete proposals promised in follow-up posts.
+  event: matsakis-rust-2027-pivotal-year
+  sources:
+  - label: primary
+    url: https://smallcultfollowing.com/babysteps/blog/2026/12/21/reflecting-on-2026/
 - title: >-
     KCSAN pull for Linux 7.5 enables data race detection in kernel Rust code on x86_64
   section: Linux and kernel
@@ -283,6 +348,29 @@ stories:
     url: https://lore.kernel.org/lkml/aymwhz_v_qd5ztHg@elver.google.com/
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust
+- title: >-
+    Greg Kroah-Hartman names Linux 7.3 the 2026 LTS kernel, with projected end of life in
+    October 2028
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Kernel.org now lists 7.3, released 2026-10-18, as longterm instead of 7.4, joining 6.18,
+    6.12 and 6.6 under Kroah-Hartman and Sasha Levin.
+  summary: >-
+    A 2026-12-22 commit to the kernel.org website adds Linux 7.3 to the longterm table with
+    Greg Kroah-Hartman and Sasha Levin as maintainers and a projected end of life of October
+    2028. Kroah-Hartman notes that the two-year term is the usual starting length and can
+    be extended with outside support. Phoronix reports this breaks the habit of picking the
+    last release of the year, which was 7.4.
+  why: >-
+    Distributions, appliance vendors and node image builders such as Talos now have a fixed
+    long-term kernel target for 2027.
+  event: linux-7-3-lts-designation
+  sources:
+  - label: primary
+    url: https://git.kernel.org/pub/scm/docs/kernel/website.git/commit/?id=5e27fae6ccecb8d85221c87e600e028eec755dcb
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.3-LTS-Confirmed
 - title: >-
     macOS 27.3.1 fixes a BoringSSL certificate validation flaw and a WebKit Private Relay
     IP leak
@@ -390,6 +478,65 @@ stories:
   - label: primary
     url: https://metalbear.com/blog/rammux/
 - title: >-
+    Specular finds 67 reproducible bugs in SlateDB in 8 hours, including compaction races
+    that delete durable data
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Jack Vanlightly ran Specular on SlateDB's core crates and found 38 new bugs, with all
+    six data-loss bugs coming from TLA+ model checking.
+  summary: >-
+    Jack Vanlightly ran Specular for 8 hours against unmodified SlateDB main from 2026-12-18
+    and kept 67 reproducible bugs, 38 marked new, 16 partially known and 13 known but unfixed.
+    All six permanent data-loss, corruption and CDC-loss bugs came from TLA+ model checking,
+    and each needs an opt-in workflow or a narrow race, such as two overlapping compactions
+    submitted through the Admin API that recycle a sorted-run ID. Another finding shows an
+    orphan WAL fence written into a GC-freed slot lets DbReader and CDC readers skip a committed
+    write, bypassing an earlier fix in PR 2341.
+  why: >-
+    Projects that already run formal specs and simulation tests can still have gaps in admin
+    APIs and cross-subsystem races that code-derived models expose.
+  background: >-
+    SlateDB is an embedded LSM-tree key-value store written in Rust that keeps its WAL, sorted
+    runs and manifest in object storage such as S3. TLA+ model checking explores every interleaving
+    of a protocol model up to set bounds, which is why Vanlightly's own spec missed a WAL
+    bug when run with three writers instead of four. Specular derives such models from implementation
+    code and pairs them with code review, and earlier runs covered Kafka consumer groups,
+    Iceberg and Debezium.
+  event: specular-slatedb-bug-hunt
+  sources:
+  - label: primary
+    url: https://jack-vanlightly.com/blog/2026/12/22/what-i-found-running-specular-on-slatedb
+- title: >-
+    ClickHouse finds strict overcommit let a Ruby 3.3 mmap and a preloaded tokenizer starve
+    its Postgres VMs
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Under vm.overcommit_memory=2, a Ruby 3.3 startup mapping hung a metrics collector and
+    a preloaded tokenizer blocked new Postgres connections.
+  summary: >-
+    ClickHouse Managed Postgres runs with vm.overcommit_memory=2, and after an Ubuntu 26.04
+    upgrade Ruby 3.3.8 asked for a 384 MiB private writable mmap at startup, which counted
+    against the commit limit and, through a known Ruby OOM handler bug, left a metrics collector
+    looping. The team capped Ruby's address space at startup so the shape cache allocation
+    failed harmlessly, added a 60 second timeout, and got Ruby to merge a RUBY_SHAPE_REDBLACK_CACHE=disable
+    variable. Separately, preloading pg_tokenizer pushed committed memory from 1.9 GiB to
+    the 6.5 GiB limit, so every Postgres fork for a new connection failed with Cannot allocate
+    memory even with 4.5 GiB free.
+  why: >-
+    Strict overcommit turns virtual reservations by sidecar processes and preloaded extensions
+    into hard failures, so size the commit limit for them and test at peak connection count.
+  background: >-
+    Linux overcommit mode 2 refuses an allocation once total committed private writable memory
+    would exceed swap plus a share of RAM, instead of granting it and invoking the OOM killer
+    later. Postgres forks one process per connection, and pages loaded by the parent before
+    fork are shared copy-on-write but still charged against the commit limit for each child.
+  event: clickhouse-postgres-strict-overcommit-lessons
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/lessons-from-strict-overcommit-on-postgres
+- title: >-
     Opus 5.6 refusals on tokenizers, number theory, XSS audits and genealogy top Hacker News
     in four threads
   section: Hacker News
@@ -429,3 +576,33 @@ stories:
     url: https://news.ycombinator.com/item?id=51000903
   - label: discussion
     url: https://news.ycombinator.com/item?id=50999634
+- title: >-
+    Aurora Silicon beta brings Linux to M1 through M6 Macs, and its Omarchy and AI-patch ties
+    split Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The installer sets up Fedora, Arch, Debian, NixOS or Omarchy on Apple Silicon, and a 419-point
+    thread argues over AI-written drivers and Asahi.
+  summary: >-
+    Aurora Silicon released a beta on 2026-12-22 that installs Linux on Apple Silicon Macs
+    from M1 to M6 and the MacBook Neo, built on Asahi Linux, with Omarchy as its flagship
+    and Fedora, Arch Linux ARM, Debian, NixOS and an Ubuntu-based edition as options. The
+    Hacker News thread reached 419 points and about 300 comments within three hours.
+  why: >-
+    Linux on M4 and newer Macs now has a second option beside Gravity Linux, but from a project
+    whose development model is contested.
+  comments: >-
+    Much of the thread argues about Omarchy and its founder rather than the hardware. Commenters
+    say the installer can skip Omarchy, that Aurora accepts AI-driven reverse engineering
+    patches while Asahi bars them, and that Aurora pulled unmerged work from Asahi developers'
+    branches, which one commenter links to Asahi relicensing to GPL. Others raise clean-room
+    and legal risk for AI-derived drivers.
+  event: aurora-silicon-beta-release
+  sources:
+  - label: primary
+    url: https://aurorasilicon.org/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51006486
+  - label: discussion
+    url: https://www.phoronix.com/news/Aurora-Silicon-Beta
