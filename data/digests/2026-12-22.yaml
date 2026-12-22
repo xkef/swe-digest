@@ -1,5 +1,5 @@
 date: '2026-12-22'
-updated: 2026-12-22T17:04Z
+updated: 2026-12-22T20:00Z
 stories:
 - title: >-
     Git 2.98.0 ships an opt-in incremental connectivity check, and 2.99 will be the last feature
@@ -37,37 +37,39 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50994523
 - title: >-
-    OpenWrt 25.12.7 fixes an unauthenticated root command execution flaw in the uhttpd web
-    server
-  section: Security
-  category: Security
+    Anthropic held its new Model 8 out of capabilities research for 14 days, cutting such
+    use to 0.3% from 12%
+  section: Top stories
+  category: AI
   blurb: >-
-    Heap corruption in uhttpd's /ubus endpoint let anyone reaching the LuCI web interface
-    run root commands, with fixes in dnsmasq and more.
+    Anthropic's first 14-day waiting period kept a new frontier model off capabilities research,
+    using a written policy and agent checks.
   summary: >-
-    OpenWrt 25.12.7, announced 2026-12-20, fixes a critical CVSS 9.8 heap corruption in the
-    list method of uhttpd's /ubus JSON-RPC endpoint, which the reporter used to run commands
-    as root on 25.12.6 without authentication. The default firewall blocks uhttpd from the
-    WAN, so an attacker needs LAN access or another allowed network. The release also fixes
-    flaws in dnsmasq, odhcpd, busybox udhcpc, hostapd, procd sandbox escapes, dropbear's ECDSA
-    timing leak, Mbed TLS and OpenSSL, and updates the kernel to 6.12.122.
+    Anthropic finished training an internal model it calls Model 8 on 2026-12-03 and started
+    a 14-day waiting period in which staff could use it for safety work but not for compute
+    multiplier research, training speedups, capability environments or directing other models
+    to do that work. It estimates 0.3% of Model 8's compute went to paused capabilities work,
+    against 12% in Model 7's first 14 days, with violations it calls minor and unintentional.
+    It enforced the policy with staff attestations, a small adjudication team, and groups
+    of AI agents that searched for violations, and it publishes a redacted copy of the internal
+    policy.
   why: >-
-    Anyone running OpenWrt with LuCI should reflash or update now, since any device on the
-    LAN can take root on the router.
+    It is the first public account of a lab operationally gating its own newest model, and
+    it shows the classifiers, attestations and agent audits a similar rule or law would need.
   background: >-
-    OpenWrt is a Linux distribution for routers and access points, and LuCI is its web interface,
-    served by the small uhttpd server. LuCI talks to system services through ubus, OpenWrt's
-    message bus, exposed over HTTP as a JSON-RPC endpoint at /ubus.
-  comments: >-
-    LWN commenters note that updating only the uhttpd package closes the critical flaw, but
-    the kernel update also carries the IPv6 firewall bypass fix CVE-2026-139281, so a full
-    reflash is the safer path.
-  event: openwrt-25-12-7-uhttpd-rce
+    Recursive self-improvement (RSI) is the feedback loop in which AI models do more of the
+    research that builds the next model, so each generation can arrive faster than humans
+    can check the last. Anthropic announced the waiting period on 2026-11-30 as a small step
+    toward a speed limit on that loop. The hard part is separating capabilities work from
+    safety work, since both use the same teams and tasks. Anthropic says it could not reliably
+    keep Model 8's math and science results out of training data, so it lifted that rule after
+    the waiting period ended.
+  event: anthropic-model-8-speed-limit-pilot
   sources:
   - label: primary
-    url: https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000092.html
+    url: https://www.anthropic.com/news/piloting-a-speed-limit
   - label: discussion
-    url: https://lwn.net/Articles/1115634/
+    url: https://www.techmeme.com/261222/p36#a261222p36
 - title: >-
     iOS 27.3.1 fixes CVE-2026-145459, a MobileBackup zero-day Apple says was exploited against
     targeted users
@@ -155,6 +157,41 @@ stories:
   - label: primary
     url: https://rustsec.org/advisories/RUSTSEC-2026-0708.html
 - title: >-
+    Codeberg disables Forgejo Actions after an unpatched exploit was used against the Forgejo
+    project's repository
+  section: Security
+  category: Security
+  blurb: >-
+    An unfixed Forgejo flaw was used against the Forgejo project on Codeberg, which disabled
+    Actions and tells public instances to do the same.
+  summary: >-
+    Codeberg said on 2026-12-22 that a person used a security exploit against the Forgejo
+    organisation on Codeberg, and that no other organisations or users were affected. It disabled
+    Forgejo Actions until a fix is deployed and recommends that operators of public Forgejo
+    instances do the same. In the Hacker News thread, the reporter is quoted saying the flaw
+    affects every Forgejo version and that they will withhold details until it is fixed upstream
+    or until 2026-12-29.
+  why: >-
+    Anyone running a public Forgejo instance should turn off Actions now, because no fixed
+    release exists yet.
+  background: >-
+    Forgejo is a community fork of Gitea and the software that runs Codeberg, a nonprofit
+    Git host. Forgejo Actions is its CI system, built to run GitHub Actions style workflows
+    on runners the instance operator provides. CI systems that run workflows for outside contributors
+    have been a repeated route to repository compromise this year.
+  followup: The fixed Forgejo release, and the reporter's planned disclosure on 2026-12-29.
+  comments: >-
+    Commenters report commits on the Forgejo repository reading that the instance was compromised,
+    plus a new v17.0.4 tag. Others note the reporter had filed many automated reports and
+    says the Forgejo team rejected them.
+  event: forgejo-actions-exploit-codeberg-2026-12
+  sources:
+  - label: primary
+    url: https://social.anoxinon.de/@Codeberg/117831508891479730
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51011081
+  thread: f-0271
+- title: >-
     Claude structured outputs on models after 5.5 can return HTTP 200 with a schema_enforcement_failed
     stop reason
   section: AI
@@ -202,6 +239,34 @@ stories:
     url: https://www.kimi.ai/blog/kimi-k3-2-flash
   - label: discussion
     url: https://news.ycombinator.com/item?id=51000756
+- title: >-
+    Claude Opus 5.6 requires data retention on the API, and customers not eligible for ZDR
+    get errors until they enable it
+  section: AI
+  category: AI
+  blurb: >-
+    API customers with zero data retention who are not eligible for it on Opus 5.6 get errors
+    until they turn data retention on.
+  summary: >-
+    Anthropic's 2026-12-21 changelog says Claude Opus 5.6 requires data retention by default,
+    whether called directly or through a cloud provider. On the Claude API, requests from
+    organizations with zero data retention that are not eligible to keep it on Opus 5.6 return
+    an error until retention is turned on.
+  why: >-
+    Teams with ZDR contracts must check eligibility before switching to Opus 5.6, or their
+    requests will fail.
+  comments: >-
+    The Hacker News thread drew 458 points and about 219 comments. Commenters point to Anthropic's
+    release note saying ZDR stays available to enterprise customers, with one linking a contractual
+    route that requires reviewing outputs for security incidents and misalignment. Others
+    note that standard API use already carries 30-day retention at the major labs, and several
+    cite Amazon's open-weight Ergo on Bedrock as an alternative offered under ZDR.
+  event: claude-opus-5-6-data-retention-requirement
+  sources:
+  - label: primary
+    url: https://claude.com/changelog/claude-opus-5-6-data-retention
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51009951
 - title: >-
     GitHub's Qubot analytics agent learns from nightly query mining and weekly session-log
     reviews that open PRs
@@ -320,6 +385,53 @@ stories:
   sources:
   - label: primary
     url: https://smallcultfollowing.com/babysteps/blog/2026/12/21/reflecting-on-2026/
+- title: >-
+    hyper got 86 security reports in 2026, mostly LLM-written, yielding one advisory and 29
+    bug fixes
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Sean McArthur says LLM-written reports to hyper surged from October, with over one a day
+    in November and 12 on a single day.
+  summary: >-
+    hyper's maintainer Sean McArthur writes that the Rust HTTP library historically got fewer
+    than 10 security reports a year, but had 86 by 2026-12-22. One became an advisory, 29
+    became bug fixes, and the rest were closed as incorrect. He says nearly every report is
+    now LLM-written, often duplicated or tied to issues already closed as won't-fix, and that
+    the triage cost consumed his quarter while sponsor funding did not grow.
+  why: >-
+    Users of hyper should keep upgrading routinely, since many fixes ship as ordinary bug
+    fixes rather than advisories, and maintainers of other crates can expect the same report
+    load.
+  event: hyper-llm-security-report-surge
+  sources:
+  - label: primary
+    url: https://seanmonstar.com/blog/rising-cost-of-hyper-security/
+- title: >-
+    Rust compiler wall time rose 0.89% in November and December after benchmarks switched
+    to the new trait solver
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Compiler speedups this period offset about three quarters of a 3.23% mean slowdown that
+    came from measuring rustc with the new trait solver.
+  summary: >-
+    Nicholas Nethercote reports a mean 0.89% wall-time increase across rustc benchmarks from
+    2026-11-02 to 2026-12-20, the first regression he recalls in these reports, because rustc-perf
+    began measuring the new trait solver by default with a 3.23% mean hit. His changes include
+    a trivially ground type check that sped up bitmaps and typenum by up to 13%, moving trivial
+    const detection from MIR to HIR for up to 10% on libc, and a vectorized include_bytes!
+    path.
+  why: >-
+    Crate authors should expect compile times to dip when the new trait solver becomes default,
+    with optimization work still in progress.
+  thread: f-0249
+  event: nethercote-rustc-perf-2026-12
+  sources:
+  - label: primary
+    url: https://nnethercote.github.io/2026/12/22/how-to-speed-up-the-rust-compiler-in-december-2026.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51004602
 - title: >-
     KCSAN pull for Linux 7.5 enables data race detection in kernel Rust code on x86_64
   section: Linux and kernel
@@ -537,6 +649,33 @@ stories:
   - label: primary
     url: https://clickhouse.com/blog/lessons-from-strict-overcommit-on-postgres
 - title: >-
+    Cloudflare drops UDP floods to its STUN and TURN servers per source with eBPF socket filters
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    After a traffic burst exhausted a shared UDP rate limit in 2025 and throttled TURN users,
+    Cloudflare now drops only high-rate sources.
+  summary: >-
+    Cloudflare's edge DoS daemon gave UDP services such as stun.cloudflare.com and turn.cloudflare.com
+    one shared packets-per-second budget, which exists to stop STUN, with a 1.5x amplification
+    factor, being used for reflection attacks. In a 2025 incident a burst hit that shared
+    limit and dropped legitimate video traffic for everyone. Cloudflare raised the generic
+    limit and then built a protocol-specific filter from eBPF socket filters that drops very
+    high-rate sources without adding latency for other users.
+  why: >-
+    It shows why a global rate limit on a public UDP service lets one sender degrade every
+    user, and how per-source filtering in the kernel avoids that without adding latency.
+  background: >-
+    STUN tells a client the public IP and port its NAT exposes, and TURN relays media between
+    peers when a direct path fails. Both run over UDP, where spoofed source addresses make
+    amplification attacks possible. An eBPF socket filter is a small verified program attached
+    to a socket that decides in the kernel whether to accept each packet, before user space
+    sees it.
+  event: cloudflare-realtime-udp-flood-protection
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/dos-protection-stun-turn/
+- title: >-
     Opus 5.6 refusals on tokenizers, number theory, XSS audits and genealogy top Hacker News
     in four threads
   section: Hacker News
@@ -606,3 +745,35 @@ stories:
     url: https://news.ycombinator.com/item?id=51006486
   - label: discussion
     url: https://www.phoronix.com/news/Aurora-Silicon-Beta
+- title: >-
+    Ask HN on leaving Claude Code draws 1,082 points as developers report moving to open-weight
+    models
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Developers swap Claude Code for OpenCode, Zed or their own harnesses on DeepSeek, GLM,
+    Kimi and Qwen models, often via OpenRouter.
+  summary: >-
+    An Ask HN asking where people moved their agentic coding after Anthropic's guardrail changes
+    reached 1,082 points and 453 comments. It ran alongside a post on canceling an Anthropic
+    Max subscription at 1,226 points and 338 comments, and an Ask HN on whether people will
+    stop using Claude at work at 247 points and 218 comments.
+  why: >-
+    The replies give working setups and monthly costs for replacing a Claude Max plan with
+    open-weight models.
+  comments: >-
+    The top reply uses Kimi K3 for hard work, GLM-5.3-Flash and DeepSeek-V4.x-Flash as daily
+    drivers, and local Qwen4-35B-A3B, through OpenRouter with OpenCode or Zed, at $20 to $50
+    a month. Another runs DeepSeek V4.1 Flash in OpenCode nearly around the clock for under
+    $200 a month by picking OpenRouter providers with ZDR and cheap cache reads. Skeptics
+    answer that buying hardware for open models is a large bet on models still behind the
+    frontier, and several describe custom harnesses that hand off context to a fresh orchestrator
+    for runs of eight hours or more.
+  event: claude-code-migration-open-weight-hn
+  sources:
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51002896
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51002983
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51010756
