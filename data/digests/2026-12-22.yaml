@@ -1,5 +1,5 @@
 date: '2026-12-22'
-updated: 2026-12-22T07:43Z
+updated: 2026-12-22T12:55Z
 stories:
 - title: >-
     Git 2.98.0 ships an opt-in incremental connectivity check, and 2.99 will be the last feature
@@ -69,6 +69,92 @@ stories:
   - label: discussion
     url: https://lwn.net/Articles/1115634/
 - title: >-
+    iOS 27.3.1 fixes CVE-2026-145459, a MobileBackup zero-day Apple says was exploited against
+    targeted users
+  section: Security
+  category: Security
+  blurb: >-
+    Apple fixed CVE-2026-145459, a MobileBackup SQLite flaw that Apple says was exploited
+    against targeted iPhone users before iOS 27.3.
+  summary: >-
+    Apple's advisory for iOS 27.3.1 and iPadOS 27.3.1, released 2026-12-21, says a maliciously
+    crafted SQLite database processed by MobileBackup may lead to arbitrary code execution,
+    and that the issue may have been exploited in an extremely sophisticated attack against
+    specific targeted individuals on iOS versions before 27.3. Apple fixed it by restricting
+    the folders where SQLite databases are processed during backup. Maddie Stone of OpenAI
+    and Bill Marczak of The Citizen Lab reported it, and the same update carries the BoringSSL
+    and WebKit Private Relay fixes.
+  why: >-
+    Update managed and personal iPhones and iPads to 27.3.1, since the flaw covers iPhone
+    11 and later and was used in the wild.
+  background: >-
+    MobileBackup is the iOS framework that creates and restores device backups, and it handles
+    many SQLite databases that describe backed-up app and system data. A crafted database
+    is a classic delivery vehicle for SQL injection or parser bugs in privileged daemons.
+    BleepingComputer counts this as Apple's third exploited zero-day of 2026, after a dyld
+    flaw in February and a CoreGraphics flaw in September.
+  event: apple-ios-mobilebackup-cve-2026-145459-zero-day
+  major: exploited in the wild against widely deployed software
+  sources:
+  - label: primary
+    url: https://support.apple.com/en-us/150281
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/
+- title: >-
+    pymilvus 3.0.6 on PyPI shipped a credential stealer through the project's own release
+    workflow
+  section: Security
+  category: Security
+  blurb: >-
+    The official Milvus Python SDK shipped a credential stealer in 3.0.6 through its own release
+    workflow, though two bugs kept it from sending.
+  summary: >-
+    On 2026-12-22 the Milvus automation account sre-ci-robot pushed an unsigned commit straight
+    to master and created release v3.0.6, and the project's trusted publishing workflow uploaded
+    it to PyPI, StepSecurity reports. The code runs on import pymilvus and targets environment
+    variables, cloud, Git, shell history and Claude, Codex and Gemini credentials, but a mixed
+    list shape and premature name deletion stop it before the network request. PyPI removed
+    3.0.6 and TestPyPI 3.1.0rc122, and maintainers rotated the bot's credentials and now require
+    human approval for each PyPI publish.
+  why: >-
+    Pin pymilvus 3.0.5, purge 3.0.6 from caches and mirrors, and require a human approval
+    on any release workflow a bot account can trigger.
+  background: >-
+    PyPI trusted publishing lets a CI workflow upload a package using a short-lived OIDC token
+    instead of a stored API key. It removes long-lived secrets, but anyone who can trigger
+    the workflow, here by creating a GitHub release, can publish. The same pattern drove the
+    zotero-mcp-server and Microsoft agent-framework PyPI compromises covered earlier.
+  event: pymilvus-3-0-6-pypi-compromise
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer
+  - label: discussion
+    url: https://www.aikido.dev/blog/pymilvus-compromised
+  - label: discussion
+    url: https://socket.dev/blog/pymilvus-compromise?utm_medium=feed
+- title: >-
+    Starship 1.28.1 stops its default prompt from running repository code during Erlang, Elixir
+    and Nimble detection
+  section: Security
+  category: Security
+  blurb: >-
+    Starship's default prompt ran erl, elixir and nimble inside the current repo, so opening
+    a crafted repository could execute its code.
+  summary: >-
+    RUSTSEC-2026-0708, also GHSA-m9f3-8c77-j6v5 and rated CVSS 7.8, says Starship's elixir,
+    erlang and package modules ran version probes from the repository's working directory.
+    On Erlang/OTP 28 and older, erl and elixir load maps.beam from the current directory first,
+    so a repository's on_load function runs, and a .nimble file made Starship run nimble dump,
+    which evaluates NimScript exec statements. All three modules are on by default, and 1.28.1
+    runs the probes in an empty temporary directory and parses .nimble versions without nimble.
+  why: >-
+    Upgrade Starship to 1.28.1 on any machine where you cd into untrusted repositories, including
+    agent sandboxes that render a prompt.
+  event: starship-rustsec-2026-0708-repo-code-execution
+  sources:
+  - label: primary
+    url: https://rustsec.org/advisories/RUSTSEC-2026-0708.html
+- title: >-
     Claude structured outputs on models after 5.5 can return HTTP 200 with a schema_enforcement_failed
     stop reason
   section: AI
@@ -116,6 +202,87 @@ stories:
     url: https://www.kimi.ai/blog/kimi-k3-2-flash
   - label: discussion
     url: https://news.ycombinator.com/item?id=51000756
+- title: >-
+    Prime Intellect releases INTELLECT-4, a 284B MoE agent model post-trained from DeepSeek-V4-Flash-Base
+  section: ML research
+  category: Paper
+  blurb: >-
+    Prime Intellect post-trained DeepSeek-V4-Flash-Base into a 284B open-weight agent model
+    with 9.5 days of async RL on 456 B200 GPUs.
+  summary: >-
+    The INTELLECT-4 report describes supervised fine-tuning and asynchronous RL of 1,130 steps
+    over 9.5 days on 456 B200 GPUs, with weights on Hugging Face and the prime-rl, verifiers
+    and prime-agent stack open-sourced. The model is trained inside prime-agent as a recursive
+    language model that writes Python in a persistent kernel, calls tools from code, compacts
+    context and delegates to sub-agents. It beats DeepSeek-V4-Flash-0731, post-trained from
+    the same base, on 13 of 14 agentic suites, and the authors find it does best running in
+    its native harness rather than external ones.
+  why: >-
+    It is a fully open recipe, from data to RL infrastructure, for post-training an open-weight
+    base into an agent, with evidence that harness and model should be trained together.
+  background: >-
+    Asynchronous RL decouples rollout generation from gradient updates so inference workers
+    keep producing trajectories while the trainer learns from slightly stale policies. This
+    keeps expensive GPUs busy on long agentic episodes, at the cost of some off-policy correction.
+    A recursive language model, in this usage, manages its own context by running code and
+    spawning sub-calls instead of reading everything in one prompt.
+  event: prime-intellect-intellect-4-release
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.35428v1
+- title: >-
+    Vals AI's 200 agents hand-build a 100M-parameter transformer with no training that beats
+    PPMd on enwik8
+  section: ML research
+  category: AI
+  blurb: >-
+    Vals AI had 200 agents set every weight of a 100M-parameter transformer without training,
+    reaching 1.54 bits per byte on enwik8.
+  summary: >-
+    Over 73 hours, agent teams wrote weights by hand under rules banning gradients, least
+    squares, corpus statistics and copied weights, producing a 1,024-layer model with 96.4%
+    zero parameters and 4,862 mostly one- or two-wide attention heads. It scored 1.54 bits
+    per byte on the last 5 MB of enwik8 versus 1.85 for PPMd and 1.16 for the smallest GPT-2,
+    and it solved all exact-arithmetic tests, about 94% of BIG-Bench Hard, and about 28% of
+    GSM8K and MATH-500. The author found it specialized: German text cost 3.5 bits per byte
+    and random bytes 25.
+  why: >-
+    It measures how far agents can get writing neural network weights as a program, and where
+    that approach breaks down against trained models.
+  event: vals-hand-built-language-model-loch-ericht
+  sources:
+  - label: primary
+    url: https://www.vals.ai/research/hand-built-language-model
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51005287
+- title: >-
+    KCSAN pull for Linux 7.5 enables data race detection in kernel Rust code on x86_64
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Marco Elver's KCSAN pull for Linux 7.5 instruments kernel Rust code on x86_64 to catch
+    data races in Rust and between Rust and C.
+  summary: >-
+    Marco Elver's KCSAN pull request for 7.5-rc1, sent 2026-12-21, enables KCSAN instrumentation
+    for Rust code on x86_64 and adds a KUnit test for Rust data race detection. It also resets
+    per-task KCSAN state on fork and adds a Coccinelle script that finds functions asserting
+    a lock is held without a __must_hold annotation.
+  why: >-
+    Kernel Rust drivers that wrap C primitives can now be checked for data races with the
+    same sanitizer C code already uses.
+  background: >-
+    KCSAN is the kernel's dynamic data race detector. It sets watchpoints on sampled memory
+    accesses and reports when another thread touches the same location concurrently without
+    proper marking. Safe Rust rules out data races at compile time, but kernel Rust relies
+    on unsafe abstractions over C locks and atomics, where that guarantee has to be checked
+    at run time.
+  thread: f-0269
+  event: linux-7-5-kcsan-rust-support
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/aymwhz_v_qd5ztHg@elver.google.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust
 - title: >-
     macOS 27.3.1 fixes a BoringSSL certificate validation flaw and a WebKit Private Relay
     IP leak
@@ -167,6 +334,31 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=50989538
   thread: f-0270
+- title: >-
+    Talos 1.14.9 starts the container runtime and kubelet only after the TPM is locked
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Talos 1.14.9 holds back the container runtime and kubelet until the TPM is locked, so
+    a volume that never becomes ready stops the node.
+  summary: >-
+    Talos 1.14.9, released 2026-12-22, starts CRI only after PCR 11 is extended with the start-the-world
+    phase, which happens once STATE, EPHEMERAL and every TPM-encrypted volume are ready, and
+    this applies to nodes without a TPM as well. If a volume never becomes ready, for example
+    when its disk selector matches no disk, the kubelet does not start and Talos logs a warning
+    every 5 minutes. The release also hardens LUKS header validation, keeps secrets out of
+    error messages, and updates Linux to 6.18.70, etcd to 3.7.5 and runc to 1.5.4.
+  why: >-
+    Before rolling 1.14.9 to a cluster, check that every volume config matches a real disk,
+    or nodes will come up without pods.
+  background: >-
+    Talos measures boot phases into TPM platform configuration registers, and extending PCR
+    11 locks out further use of keys sealed to earlier boot states. Gating the runtime on
+    that lock means workloads never run while disk encryption keys are still unsealable.
+  event: talos-1-14-9-release
+  sources:
+  - label: primary
+    url: https://github.com/siderolabs/talos/releases/tag/v1.14.9
 - title: >-
     MetalBear's rammux has the sender divide flow-control credit, moving 2x hyper HTTP/2's
     data under one memory cap
