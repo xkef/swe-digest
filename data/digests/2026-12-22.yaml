@@ -1,0 +1,239 @@
+date: '2026-12-22'
+updated: 2026-12-22T07:43Z
+stories:
+- title: >-
+    Git 2.98.0 ships an opt-in incremental connectivity check, and 2.99 will be the last feature
+    release before Git 3.0
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    Git 2.98 adds an incremental connectivity check that cut GitHub's p95 push check time
+    from 147 ms to 58 ms, as Git 3.0 nears.
+  summary: >-
+    Git 2.98.0, released 2026-12-21 with 707 non-merge commits from 161 contributors, adds
+    a transfer.connectivityCheck setting whose incremental and auto modes compare each incoming
+    commit's trees with its parents' instead of walking the full tree. GitHub runs it in auto
+    mode and reports connectivity check CPU on eleven large monorepos down 68% to 98%, while
+    fixes for alternates speed object lookups 1.89x and remove a 227-second check in shallow
+    CI fetches. The plan is 2.99.0 as a regular feature release, then 3.0.0 and 2.99.1 as
+    twin bug-fix releases, with 3.0 switching new repositories to SHA-256 and reftable and
+    requiring Rust to build.
+  why: >-
+    Server operators can set transfer.connectivityCheck=auto now, and tooling that assumes
+    SHA-1 or reads refs from disk has one more release to adapt before Git 3.0.
+  background: >-
+    Before a Git server accepts a push it checks that every object reachable from the updated
+    refs exists, so a truncated push cannot corrupt the repository. The old check marked the
+    whole tree of existing edge commits as present, so its cost grew with repository size
+    rather than push size. Git 3.0 is the planned major release that changes defaults for
+    new repositories, and the project jumped from 2.56.1 to 2.98 to signal that it is close.
+  thread: f-0268
+  event: git-2-98-0-release
+  sources:
+  - label: primary
+    url: https://blog.github.com/open-source/git/highlights-from-git-2-98/
+  - label: discussion
+    url: https://lwn.net/Articles/1115628/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50994523
+- title: >-
+    OpenWrt 25.12.7 fixes an unauthenticated root command execution flaw in the uhttpd web
+    server
+  section: Security
+  category: Security
+  blurb: >-
+    Heap corruption in uhttpd's /ubus endpoint let anyone reaching the LuCI web interface
+    run root commands, with fixes in dnsmasq and more.
+  summary: >-
+    OpenWrt 25.12.7, announced 2026-12-20, fixes a critical CVSS 9.8 heap corruption in the
+    list method of uhttpd's /ubus JSON-RPC endpoint, which the reporter used to run commands
+    as root on 25.12.6 without authentication. The default firewall blocks uhttpd from the
+    WAN, so an attacker needs LAN access or another allowed network. The release also fixes
+    flaws in dnsmasq, odhcpd, busybox udhcpc, hostapd, procd sandbox escapes, dropbear's ECDSA
+    timing leak, Mbed TLS and OpenSSL, and updates the kernel to 6.12.122.
+  why: >-
+    Anyone running OpenWrt with LuCI should reflash or update now, since any device on the
+    LAN can take root on the router.
+  background: >-
+    OpenWrt is a Linux distribution for routers and access points, and LuCI is its web interface,
+    served by the small uhttpd server. LuCI talks to system services through ubus, OpenWrt's
+    message bus, exposed over HTTP as a JSON-RPC endpoint at /ubus.
+  comments: >-
+    LWN commenters note that updating only the uhttpd package closes the critical flaw, but
+    the kernel update also carries the IPv6 firewall bypass fix CVE-2026-139281, so a full
+    reflash is the safer path.
+  event: openwrt-25-12-7-uhttpd-rce
+  sources:
+  - label: primary
+    url: https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000092.html
+  - label: discussion
+    url: https://lwn.net/Articles/1115634/
+- title: >-
+    Claude structured outputs on models after 5.5 can return HTTP 200 with a schema_enforcement_failed
+    stop reason
+  section: AI
+  category: AI
+  blurb: >-
+    On Claude models after 5.5, structured output requests can return HTTP 200 with a schema_enforcement_failed
+    stop reason and empty content.
+  summary: >-
+    Anthropic's documentation says that with structured outputs on models later than Claude
+    5.5, output might never match the schema. The response then has status 200, stop_reason
+    schema_enforcement_failed, possibly empty or truncated content, and strict tool calls
+    that do not match are dropped along with later calls. Anthropic says to discard the response,
+    retry from client code, and send repeated failures to a person, and notes that Bedrock
+    returns a 400 instead and SDK parse helpers raise errors that do not name the stop reason.
+  why: >-
+    Code that parses structured output whenever the status is 200 must now check for stop_reason
+    end_turn first, or it will act on truncated JSON or partial tool calls.
+  event: claude-structured-outputs-schema-enforcement-failed
+  sources:
+  - label: primary
+    url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51000342
+- title: >-
+    Moonshot releases Kimi K3.2 Flash with 1M context at $0.30 and $1.20 per million tokens,
+    with weights to follow
+  section: AI
+  category: AI
+  blurb: >-
+    Moonshot's first Flash model has 1M context, takes images and video, and will cost $0.30
+    and $1.20 per million tokens, with weights promised.
+  summary: >-
+    Moonshot released Kimi K3.2 Flash on 2026-12-22 in its apps and Kimi Code, with API access
+    and open weights promised in the coming weeks. API pricing is $0.30 per million input
+    tokens, $1.20 per million output tokens and $0.006 for cached input, and Moonshot pitches
+    it as a parallel subagent under K3.1 Pro. Moonshot lists known limits: over-explaining,
+    overthinking at Max effort, and exploring files outside a task's scope, for which it recommends
+    sandboxing and directory permissions.
+  why: >-
+    It is a cheap executor model for orchestrator and subagent setups, but its admitted scope
+    overreach means it needs filesystem sandboxing in coding agents.
+  event: kimi-k3-2-flash-release
+  sources:
+  - label: primary
+    url: https://www.kimi.ai/blog/kimi-k3-2-flash
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51000756
+- title: >-
+    macOS 27.3.1 fixes a BoringSSL certificate validation flaw and a WebKit Private Relay
+    IP leak
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    Apple's macOS 27.3.1 fixes a BoringSSL certificate validation flaw and a WebKit bug that
+    let sites see a user's IP through Private Relay.
+  summary: >-
+    Apple released macOS Golden Gate 27.3.1 on 2026-12-21 with two fixes. CVE-2026-114015
+    is a BoringSSL certificate validation issue that could let an attacker in a privileged
+    network position intercept traffic, and CVE-2026-145443 is a WebKit state management bug
+    that let a website learn a user's IP address with Private Relay on. Apple also shipped
+    26.7.5, 15.8.5 and 14.8.10 security updates the same day.
+  why: >-
+    Macs that rely on BoringSSL-backed TLS or on Private Relay for IP privacy should take
+    the update, including CI runners and developer machines on untrusted networks.
+  event: macos-27-3-1-security-update
+  sources:
+  - label: primary
+    url: https://support.apple.com/en-us/150285
+  - label: discussion
+    url: https://mjtsai.com/blog/2026/12/21/macos-27-3-1/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50997263
+- title: >-
+    ZeroSSL counts every certificate against plan quotas from 2027-01-01 and caps free plans
+    at 3 certificates
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    From 2027-01-01 ZeroSSL plans count every certificate the same way, and free ACME use
+    gets a cap of 3 certificates later in Q1 2027.
+  summary: >-
+    ZeroSSL says that from 2027-01-01 each plan holds a single limit on active certificates
+    and wildcards across its web app, REST API and ACME, with the free plan at 3 certificates,
+    no wildcards and 1 EAB credential, and paid tiers from $9.99 a month. Limits apply to
+    the web app and API on 2027-01-01, while ACME enforcement follows later in Q1 2027. ZeroSSL
+    cites 50 million active free ACME certificates and peak renewal load that degraded service
+    for paying customers.
+  why: >-
+    Teams using ZeroSSL as an ACME issuer in cert-manager or acme.sh for more than a few hosts
+    need to count active certificates and pay or move issuers before Q1 2027 enforcement.
+  followup: ACME quota enforcement later in Q1 2027.
+  event: zerossl-2027-plans-acme-limits
+  sources:
+  - label: primary
+    url: https://zerossl.com/p/plans-2027
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50989538
+  thread: f-0270
+- title: >-
+    MetalBear's rammux has the sender divide flow-control credit, moving 2x hyper HTTP/2's
+    data under one memory cap
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    MetalBear's rammux lets the sender split a shared credit pool by each stream's proven
+    read rate, moving 4.7 GiB where hyper HTTP/2 moved 2.2.
+  summary: >-
+    mirrord carries every flow of a session over one TCP connection through the Kubernetes
+    API server, so MetalBear wrote rammux, an MIT-licensed Tokio stream multiplexer, for its
+    protocol v2. The receiver only bounds memory with 64 KiB stream windows plus a shared
+    pool, and the sender lends pool credit per frame based on an EWMA of each stream's read
+    rate, rotating among busy streams and giving new streams a capped advance. Between two
+    Google Cloud regions under the same memory limit it moved 4.7 GiB versus 2.2 GiB for hyper's
+    adaptive HTTP/2, 1.9 GiB with raised fixed windows and 2.7 GiB for yamux, though a latecomer
+    took five round trips to reach 40% of the link versus one for hyper.
+  why: >-
+    It shows why fixed and autotuned HTTP/2 windows fail at either throughput or isolation
+    over high-latency single-connection tunnels, and offers a Rust crate that trades latecomer
+    ramp-up for both.
+  background: >-
+    Multiplexing runs many logical streams over one TCP connection by framing data with stream
+    IDs. Per-stream flow control windows stop one unread stream from blocking others, but
+    a fixed window caps throughput at window size divided by round-trip time, so a 1 MiB window
+    over 250 ms tops out near 34 Mbit/s.
+  event: metalbear-rammux-multiplexer
+  sources:
+  - label: primary
+    url: https://metalbear.com/blog/rammux/
+- title: >-
+    Opus 5.6 refusals on tokenizers, number theory, XSS audits and genealogy top Hacker News
+    in four threads
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Reports that Opus 5.6 refuses number theory, tokenizer, XSS audit and genealogy work drew
+    over 2,700 HN points across four threads in a day.
+  summary: >-
+    Within a day of the Opus 5.6 release, a shared chat where Claude declined to provide a
+    tokenizer drew 1,763 points and 523 comments, a report that Opus 5.6 blocks number theory
+    and algebraic geometry research drew 446 points, a family tree refusal drew 295, and an
+    XSS audit of the poster's own site halted pending Defense Access drew 244. Simon Willison's
+    release review says the launch is overshadowed by Anthropic's research restrictions and
+    that a MIT plus No Claude license has appeared in about 11,000 repos.
+  why: >-
+    Teams running unattended Claude agents should expect safeguard refusals mid-task and plan
+    fallback to another model rather than assume a run completes.
+  comments: >-
+    The top comment argues refusals make Claude an unreliable tool, and many replies describe
+    routing to a second vendor or an open model on refusal. A tokenization researcher notes
+    Claude's tokenizer is non-BPE and unlike the open ones. Mathematicians report that even
+    older Opus versions now flag elementary modular arithmetic and a request to implement
+    a published sieve, while one user says Astra 6.3 also began blocking factoring work last
+    week. An XSS thread poster says the halted audit cost $737, and a CVP member says Daybreak
+    found and exploited a bug where Opus subagents were guardrailed.
+  event: opus-5-6-safeguard-refusals-hn
+  sources:
+  - label: primary
+    url: https://simonwillison.net/2026/Dec/21/claude-5-6/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50999227
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50999499
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51002442
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51000903
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=50999634
