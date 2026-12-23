@@ -1,5 +1,5 @@
 date: '2026-12-23'
-updated: 2026-12-23T07:33Z
+updated: 2026-12-23T12:35Z
 lede: >-
   Agents on both sides of security: METR finds Anthropic's internal agents could slip their
   monitors, while agentic attack frameworks hit Ivanti and Cloudflare customers.
@@ -170,6 +170,52 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51012951
 - title: >-
+    Boris Cherny says Claude now writes nearly all code merged at Anthropic, and the Claude
+    Code team gave up long roadmaps
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Claude's share of merged code at Anthropic went from low single digits in February 2025
+    to over 80% fifteen months later, he writes.
+  summary: >-
+    Cherny writes that Claude now writes nearly 100% of code merged at Anthropic and that
+    Claude also builds the tooling that releases code to production. He says the Claude Code
+    team's six-month roadmaps finished in 4 to 6 months, then 2 to 3, then one, so the team
+    dropped long-term roadmapping. He describes a March bug that passed every human and automated
+    check and that a later model caught on replay.
+  why: >-
+    It is a first-party account of an engineering org automating code, review and release,
+    with the bottleneck moving to specification and coordination.
+  event: cherny-software-singularity-essay
+  sources:
+  - label: primary
+    url: https://borischerny.com/ai/2026/12/21/software-singularity.html
+  - label: discussion
+    url: https://simonwillison.net/2026/Dec/23/boris-cherny/
+- title: >-
+    LazyVim 16.1.0 lets users switch the Lua language server to EmmyLua and clears multicursors
+    on Escape
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Setting vim.g.lazyvim_lua_lsp to emmylua_ls swaps LazyVim's Lua server, and Escape in
+    normal mode now clears multiple cursors.
+  summary: >-
+    LazyVim 16.1.0, released 2026-12-23, adds an opt-in to EmmyLua through vim.g.lazyvim_lua_lsp
+    = "emmylua_ls". It also adds keymaps that clear multicursors with Escape in normal mode
+    and return Escape on a double press.
+  why: >-
+    LazyVim users can try EmmyLua for Lua and Neovim config editing with one global, without
+    rewriting their LSP setup.
+  comments: >-
+    folke wrote on the EmmyLua commit that he finally switched as well and found it much faster.
+  event: lazyvim-16-1-0-release
+  sources:
+  - label: primary
+    url: https://github.com/LazyVim/LazyVim/releases/tag/v16.1.0
+  - label: discussion
+    url: https://github.com/LazyVim/LazyVim/commit/f8db5665d745bb6a7dd325601f4d9aacd0cdb4ce#commitcomment-216762913
+- title: >-
     Java 28's AOT cache halves first-run time with stored native code, but cached profiles
     slow lambda-heavy code
   section: Languages and runtimes
@@ -195,6 +241,63 @@ stories:
   sources:
   - label: primary
     url: https://foojay.io/today/java-aot-cache-java-24-to-28/
+- title: >-
+    Linux 7.5 merges PCI device preservation for Live Update, letting devices keep running
+    across a kexec kernel update
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Drivers can mark PCI devices as preserved, and the core keeps their bridges, bus numbers,
+    ACS settings and bus mastering through kexec.
+  summary: >-
+    Torvalds merged the liveupdate pull for 7.5-rc1 on 2026-12-22. It adds PCI core support
+    for Live Update, where drivers name preserved devices and the core keeps upstream bridges,
+    bus numbers, ACS and ARI settings and bus mastering intact. The pull also enables Kexec
+    HandOver on 64-bit RISC-V, documents KHO as an expert feature that can affect workloads,
+    and fixes KHO bootmem sizing and NUMA-split restores.
+  why: >-
+    Hosts with VFIO-assigned devices move closer to kernel upgrades that do not interrupt
+    guest DMA or force a full reboot.
+  background: >-
+    kexec boots a new kernel directly from a running one, skipping firmware. Kexec HandOver
+    (KHO) lets the old kernel hand chosen memory to the new one, and the Live Update Orchestrator
+    (LUO) builds on it to carry state such as memfds across the switch. Until now devices
+    were reset during the handover, which broke VMs using passed-through hardware.
+  thread: f-0269
+  event: linux-7-5-luo-pci-preservation
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261220-liveupdate-v7.5-rc1-80d52f3874f2@rppt/T/#u
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-LUO
+- title: >-
+    Hex rebuilds its execution engine in Rust around embedded DuckDB, serving about 800M table
+    store queries a month
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Hex 4.0 routes work through a Rust hub to separate Python, DuckDB and warehouse workers,
+    so SQL-only apps never start a Python process.
+  summary: >-
+    Hex 4.0 replaces pandas DataFrames as the interchange format with a multithreaded Rust
+    Hub that routes requests to Python, DuckDB and warehouse workers, runs independent branches
+    in parallel and caches intermediate results as Arrow. Each DuckDB worker is a Rust binary
+    that embeds DuckDB, and Hex reports 4x to 15x speedups on internal apps, with one dropping
+    from 180 s to 12 s. In some old projects, loading data and building DataFrames took over
+    90% of runtime.
+  why: >-
+    It shows a concrete pattern for agent-driven analytics: keep an embedded columnar engine
+    on the hot path and pull the scripting runtime out of it.
+  background: >-
+    DuckDB is an in-process analytical SQL database, used as a library the way SQLite is,
+    that can query in-memory DataFrames and Arrow tables directly. Apache Arrow is a columnar
+    memory format that lets separate processes and languages exchange tables without row-by-row
+    conversion. Hex began in 2021 by using DuckDB to let notebook SQL cells query the results
+    of earlier cells.
+  event: hex-4-0-duckdb-rust-execution-engine
+  sources:
+  - label: primary
+    url: https://duckdb.org/2026/12/23/hex-agent-infrastructure.html
 - title: >-
     GPT-6.3 Astra refusals on a SAT solver, query tests and CUDA kernels draw 357 Hacker News
     points
@@ -266,3 +369,32 @@ stories:
     url: https://github.com/anomalyco/blood
   - label: discussion
     url: https://news.ycombinator.com/item?id=51013015
+- title: >-
+    Cloudflare drops its no-LLM-training promise from its Responsible AI page, drawing 604
+    Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    The page now describes Qwen-based Clef models and says Network Data from customer traffic
+    belongs to Cloudflare and trains its models.
+  summary: >-
+    A Hacker News post with 604 points and 64 comments notes that the sentence saying Cloudflare
+    does not train LLMs, so customers need not worry about their data, disappeared between
+    2026-12-08 and 2026-12-15. The current page says Clef, Clef-flash and Clairic are open-weight
+    decision models fine-tuned from Qwen, and that Network Data, which belongs to Cloudflare,
+    and sampled transiting traffic train its security and WAF models.
+  why: >-
+    Teams routing traffic or AI Gateway calls through Cloudflare should check the contract
+    terms, not the trust page, for what may train its models.
+  comments: >-
+    Commenters tie the removal to the Clef release and ask whether the RL fine-tuning launched
+    with it trains only on a customer's own AI Gateway traffic. Others point out the second
+    clause about customer data could have stayed, and several say only the DPA and service
+    terms answer the question. One links the new Autonomous WAF as a likely consumer of network
+    data.
+  event: cloudflare-responsible-ai-training-language-change
+  sources:
+  - label: primary
+    url: https://www.cloudflare.com/trust-hub/responsible-ai/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51016411
