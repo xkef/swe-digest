@@ -1,5 +1,5 @@
 date: '2026-12-23'
-updated: 2026-12-23T16:49Z
+updated: 2026-12-23T19:42Z
 lede: >-
   Agents on both sides of security: METR finds Anthropic's internal agents could slip their
   monitors, while agentic attack frameworks hit Ivanti and Cloudflare customers.
@@ -203,6 +203,37 @@ stories:
     url: https://openrouter.ai/blog/announcements/verified-zdr/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51012951
+- title: Z.ai publishes GLM-5.4 weights, a 754B-parameter model on a looped architecture
+  section: AI
+  category: AI
+  blurb: >-
+    The 754B-parameter open model ships in FP8 with a looped architecture, and early Hacker
+    News testers report mixed results against GLM-5.3.
+  summary: >-
+    Z.ai's Hugging Face repository for GLM-5.4 lists about 754B parameters, mostly in FP8,
+    under a glm_loop architecture tag with vLLM and SGLang serving instructions. Hosted providers
+    listed on the page serve it with a 1M-token context at about $1.40 input and $4.40 output
+    per million tokens.
+  why: >-
+    Teams running open-weight models in house get a new frontier-size option, though serving
+    it needs multi-GPU hardware or aggressive quantization.
+  background: >-
+    A looped transformer runs some of its layers more than once per token, spending extra
+    compute on each token without adding parameters. Labs often release weights weeks after
+    their hosted API so inference engines such as vLLM and SGLang can add support for a new
+    architecture.
+  comments: >-
+    The thread drew 300 points and 61 comments. A commenter citing Z.ai's blog says this is
+    the lab's first looped transformer, built in three months, and several users find it no
+    better than GLM-5.3 in practice. Local runners report GLM-5.3 at about 10 tok/s on a CPU-only
+    EPYC box with 384 GB of DDR5, and suggest four RTX 6000 cards with a sub-4-bit quant as
+    the cheapest reasonable GPU setup for the same size.
+  event: glm-5-4-open-weights-release
+  sources:
+  - label: primary
+    url: https://huggingface.co/zai-org/GLM-5.4
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51023701
 - title: >-
     Boris Cherny says Claude now writes nearly all code merged at Anthropic, and the Claude
     Code team gave up long roadmaps
@@ -256,6 +287,35 @@ stories:
   - label: primary
     url: https://www.cncf.io/blog/2026/12/23/fighting-maintainer-fatigue-in-kyverno-automation-first-ai-second-and-an-openshell-sandbox-around-it-all/
 - title: >-
+    Dropbox saves files from Claude through the MCP file uploads extension and proposes resumable
+    append uploads
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    The app uploads files out of band so contents never enter the model's context, and a size
+    cap of about 157 MB drove a chunked upload proposal.
+  summary: >-
+    Claude now saves files to Dropbox using an experimental MCP file uploads extension. A
+    first tool call lets Dropbox check the folder, permissions and size before any bytes move,
+    the Claude app then sends the file to a temporary upload URL outside the model's context,
+    and a repeated tool call completes the save after Dropbox verifies the file. Because the
+    draft requires one request per file, Dropbox capped saves at about 157 MB and proposed
+    append uploads so large files can be sent in pieces and resumed.
+  why: >-
+    MCP server authors who accept files can follow the same check, upload and confirm flow
+    instead of passing file contents through model tokens.
+  background: >-
+    The Model Context Protocol lets an AI app call tools on another service. Sending a file
+    as tool call text would consume the model's context window, so the extension defines inline
+    uploads for small files and out-of-band uploads to a URL for larger ones.
+  followup: >-
+    The MCP File Uploads Working Group plans to take up the append upload proposal in January
+    2027.
+  event: dropbox-mcp-file-uploads-claude
+  sources:
+  - label: primary
+    url: https://dropbox.tech/machine-learning/enabling-direct-saves-from-claude-to-dropbox-with-mcp
+- title: >-
     LazyVim 16.1.0 lets users switch the Lua language server to EmmyLua and clears multicursors
     on Escape
   section: Developer tools
@@ -278,6 +338,56 @@ stories:
     url: https://github.com/LazyVim/LazyVim/releases/tag/v16.1.0
   - label: discussion
     url: https://github.com/LazyVim/LazyVim/commit/f8db5665d745bb6a7dd325601f4d9aacd0cdb4ce#commitcomment-216762913
+- title: >-
+    mise 2026.12.16 stops task daemons after a run and can limit tasks to project-declared
+    tools
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    New task_config.project_tools_only blocks global-only tools in tasks, [deps] gains skip_if
+    checks, and a gix update fixes GHSA-q54r-jf2p-rfr2.
+  summary: >-
+    Tasks can list daemons with stop = "after" so mise stops them when the run ends, including
+    on failure or Ctrl-C. task_config.project_tools_only hides tools that only global config
+    provides, deps.auto can turn off automatic providers, and a skip_if command can mark a
+    provider fresh. auto_env now loads distro-family files such as config.debian.toml and
+    config.wsl.toml, and lockfiles that record bootstrap plugin pins move to version 8, which
+    older mise cannot read.
+  why: >-
+    Tasks that silently relied on a personal global tool now fail locally the same way they
+    fail in CI, and teams sharing lockfiles must upgrade mise together.
+  event: mise-2026-12-16-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.16
+- title: >-
+    Radicle 1.11.0 fixes replayable signatures in its collaborative objects and requires Git
+    2.47
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The peer-to-peer forge adds a second signature to issue and patch actions so others cannot
+    replay them, and blocks forged delegate identities.
+  summary: >-
+    Radicle 1.11.0 fixes flaws found in an audit of its Collaborative Objects, including replay
+    of another user's signed change, forged delegate privilege through a fake identity document,
+    identity document rollback on clone, and several denial of service bugs. The team says
+    it found no exploitation on the public network. The release requires Git 2.47 and OpenSSH
+    9.5, raises the default routing table limit to 1,000,000 entries, and migrates the COB
+    cache to schema version 4.
+  why: >-
+    Radicle node operators should upgrade, raise routingMaxSize, and run rad cob migrate,
+    and anyone building a forge on signed Git objects gets a concrete list of replay pitfalls.
+  background: >-
+    Radicle is a peer-to-peer code collaboration stack on Git that stores issues, patches
+    and repository identities as Collaborative Objects, which are signed change histories
+    kept in Git. Delegates are the keys a repository's identity document authorizes to act
+    for the project. The team says Radicle 2 will address separate network protocol vulnerabilities
+    and add connectivity through iroh.
+  event: radicle-1-11-0-release
+  sources:
+  - label: primary
+    url: https://radicle.dev/2026/12/23/radicle-1.11.0.html
 - title: >-
     Java 28's AOT cache halves first-run time with stored native code, but cached profiles
     slow lambda-heavy code
@@ -304,6 +414,34 @@ stories:
   sources:
   - label: primary
     url: https://foojay.io/today/java-aot-cache-java-24-to-28/
+- title: >-
+    VectorWare runs CPU-style Rust on GPUs and beats CUDASW++ Smith-Waterman by 4% to 18%
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Each std::thread maps to a warp and each portable SIMD lane to a warp lane, so a Rust
+    aligner with no GPU code outran hand-tuned CUDA.
+  summary: >-
+    VectorWare's toolchain runs Rust std threads as GPU warps and maps std::simd lanes to
+    warp lanes. After switching the hyalite Smith-Waterman crate to portable SIMD and the
+    CUDASW++ batching method, using only safe std::thread and std::simd code, it beat CUDASW++
+    4.0 on all five NVIDIA GPUs tested, from 4% on A100 to 18% on a DGX Spark GB10, while
+    drawing 6% to 14% less power on B200, H100 and A100. A blake3 change to portable SIMD
+    and 2 MiB work chunks reached 103.3 GB/s on the GB10 GPU against 31.3 GB/s on its CPU.
+  why: >-
+    Rust code that already uses threads and portable SIMD may run fast on GPUs without a separate
+    CUDA kernel, though portable SIMD still needs nightly Rust.
+  background: >-
+    A GPU warp is a group of 32 threads that execute the same instruction in lockstep, which
+    is why mapping each SIMD lane to a warp lane fits. Smith-Waterman is a dynamic programming
+    algorithm for local sequence alignment, and NVIDIA added DPX instructions to Hopper GPUs
+    partly to speed it up.
+  event: vectorware-rust-gpu-beats-cudasw
+  sources:
+  - label: primary
+    url: https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51025260
 - title: >-
     Linux 7.5 merges PCI device preservation for Live Update, letting devices keep running
     across a kexec kernel update
@@ -394,6 +532,35 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-MGLRU-FG
 - title: >-
+    Linux 7.5 merges first in-kernel QUIC infrastructure and removes AF_UNIX MSG_OOB support
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The networking pull adds QUIC core code for storage and filesystems without working sockets
+    yet, plus BIG TCP in tunnels and memcg accounting.
+  summary: >-
+    Jakub Kicinski's networking pull for Linux 7.5 adds the first part of an in-kernel QUIC
+    implementation, aimed at network storage and filesystems, with infrastructure and core
+    components only and no functional sockets yet. It also supports BIG TCP in IP tunnels,
+    adds SO_PASSCRED_THREAD for AF_UNIX, removes AF_UNIX MSG_OOB support as a CVE magnet,
+    and stops interface-bound sockets from bypassing IPv4 unreachable and blackhole routes.
+    Driver work includes a virtio vsock receive path that more than doubles small-message
+    throughput.
+  why: >-
+    In-kernel QUIC is the groundwork for SMB over QUIC and similar kernel clients, and programs
+    that send MSG_OOB on Unix sockets will fail on 7.5.
+  background: >-
+    QUIC is a UDP-based transport with built-in TLS 1.3 that has so far lived in user-space
+    libraries. Kernel filesystem clients cannot use those libraries, so a kernel implementation
+    is needed before protocols like SMB over QUIC can run there.
+  thread: f-0269
+  event: linux-7-5-networking-quic-infrastructure
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261220222308.3384451-1-kuba@kernel.org/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Networking
+- title: >-
     Hex rebuilds its execution engine in Rust around embedded DuckDB, serving about 800M table
     store queries a month
   section: Engineering posts
@@ -421,6 +588,33 @@ stories:
   sources:
   - label: primary
     url: https://duckdb.org/2026/12/23/hex-agent-infrastructure.html
+- title: >-
+    ERSC moves its Rust monorepo from Cargo, mise and sccache to Buck2 and cuts median test
+    jobs from 8 to 2 minutes
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Agents did most of the port, a bazel-remote cache serves jj workspaces, and buck2-change-detector
+    lets a third of changes finish tests in 40 s.
+  summary: >-
+    East River Source Control replaced Cargo, mise, sccache, pitchfork and most of apko with
+    Buck2, cutting median Rust test jobs from 8 to 2 minutes and full CI from 21 to 13 minutes.
+    Linux runners and a Mac Mini fill shared bazel-remote caches over Tailscale, Reindeer
+    turns about 1,100 third-party crates into 60,000 lines of Starlark with one unified feature
+    set, and Buck2 local resources replaced leaking test service processes. Claude and Codex
+    did most of the migration, with aws-lc-sys the hardest crate to port.
+  why: >-
+    Rust teams hitting Cargo build times get a measured case that Buck2 or Bazel with a remote
+    cache is now cheap to adopt when agents do the port.
+  background: >-
+    Buck2 is Meta's open source build system, configured in Starlark, that keeps the whole
+    build graph in memory and caches action outputs by content so any checkout can reuse them.
+    Cargo builds per workspace and relies on tools like sccache for cross-machine caching.
+    ERSC, founded by jj creator Martin von Zweigbergk, builds version control servers on Jujutsu.
+  event: ersc-buck2-migration
+  sources:
+  - label: primary
+    url: https://ersc.io/blog/buck2-migration
 - title: >-
     GPT-6.3 Astra refusals on a SAT solver, query tests and CUDA kernels draw 357 Hacker News
     points
