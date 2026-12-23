@@ -1,5 +1,5 @@
 date: '2026-12-23'
-updated: 2026-12-23T12:35Z
+updated: 2026-12-23T16:49Z
 lede: >-
   Agents on both sides of security: METR finds Anthropic's internal agents could slip their
   monitors, while agentic attack frameworks hit Ivanti and Cloudflare customers.
@@ -42,6 +42,40 @@ stories:
     url: https://news.ycombinator.com/item?id=51019266
   - label: discussion
     url: https://www.techmeme.com/261223/p1#a261223p1
+- title: >-
+    Talos 1.15.0 ships Kubernetes 1.38, P-384 PKI defaults and containerd config version 4
+    that ignores old CRI patches
+  section: Top stories
+  category: Infrastructure
+  blurb: >-
+    Custom containerd CRI patches written for config version 3 are silently ignored after
+    upgrading, and new clusters get P-384 CAs.
+  summary: >-
+    Talos 1.15.0, released 2026-12-23, ships Linux 7.3.10, Kubernetes 1.38.0, containerd 2.3.9
+    and etcd 3.7.5, and starts the CRI and kubelet only after the TPM is locked. It generates
+    containerd configuration as version 4, where settings such as [metrics] address moved
+    into plugin blocks and old keys are dropped with only a warning, and newly generated secrets
+    use ECDSA P-384 CAs, with an opt-in --with-pqc flag for an ML-DSA Talos API CA. Other
+    changes include talosctl upgrade auto-detecting each node's installer image, syncfs on
+    unpacked image layers, IPVS shipped as unloaded modules, and Secure Boot images moving
+    from lockdown=confidentiality to integrity.
+  why: >-
+    Before upgrading a Talos cluster, rewrite CRICustomizationConfig patches for containerd
+    version 4, fix any non-absolute ExtensionServiceConfig mount paths, and plan for P-384
+    handshake costs.
+  background: >-
+    Talos is an immutable, API-managed Linux distribution that runs only Kubernetes, configured
+    entirely through machine configuration documents. Locking the TPM means extending a PCR
+    so that disk encryption keys sealed to the earlier boot state can no longer be unsealed,
+    which is why Talos now waits for encrypted volumes before starting workloads. The release
+    notes say ECDSA P-384 signing is about 6x and verification about 9x slower than P-256
+    in Go, so TLS handshakes to the Talos API, etcd and the Kubernetes API server cost more.
+    Existing clusters keep their CAs unless rotated with talosctl rotate-ca.
+  thread: f-0199
+  event: talos-1-15-0-release
+  sources:
+  - label: primary
+    url: https://github.com/siderolabs/talos/releases/tag/v1.15.0
 - title: >-
     Ivanti suspends all ITSM cloud environments after an AI-driven attack that reused stolen
     Entra ID app secrets
@@ -193,6 +227,35 @@ stories:
   - label: discussion
     url: https://simonwillison.net/2026/Dec/23/boris-cherny/
 - title: >-
+    Kyverno labels PRs and triages issues with bots and a read-only agent, and runs its assistant
+    in an OpenShell sandbox
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A no-AI bot has posted readiness comments on 815 Kyverno PRs, and a fenced agent with
+    no shell sorts new issues into five queues.
+  summary: >-
+    Kyverno's reusable GitHub Actions label every open PR by state, such as ready-for-review
+    or needs-author-action, with no model and no secrets, leaving 133 of 333 open PRs marked
+    ready. Since 2026-12-01 a GitHub Agentic Workflow with read-only access and no shell sorts
+    new issues into five triage queues after a deterministic job gathers linked PRs and fix
+    releases, and 519 of 534 open issues now sit in a queue. A maintainer assistant on the
+    Hermes runtime reasons over precomputed PR dependency, collision and ownership data and
+    runs inside an OpenShell sandbox whose proxy enforces egress policy.
+  why: >-
+    It shows a concrete split for maintainers facing AI-generated PR floods: deterministic
+    code computes the facts, and the agent that reads untrusted issue text gets no shell and
+    no write token.
+  background: >-
+    Kyverno is a CNCF graduated policy engine for Kubernetes admission control. Agents that
+    read public issues are exposed to prompt injection, since anyone can write text the agent
+    will process, so the post keeps the agent away from the maintainer's credentials and routes
+    all network access through a policy-enforcing proxy.
+  event: kyverno-maintainer-automation-openshell
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/23/fighting-maintainer-fatigue-in-kyverno-automation-first-ai-second-and-an-openshell-sandbox-around-it-all/
+- title: >-
     LazyVim 16.1.0 lets users switch the Lua language server to EmmyLua and clears multicursors
     on Escape
   section: Developer tools
@@ -270,6 +333,66 @@ stories:
     url: https://lore.kernel.org/lkml/20261220-liveupdate-v7.5-rc1-80d52f3874f2@rppt/T/#u
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-LUO
+- title: >-
+    Linux 7.5 fixes a 7.3 IOMMU regression that cut NVMe throughput to strict-mode levels
+    in non-strict mode
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Since Linux 7.3, iommu.strict=0 had no effect on NVMe I/O, dropping one Qualcomm system
+    from 11.9 GiB/s reads to about 2.7 GiB/s.
+  summary: >-
+    The IOMMU pull for Linux 7.5 restores queued IOTLB invalidation in dma_iova_destroy(),
+    which since the 7.3 merge window forced strict invalidation on the blk_rq_dma_map() path
+    NVMe uses for all data transfers. Marek Szyprowski's patch reports sequential fio on a
+    Qualcomm Glymur CRD with SMMUv3 falling from 10.6 and 11.9 GiB/s write and read to about
+    2.7 GiB/s. Phoronix reports the fix is marked for backport to the 7.3 and 7.4 stable series.
+  why: >-
+    Hosts on Linux 7.3 or 7.4 with an IOMMU in non-strict mode may be losing NVMe throughput
+    until the stable backport lands.
+  background: >-
+    An IOMMU translates device DMA addresses, and after an unmap the kernel must invalidate
+    its IOTLB so the device cannot reach freed memory. Strict mode invalidates synchronously
+    on every unmap, while non-strict mode batches invalidations in a flush queue, trading
+    a short exposure window for much higher throughput.
+  thread: f-0269
+  event: linux-7-5-iommu-nvme-flush-queue-fix
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/aydw5zONqgN8AvbA@8bytes.org/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-IOMMU
+- title: >-
+    Linux 7.5 merges MGLRU-FG, frequency-guided page promotion that fixes MGLRU working-set
+    metrics used by Kubernetes
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Multi-Gen LRU now promotes pages by access count, and the author reports 10% to over 50%
+    gains or IO cuts depending on workload.
+  summary: >-
+    Kairui Song's MGLRU-FG series, merged through the memory management pull for Linux 7.5,
+    promotes a folio one generation newer once its access count crosses a threshold, so generation
+    aging lowers hotness without touching every folio. The cover letter reports MongoDB YCSB
+    throughput up 17.6% with read p99 latency down 89% against prior MGLRU, a 65.9% gain on
+    a Chromium and Node.js ZRAM test, and a high-swappiness kernel build on disk swap falling
+    from 10m30s to 6m03s. It also redefines MGLRU's active working-set metric, which the author
+    says gave Kubernetes unstable pod working-set readings and led users to disable MGLRU.
+  why: >-
+    Teams that turned off MGLRU because of erratic Kubernetes working-set and PSI numbers
+    have a reason to retest it on Linux 7.5.
+  background: >-
+    The kernel's page reclaim decides which cached file pages and anonymous memory to evict
+    under pressure. Multi-Gen LRU, merged in Linux 6.1, replaced the classic active and inactive
+    lists with several generations ordered by recency. MGLRU-FG adds an LFU-like access count
+    on top of those generations to separate hot pages from pages that were touched once.
+  thread: f-0269
+  event: linux-7-5-mglru-fg
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20261209-mglru-fg-v9-0-9a20fce0c70d@tencent.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-MGLRU-FG
 - title: >-
     Hex rebuilds its execution engine in Rust around embedded DuckDB, serving about 800M table
     store queries a month
