@@ -1,5 +1,5 @@
 date: '2026-12-23'
-updated: 2026-12-23T19:42Z
+updated: 2026-12-23T22:07Z
 lede: >-
   Agents on both sides of security: METR finds Anthropic's internal agents could slip their
   monitors, while agentic attack frameworks hit Ivanti and Cloudflare customers.
@@ -234,6 +234,36 @@ stories:
     url: https://huggingface.co/zai-org/GLM-5.4
   - label: discussion
     url: https://news.ycombinator.com/item?id=51023701
+- title: >-
+    Cloudflare splits tokenization and vision encoding from prefill, cutting p95 time to first
+    token 51.9%
+  section: AI
+  category: AI
+  blurb: >-
+    Cloudflare moved tokenization and vision encoding off prefill GPUs for multimodal models,
+    cutting p95 time to first token by 51.9%.
+  summary: >-
+    Workers AI now runs tokenize-encode-prefill-decode (TEPD) disaggregation, with a CPU-only
+    tokenizer service built on vLLM's render entrypoint and four single-GPU vision encoder
+    replicas for its whole DeepSeek-V4.1-Flash-1214 deployment. A Rust load balancer orchestrates
+    the stages, which allows KV cache-aware routing without session affinity and skips repeated
+    image preprocessing and encoding on cached requests. In production p95 TTFT fell 51.9%
+    while prompt tokens served per second rose 24.2%.
+  why: >-
+    Teams self-hosting multimodal open-weight models can scale CPU tokenization and vision
+    encoding apart from prefill GPUs instead of reserving idle encoder memory on every prefill
+    pod.
+  background: >-
+    Prefill-decode disaggregation runs the compute-bound prompt pass and the memory-bound
+    token generation on separate GPU pools so each scales with its own load. Tokenization
+    and image encoding happen before prefill and by default share the prefill pod, where a
+    single tokenizer worker can queue requests and a vision encoder takes GPU memory from
+    the KV cache. Mooncake, which Cloudflare uses, shares KV cache across prefill pods, but
+    image caches stayed local to each pod.
+  event: cloudflare-tepd-multimodal-disaggregation
+  sources:
+  - label: primary
+    url: https://blog.cloudflare.com/tepd-disaggregation/
 - title: >-
     Boris Cherny says Claude now writes nearly all code merged at Anthropic, and the Claude
     Code team gave up long roadmaps
@@ -561,6 +591,33 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Networking
 - title: >-
+    Pgpool-II 4.8.0 adds the PostgreSQL 19 parser and SSL reload, and drops protocol version
+    2
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Pgpool-II 4.8.0 imports the PostgreSQL 19 parser, reloads SSL certificates without restart
+    and drops protocol version 2 clients.
+  summary: >-
+    Pgpool-II 4.8.0, released 2026-12-23, is the first stable 4.8 release. It imports the
+    PostgreSQL 19 SQL parser, tracks recent table writes across sessions to steer load balancing,
+    can read replication delay from an external command, reloads SSL certificates without
+    a restart, sends extended-query Sync only to participating backends, and removes frontend/backend
+    protocol version 2.
+  why: >-
+    Pgpool users moving to PostgreSQL 19 get matching SQL parsing, and certificate rotation
+    no longer needs a pooler restart.
+  background: >-
+    Pgpool-II is middleware between clients and PostgreSQL that pools connections, routes
+    reads to replicas and handles failover, so it parses SQL to decide where each query can
+    go. Write tracking across sessions helps avoid sending a read to a replica that has not
+    yet replayed a just-committed write. Protocol version 2 is the wire protocol PostgreSQL
+    replaced with version 3 in release 7.4.
+  event: pgpool-ii-4-8-0-release
+  sources:
+  - label: primary
+    url: https://www.postgresql.org/about/news/pgpool-ii-480-released-3503/
+- title: >-
     Hex rebuilds its execution engine in Rust around embedded DuckDB, serving about 800M table
     store queries a month
   section: Engineering posts
@@ -615,6 +672,61 @@ stories:
   sources:
   - label: primary
     url: https://ersc.io/blog/buck2-migration
+- title: >-
+    Baseten serves decision models with prefill only, where bidirectional layers rule out
+    prefix KV cache reuse
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Baseten serves decision models with prefill only, using block-bidirectional attention
+    that blocks prefix caching but reads state once.
+  summary: >-
+    Baseten's five open decision models, from the 2B joey-1 to the 31B bison-1, answer multiple-choice
+    questions about a state with probabilities and generate no decode tokens. bison-1 inserts
+    a block-bidirectional attention layer after every five causal layers, which prevents prefix
+    KV cache reuse across requests but lets one request carry many questions while the state
+    is processed once. Models run in FP8 on a single H100 or B200 without model parallelism
+    and scale horizontally for 30 to 100 ms latency targets.
+  why: >-
+    Callers of decision models should batch many questions per state in one request, since
+    there is no cached-token discount and state tokens are billed once per request.
+  background: >-
+    Prefix caching works in ordinary LLMs because causal attention makes a token's keys and
+    values depend only on earlier tokens, so a shared prefix yields identical KV entries.
+    Bidirectional attention, common in embedding and reranking models, lets each token attend
+    to the whole block, so the same prefix produces different values when later tokens change.
+  event: baseten-decision-model-inference
+  sources:
+  - label: primary
+    url: https://www.baseten.co/blog/inference-engineering-for-decision-models/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51025904
+- title: >-
+    Right-biased min trees cost Fidget's GPU interpreter 37% by defeating its register-allocated
+    tape simplification
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Fidget's GPU interpreter lost 37% after right-biased min trees made its register allocator
+    emit copy chains that tape simplification kept.
+  summary: >-
+    Matt Keeter traced a 37% GPU rendering regression in the Rust library Fidget to a change
+    that built union trees right-biased instead of left-biased. Its single-pass reverse register
+    allocator reuses the output register for the left argument, so right-biased min chains
+    alternate registers and simplify into chains of copy instructions rather than one. He
+    fixed it by always placing the higher-rank node on the left in the min and max constructors.
+  why: >-
+    Expression shape can interact with a simple register allocator and peephole simplifier
+    to change runtime cost, so tree layout belongs in performance tests for bytecode interpreters.
+  background: >-
+    Fidget evaluates implicit surfaces by lowering expression graphs to a bytecode tape and
+    then pruning min and max branches that interval arithmetic proves are always chosen in
+    a spatial region. On a register-allocated tape, pruning to the right-hand argument needs
+    a copy instruction, while pruning to the left-hand one can delete the instruction.
+  event: fidget-tree-biasing-regression
+  sources:
+  - label: primary
+    url: https://mattkeeter.com/blog/2026-12-22-tree-biasing
 - title: >-
     GPT-6.3 Astra refusals on a SAT solver, query tests and CUDA kernels draw 357 Hacker News
     points
