@@ -1,5 +1,5 @@
 date: '2026-12-24'
-updated: 2026-12-24T12:43Z
+updated: 2026-12-24T16:44Z
 stories:
 - title: >-
     Anthropic's OSS Scanner sent 85,077 vulnerability reports in two months, and maintainers
@@ -70,6 +70,41 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Mold-3.1-Linker
 - title: >-
+    Rust 1.101.0 stabilizes per-function #[optimize], Cargo trim-paths, and git CLI fetches
+    by default
+  section: Top stories
+  category: Languages
+  blurb: >-
+    Rust's Christmas Eve release lets single functions opt into size, speed or no optimization,
+    and Cargo now shells out to git for dependencies.
+  summary: >-
+    Rust 1.101.0, released 2026-12-24, stabilizes #[optimize(size)], #[optimize(speed)] and
+    #[optimize(none)], which apply only to optimized builds, and adds std::sync::SyncView,
+    which exposes non-Sync fields only through unique access. Cargo gains build.profile and
+    install.profile settings, stabilizes the trim-paths profile option from RFC 3127, and
+    now fetches git dependencies with the git CLI when it is installed. Cargo says it plans
+    to require git for git fetches in a future release, and net.git-fetch-with-cli=false restores
+    the built-in client for now.
+  why: >-
+    Git dependency fetches now follow your SSH config and credential helpers, which can change
+    behavior in CI images, and trim-paths lets release builds stop leaking home directory
+    paths.
+  background: >-
+    Before this release, Cargo used the libgit2-based client built into Cargo for git dependencies
+    unless users opted into the CLI. That client ignored parts of the user's git and SSH setup,
+    which was a long-standing source of authentication failures. trim-paths rewrites absolute
+    source paths in binaries and debug info, a request first filed nearly a decade ago, to
+    help reproducible builds and privacy.
+  comments: The Hacker News thread had 96 points and 11 comments at fetch time.
+  event: rust-1-101-0-release
+  sources:
+  - label: primary
+    url: https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/
+  - label: discussion
+    url: https://github.com/rust-lang/rust/releases/tag/1.101.0
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51037898
+- title: >-
     pyxcp 0.31.1 and 0.31.2 on PyPI shipped a payload downloader through the project's own
     trusted publishing workflow
   section: Security
@@ -123,6 +158,32 @@ stories:
     url: https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/
+- title: >-
+    PaperCut warns AI-built exploit chains hit NG and MF servers and ships fixes on 2026-12-28
+  section: Security
+  category: Security
+  blurb: >-
+    PaperCut tells admins to take NG and MF print servers off the internet now, with patched
+    26.0.8 and 25.0.15 builds due on 2026-12-28.
+  summary: >-
+    PaperCut's 2026-12-24 advisory, as reported by BleepingComputer, says attackers are using
+    AI-generated multi-step exploit chains against internet-facing PaperCut NG and MF servers,
+    with targeted exploitation already seen, and that Anthropic was among the reporters. Versions
+    26.0.8 and 25.0.15 will ship on 2026-12-28 at 23:00 UTC, 26.0.7 and 25.0.14 are affected,
+    and fixes will not be backported to version 24 or earlier. Until then PaperCut advises
+    blocking internet access to the servers and checking for rogue admin accounts, unfamiliar
+    plugin files and tampered logs.
+  why: >-
+    Teams running PaperCut should take it off the internet over the holiday, because the vendor
+    expects bots to reverse engineer the fixes within 24 to 48 hours of release.
+  followup: >-
+    PaperCut NG and MF 26.0.8 and 25.0.15 release on 2026-12-28 at 23:00 UTC, with technical
+    details promised afterward.
+  event: papercut-ng-mf-ai-assisted-zero-day-2026-12
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/
+  thread: f-0272
 - title: >-
     Hetzner prefix 116.202.0.0/16 loses reachability after a third-party network announces
     it incorrectly
@@ -308,6 +369,64 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Non-MM
 - title: >-
+    Talos 1.16.0-alpha.0 limits where registries can redirect image pulls and derives disk
+    GUIDs from the UKI
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Talos' first 1.16 pre-release blocks registry redirects to private IPs or plain HTTP for
+    its own image pulls, which can break split registries.
+  summary: >-
+    Talos 1.16.0-alpha.0, tagged 2026-12-24, enforces a destination policy on image pulls
+    Talos does itself, such as etcd, kubelet and the installer (GHSA-f8w3-6xjc-xvf6). Redirects,
+    token realms and layer URLs may only go to public IPs or IPs of the same class as the
+    registry endpoint, and HTTPS registries cannot redirect to HTTP. A new ImagePullConfig
+    document can switch enforcement to logging. The alpha also derives disk image GUIDs from
+    the UKI, enables Flannel health probes on port 8081, narrows trustd's listen addresses,
+    and ships Kubernetes 1.38.0, Linux 7.3.10 and containerd 2.3.9.
+  why: >-
+    Clusters whose registry has a public endpoint but keeps its token server or blob storage
+    on private addresses will see Talos system image pulls fail unless they change the setup
+    or turn enforcement off.
+  background: >-
+    Talos Linux is an immutable, API-managed OS for Kubernetes nodes, and it pulls some system
+    images itself, outside the CRI runtime that pulls pod images. A registry can send a client
+    elsewhere through HTTP redirects, the token realm in its auth challenge, or foreign layer
+    URLs in a manifest. A hostile registry can abuse this as server-side request forgery against
+    internal addresses.
+  event: talos-1-16-0-alpha-0-release
+  sources:
+  - label: primary
+    url: https://github.com/siderolabs/talos/releases/tag/v1.16.0-alpha.0
+- title: >-
+    pgvector 1.0 makes filtered HNSW searches complete but a distance-filter query 78 times
+    slower, a benchmark finds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Moving 975,000 HNSW-indexed vectors to pgvector 1.0 fixed short filtered results, but
+    distance-filter queries now read up to 20,000 tuples.
+  summary: >-
+    Efrain Garay upgraded a byte-identical copy of a pgvector 0.8.6 database to 1.0.0 and
+    ran 36 interleaved block pairs. Unfiltered HNSW search got 3% faster at ef_search 40.
+    Because iterative scans now default to strict_order, a 1% filter returns 10 rows instead
+    of 0.43, with recall rising from 0.042 to 0.882 and latency from 1.28 to 17.25 ms. A query
+    with a distance filter that fewer rows than the LIMIT could pass went from 1.46 to 105.86
+    ms, reading about 19,475 tuples instead of 40. The materialized CTE from the upgrade note
+    brought it to 1.23 ms.
+  why: >-
+    Before upgrading, find queries that filter on embedding distance and rewrite them as a
+    materialized CTE, and expect filtered searches to return full results at higher latency.
+  background: >-
+    HNSW is a graph index for approximate nearest-neighbor search. It gathers ef_search candidates
+    and hands them to PostgreSQL, which applies the WHERE clause afterward, so selective filters
+    used to leave queries short of their LIMIT. Iterative scans, added in 0.8.0 but off by
+    default, make the index keep fetching candidates up to hnsw.max_scan_tuples.
+  event: pgvector-1-0-upgrade-benchmark
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9IA
+- title: >-
     OpenAI says its new cryptography safeguards apply even under Daybreak, as refusal complaints
     top Hacker News
   section: Hacker News
@@ -369,3 +488,31 @@ stories:
     url: https://eieio.games/shellvetica/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51025885
+- title: >-
+    Jensen Huang says Nvidia will be a frontier model company and rent chips where end use
+    is unclear, drawing 653 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Nvidia's CEO pitches open Nemotron models for partners to post-train, and says Nvidia
+    will rent, not sell, chips where export questions exist.
+  summary: >-
+    In a No Priors interview reported by Vector Wire, Huang said Nvidia will push Nemotron
+    toward the language frontier while partners such as Mistral, Perplexity and Cognition
+    post-train it, and that Nvidia will keep ownership of chips and rent them wherever end-use
+    questions exist. The Hacker News thread reached 653 points and 407 comments.
+  why: >-
+    An Nvidia-backed open base model family and a hardware rental model would change both
+    where open weights come from and how GPU capacity is bought.
+  comments: >-
+    Commenters read the rental plan as hardware as a service, and some compared it to IBM's
+    leasing model before antitrust action. Others argued it shifts capital risk from data
+    center builders to Nvidia, or that it may apply only to export-restricted markets. Several
+    noted that Nvidia now competes with its biggest customers, which pushes labs toward their
+    own chips while fab capacity stays the constraint.
+  event: nvidia-frontier-model-company-huang-interview
+  sources:
+  - label: primary
+    url: https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51036170
