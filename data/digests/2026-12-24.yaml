@@ -1,0 +1,244 @@
+date: '2026-12-24'
+updated: 2026-12-24T07:39Z
+stories:
+- title: >-
+    Anthropic's OSS Scanner sent 85,077 vulnerability reports in two months, and maintainers
+    patched a quarter
+  section: Top stories
+  category: AI
+  blurb: >-
+    Anthropic reports maintainers merged Claude-written security patches unchanged 17% of
+    the time, and those were rarely reverted.
+  summary: >-
+    Anthropic says 594 projects enrolled in OSS Scanner after its October launch, and by 2026-12-15
+    it had sent 85,077 reports. Maintainers patched 25% of them, including 4,378 of the 12,253
+    rated high or critical (36%), with a median time to fix of 6.6 days. Of the Claude patches
+    merged unchanged, 0.2% were reverted or corrected within 14 days, against 2.3% for patches
+    maintainers wrote. API costs came to about $8.7 million, or $79 per report.
+  why: >-
+    Maintainers can now get findings as private GitHub Security Advisories with a minimum
+    severity, and the data suggests a model-written patch helps a fix land faster.
+  background: >-
+    Coordinated vulnerability disclosure means reporting a flaw privately to maintainers and
+    giving them time to fix it before publication. Anthropic began scaling up disclosures
+    after Claude Mythos Preview in April. Between April and early October it sent 1,338 hand-validated
+    vulnerabilities, and maintainers patched at least 496. OSS Scanner replaced hand validation
+    with an opt-in, self-service pipeline that batches reports and attaches up to three patches
+    vetted by a second agent.
+  comments: >-
+    External reviewers judged 99 of 100 recent high and critical findings good enough for
+    Anthropic's disclosure bar. Maintainers who commented on about 1,600 advisories said 3.5%
+    of findings were not bugs. The most common complaint was severity ratings set higher than
+    the project's threat model supports.
+  event: anthropic-oss-scanner-early-results-2026-12
+  sources:
+  - label: primary
+    url: https://www.anthropic.com/research/oss-scanner-dec-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51025439
+- title: >-
+    pyxcp 0.31.1 and 0.31.2 on PyPI shipped a payload downloader through the project's own
+    trusted publishing workflow
+  section: Security
+  category: Security
+  blurb: >-
+    Attackers pushed to pyxcp's branches and let its OIDC trusted publishing ship a Linux
+    payload downloader in two PyPI releases on 2026-12-09.
+  summary: >-
+    Socket found that pyxcp 0.31.1 and 0.31.2, published 2026-12-09, carry a launcher in the
+    C++ extension that runs on import, plus a helper that fetches and executes a binary from
+    dl[.]deployreport[.]io over plain HTTP. Only Linux builds had both parts. The workflow
+    published to PyPI on any push to master or develop with no tag restriction or environment
+    approval, so the malicious releases carried valid attestations. Earlier, secret-dumping
+    workflows hit 24 of the maintainer's repositories on 2026-11-24, and an identical Windows
+    loader was attached as a release asset to 24 repositories on 2026-11-29. Those assets
+    were still served on 2026-12-23.
+  why: >-
+    A trusted publishing job that runs on branch pushes turns any push access into publish
+    rights, so limit publishing to tags behind a protected environment.
+  background: >-
+    PyPI trusted publishing lets a CI job upload with a short-lived OIDC token instead of
+    a stored API token. The resulting attestation proves which workflow built the package,
+    not that its code is benign. The digest covered the same failure in pymilvus 3.0.6 on
+    2026-12-22, where the project's release workflow shipped a credential stealer.
+  event: pyxcp-pypi-compromise-2026-12
+  sources:
+  - label: primary
+    url: https://socket.dev/blog/pyxcp-compromise?utm_medium=feed
+- title: >-
+    ServiceNow fixes CVE-2026-138442, an unauthenticated AI Platform sandbox escape exploited
+    before the patch
+  section: Security
+  category: Security
+  blurb: >-
+    An unauthenticated script sandbox escape in ServiceNow's AI Platform was exploited before
+    the fix, and CISA added it to KEV on 2026-12-22.
+  summary: >-
+    ServiceNow's advisory KB3241765, first published 2026-12-16, rates CVE-2026-138442 critical.
+    The flaw lets an unauthenticated user bypass script sandbox restrictions and run arbitrary
+    code on an instance. ServiceNow says it detected limited exploitation before remediation
+    and notified affected customers. It patched hosted instances itself, and self-hosted customers
+    must install releases such as Zurich Patch 12a W48 or Australia Patch 5b W48. The same
+    batch fixes CVE-2026-133518 and CVE-2026-129922, and BleepingComputer reports CISA added
+    CVE-2026-138442 to its Known Exploited Vulnerabilities catalog on 2026-12-22.
+  why: >-
+    Self-hosted ServiceNow operators must confirm they run one of the listed patch levels,
+    because only hosted instances were updated automatically.
+  event: servicenow-cve-2026-138442-sandbox-escape
+  sources:
+  - label: primary
+    url: https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/
+- title: >-
+    Hetzner prefix 116.202.0.0/16 loses reachability after a third-party network announces
+    it incorrectly
+  section: Outages
+  category: Outage
+  blurb: >-
+    A third-party network's incorrect announcement cut reachability to Hetzner IPs in 116.202.0.0/16
+    from 06:00 UTC until Hetzner overrode it.
+  summary: >-
+    Hetzner's status page says IPs in 116.202.0.0/16 had reachability problems from 2026-12-24
+    06:00 UTC because a third-party network made an incorrect routing announcement. It lists
+    datacenter, vSwitch, uplink, backbone and Cloud Network systems as affected. At 07:28
+    UTC Hetzner said it had adjusted its own announcements so they take precedence and the
+    prefix should be fully reachable again. The incident was still in monitoring.
+  why: >-
+    Services with addresses in that range may have been unreachable for about 90 minutes,
+    which explains failed health checks or webhooks in that window.
+  background: >-
+    Networks tell each other which address ranges they serve through BGP announcements. When
+    another network announces a prefix it does not own, through a leak or a hijack, some routers
+    send that traffic to the wrong place. Routers prefer the most specific matching prefix,
+    so the owner usually recovers by announcing more specific routes. RPKI route origin validation
+    blocks such announcements only where both sides deploy it.
+  event: hetzner-116-202-prefix-routing-2026-12-24
+  sources:
+  - label: primary
+    url: https://status.hetzner.com/incident/0e3bd7cd-d04f-43cd-bd6e-813258a8b888
+- title: >-
+    E2B compares Firecracker and gVisor for agent sandboxes as Firecracker 1.19 previews GPU
+    passthrough
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    gVisor runs on VMs without KVM and supports NVIDIA GPUs, while Firecracker gives agents
+    a full kernel that runs Docker without special flags.
+  summary: >-
+    E2B, which runs one Firecracker microVM per sandbox, says gVisor implements 295 of 385
+    amd64 system calls fully or partly. gVisor cannot mount ext4 inside the sandbox and needs
+    flags such as --allow-packet-socket-write to run Docker 28 and later. Firecracker requires
+    KVM and recommends bare metal. Its 1.19.0 release, tagged 2026-12-16, adds VFIO GPU passthrough
+    as a developer preview that rules out snapshots while a device is attached. gVisor supports
+    T4, A100, A10G, L4 and H100 GPUs through nvproxy.
+  why: >-
+    Choose gVisor when agents run a fixed, tested toolchain on Kubernetes or cloud VMs, and
+    a microVM when each task installs its own software or runs Docker.
+  background: >-
+    Firecracker is a Rust virtual machine monitor on Linux KVM that boots a separate guest
+    kernel per sandbox behind a small set of virtio devices. gVisor is a Linux system call
+    layer written in Go that runs in user space and answers the sandboxed program's calls
+    instead of the host kernel. Both are stronger boundaries than a plain container, which
+    shares the host kernel.
+  comments: >-
+    The Hacker News thread drew 156 points and 77 comments. The comparison comes from a vendor
+    that sells Firecracker-based sandboxes.
+  event: e2b-firecracker-vs-gvisor-agent-sandboxes
+  sources:
+  - label: primary
+    url: https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51028083
+- title: >-
+    Linux 7.5 merges CONFIG_KALLSYMS_LINEINFO, which prints source file and line in kernel
+    stack traces
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    An opt-in table embedded in the kernel image lets oopses print file:line, including for
+    modules, at a cost of 8 MiB on x86_64.
+  summary: >-
+    Sasha Levin's series embeds a compact address-to-line table in the kernel image, so stack
+    traces show source locations without decode_stacktrace.sh or a debug vmlinux. Further
+    patches extend it to loadable modules, delta-compress the tables and add KUnit tests.
+    On x86_64 defconfig the stripped image grows from 52.2 to 60.2 MiB, lookups take no locks
+    or allocations and work from NMI and panic context. Phoronix reports it merged through
+    Andrew Morton's non-MM pull for 7.5.
+  why: >-
+    Fleet and distribution operators can get readable crash traces from production machines
+    without shipping debuginfo, in exchange for a larger kernel image.
+  background: >-
+    Kernel oopses normally print frames as symbol plus offset, such as ext4_do_update_inode+0x2a1/0x4c0.
+    Decoding those to source lines needs the exact vmlinux built with debug info, which is
+    often lost by the time anyone reads the report. The series also resolves frames inside
+    inlined helpers and assembly files, which symbol plus offset cannot express.
+  thread: f-0269
+  event: linux-7-5-kallsyms-lineinfo
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20261106132432.248387-1-sashal@kernel.org/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Non-MM
+- title: >-
+    OpenAI says its new cryptography safeguards apply even under Daybreak, as refusal complaints
+    top Hacker News
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A 1,599-point Tell HN on Claude refusals and a 525-point one on OpenAI's Daybreak drew
+    an OpenAI staffer to admit false positives on CTF work.
+  summary: >-
+    Complaints about AI safeguards spread across three Hacker News threads on 2026-12-23.
+    A Tell HN titled Claude is stopping my everything drew 1,599 points and 722 comments,
+    and an Ask HN on whether guardrails lead to dystopia drew 523 points and 429 comments.
+    A third thread, with 525 points and 207 comments, says 6.1-Sol with Daybreak Blue refused
+    an XOR challenge in a holiday CTF and stopped analyzing a Go binary once it saw sbox and
+    rkeys symbols. An OpenAI cyber safety engineer replied that recent cryptography safeguards
+    still apply with Daybreak enabled and called both cases false positives. He added that
+    running sanitizers or debugging heap corruption should not need Daybreak.
+  why: >-
+    Teams that rely on hosted models for debugging, fuzzing or security review should expect
+    classifier refusals on both vendors and keep a fallback model ready.
+  comments: >-
+    One commenter says Claude began refusing about six weeks ago to commit planning transcripts
+    into commit messages, calling it reasoning extraction. Another posted a 6.3-Astra cyberPolicy
+    error returned for a request to run an application under sanitizers. A third says Claude
+    fixed a security issue and then refused to write tests for it. Several report moving work
+    to DeepSeek, OpenRouter with pi, or local models.
+  event: hn-ai-safeguard-refusals-openai-daybreak-2026-12-23
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51027707
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51019938
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51020354
+- title: >-
+    Shellvetica, a Unix-like system with grep and ed that runs inside a TrueType font, draws
+    1,057 Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    eieio's Shellvetica implements commands like cut, grep and ed purely through font shaping,
+    so it runs in Pages or a browser with no JavaScript.
+  summary: >-
+    Shellvetica is a Unix-like operating system shipped as a font file that runs through TrueType
+    shaping in any text editor that renders it. It offers cut, grep and the ed editor and
+    follows Unix file permission conventions. Users type a dollar sign to start a command
+    and a space plus backslash for enter. Its author warns that editors may run out of memory
+    after about 20 lines of session. The Hacker News thread drew 1,057 points and 144 comments.
+  why: >-
+    It shows that font shaping engines run general computation over untrusted font files,
+    which matters for anyone who renders fonts they did not ship.
+  background: >-
+    Font shaping turns a string of characters into positioned glyphs. OpenType and TrueType
+    shaping tables hold substitution rules that match context and chain lookups, and engines
+    such as HarfBuzz apply them on every render. Chaining enough of those rules lets a font
+    compute, which is how a shell can run inside one.
+  event: shellvetica-font-operating-system
+  sources:
+  - label: primary
+    url: https://eieio.games/shellvetica/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51025885
