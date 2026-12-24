@@ -1,5 +1,5 @@
 date: '2026-12-24'
-updated: 2026-12-24T19:38Z
+updated: 2026-12-24T22:11Z
 stories:
 - title: >-
     Anthropic's OSS Scanner sent 85,077 vulnerability reports in two months, and maintainers
@@ -166,35 +166,6 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51028661
 - title: >-
-    pyxcp 0.31.1 and 0.31.2 on PyPI shipped a payload downloader through the project's own
-    trusted publishing workflow
-  section: Security
-  category: Security
-  blurb: >-
-    Attackers pushed to pyxcp's branches and let its OIDC trusted publishing ship a Linux
-    payload downloader in two PyPI releases on 2026-12-09.
-  summary: >-
-    Socket found that pyxcp 0.31.1 and 0.31.2, published 2026-12-09, carry a launcher in the
-    C++ extension that runs on import, plus a helper that fetches and executes a binary from
-    dl[.]deployreport[.]io over plain HTTP. Only Linux builds had both parts. The workflow
-    published to PyPI on any push to master or develop with no tag restriction or environment
-    approval, so the malicious releases carried valid attestations. Earlier, secret-dumping
-    workflows hit 24 of the maintainer's repositories on 2026-11-24, and an identical Windows
-    loader was attached as a release asset to 24 repositories on 2026-11-29. Those assets
-    were still served on 2026-12-23.
-  why: >-
-    A trusted publishing job that runs on branch pushes turns any push access into publish
-    rights, so limit publishing to tags behind a protected environment.
-  background: >-
-    PyPI trusted publishing lets a CI job upload with a short-lived OIDC token instead of
-    a stored API token. The resulting attestation proves which workflow built the package,
-    not that its code is benign. The digest covered the same failure in pymilvus 3.0.6 on
-    2026-12-22, where the project's release workflow shipped a credential stealer.
-  event: pyxcp-pypi-compromise-2026-12
-  sources:
-  - label: primary
-    url: https://socket.dev/blog/pyxcp-compromise?utm_medium=feed
-- title: >-
     PaperCut warns AI-built exploit chains hit NG and MF servers and ships fixes on 2026-12-28
   section: Security
   category: Security
@@ -220,6 +191,38 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/
   thread: f-0272
+- title: >-
+    Google finds a backdoor in Debian's anacron 2.3-46 through 2.3-53 that runs a hash-matched
+    payload as root
+  section: Security
+  category: Security
+  blurb: >-
+    Google found code in Debian's anacron 2.3-46 through 2.3-53 that runs a hash-matched 4
+    KB file from /tmp as root, hidden in a hash-check fix.
+  summary: >-
+    Google Security reported on oss-security on 2026-12-24 that a commit adding anacrontab
+    hash checking, made to fix a bug its own author filed, hid a backdoor that runs the contents
+    of an exactly 4 KB /tmp/anacron-XXXXXXX file as root when it matches a SHA-256 hash embedded
+    in an error message string. The code also hides the injected job from anacron's log output.
+    The researchers confirmed the mechanism by swapping in their own hash, could not identify
+    the real payload, and reported it to the Debian security team on 2026-12-23.
+  why: >-
+    Systems running Debian-packaged anacron in the affected range carry a root code execution
+    path for whoever holds the payload, so check installed versions and watch for a Debian
+    advisory.
+  background: >-
+    anacron runs periodic jobs on machines that are not always on, catching up on daily, weekly
+    and monthly tasks missed while powered off, and it runs as root. The attack resembles
+    the 2024 xz backdoor: a contributor lands plausible feature code whose malicious path
+    is obscured, here by encoding a hash inside an error message table. Such backdoors are
+    found by audits of package diffs rather than by normal testing, because the trigger needs
+    attacker-supplied input.
+  event: debian-anacron-backdoor-2026-12
+  sources:
+  - label: primary
+    url: https://www.openwall.com/lists/oss-security/2026/12/24/12
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51041924
 - title: >-
     Hetzner prefix 116.202.0.0/16 loses reachability after a third-party network announces
     it incorrectly
@@ -516,6 +519,39 @@ stories:
   - label: primary
     url: https://postgr.es/p/9IA
 - title: >-
+    ReFlex verifies six optimized Rust systems against their specs with Verus and finds 48
+    bugs, 34 of them new
+  section: Engineering posts
+  category: Paper
+  blurb: >-
+    ReFlex proves batched, async Rust code in raft-rs, OpenRaft, TiKV and smoltcp refines
+    its specs, and found 48 bugs with Claude-written proofs.
+  summary: >-
+    ReFlex, built on Verus, records an implementation's state updates and messages in a ghost
+    log and proves they can be regrouped into a legal run of the specification, so batching
+    and async I/O code need not mirror the spec. Applied to raft-rs, OpenRaft, TiKV's transaction
+    layer, smoltcp, libp2p Kademlia and Timely, it found 48 bugs, 34 new, with developers
+    auditing 0.5% to 2.2% of proofs and verified systems performing comparably to the originals.
+    Murat Demirbas reports one person produced 121,132 lines of proofs with Claude Code in
+    8 to 42 hours per system, and bugs included OpenRaft committing an overwritten entry and
+    smoltcp injecting a zero byte into a TCP stream.
+  why: >-
+    Refinement proofs of production Rust distributed code with near-zero runtime cost and
+    AI-written proofs move formal verification closer to ordinary engineering budgets.
+  background: >-
+    Refinement verification proves that every step of an implementation corresponds to a legal
+    step, or no step, of an abstract specification such as a TLA+ model. Earlier code-level
+    verifiers like IronFleet required implementations to be shaped like the spec, roughly
+    one handler per spec action, which rules out batching and pipelining. Verus is a verifier
+    for Rust that keeps spec, proof and executable code separate and erases ghost state at
+    compile time.
+  event: reflex-verus-distributed-systems-refinement
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.17672
+  - label: discussion
+    url: https://muratbuffalo.blogspot.com/2026/12/reflex-verifying-real-world-distributed.html
+- title: >-
     OpenAI says its new cryptography safeguards apply even under Daybreak, as refusal complaints
     top Hacker News
   section: Hacker News
@@ -605,3 +641,39 @@ stories:
     url: https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda
   - label: discussion
     url: https://news.ycombinator.com/item?id=51036170
+- title: >-
+    Codex refuses to compose original MIDI after OpenAI's Sound plugin, drawing three Hacker
+    News threads
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Codex users report GPT-6.3 Astra now refuses to write original MIDI or notation and points
+    them to the Sound plugin, even when it is off.
+  summary: >-
+    A Codex CLI 0.179.0 issue filed on 2026-12-24 reports that GPT-6.3 Astra, GPT-6.2 Astra
+    and GPT-6.2 Sol refuse to compose original music as MIDI, notation or code and redirect
+    users to the new Sound plugin, and several commenters say the refusal persists with Sound
+    disabled in config.toml or with plugins off in codex exec. The theme reached three Hacker
+    News threads: 335 points and 209 comments, 263 points and 88 comments, and 198 points
+    and 74 comments.
+  why: >-
+    A product integration changed model behavior inside a coding agent overnight, breaking
+    game audio, DAW automation and benchmark harness workflows that relied on code-native
+    output.
+  comments: >-
+    Commenters compare it to banning SVG once image generation exists, and one links a post
+    by an OpenAI employee saying the change is intentional. Another says the API is not restricted
+    and that ChatGPT carries copyright wording missing from the API system prompt, while others
+    argue the episode is a reason to run open-weight models whose behavior does not change
+    day to day. One reports a Codex skill derailing a trivial yt-dlp task that worked in a
+    plain bash harness.
+  event: codex-sound-plugin-music-refusal
+  sources:
+  - label: primary
+    url: https://github.com/openai/codex/issues/70477
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51036911
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51042083
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51033607
