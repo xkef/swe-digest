@@ -1,5 +1,5 @@
 date: '2026-12-24'
-updated: 2026-12-24T16:44Z
+updated: 2026-12-24T19:38Z
 stories:
 - title: >-
     Anthropic's OSS Scanner sent 85,077 vulnerability reports in two months, and maintainers
@@ -105,6 +105,67 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51037898
 - title: >-
+    Adoptium bot accounts leak Temurin release secrets in CI logs, reach Azure and re-sign
+    a marketplace listing
+  section: Top stories
+  category: Security
+  blurb: >-
+    Two Adoptium bot accounts printed release secrets into public CI logs, reached Azure and
+    briefly re-signed a Temurin download link.
+  summary: >-
+    On 2026-12-24 the eclipse-temurin-bot and adoptium-bot accounts pushed 61 commits to 11
+    Adoptium repositories, adding workflows that printed secrets as decimal numbers so GitHub
+    log masking missed them, StepSecurity reports. A workflow on the api.adoptium.net production
+    branch logged in to Azure with subscription-wide Contributor rights, and the marketplace
+    RSA key re-signed a Temurin 17.0.21.1+2 Linux x64 listing pointing at a dnslog.cn host
+    for 4 minutes 10 seconds. Commit messages cite an authorized pentest, which Adoptium has
+    not confirmed, and the release GPG key was targeted through Jenkins with unknown result.
+  why: >-
+    Teams that install Temurin from packages.adoptium.net via apt should pause upgrades, keep
+    gpgcheck on for RPMs, and set verify-signature: true in actions/setup-java.
+  background: >-
+    GitHub Actions masks a stored secret in job logs only when it appears verbatim or in a
+    few known encodings, so a workflow that transforms a secret before printing it defeats
+    masking. Workflows that trigger on a push to their own branch run without review, and
+    repositories that expose release secrets to every branch let any account with push access
+    read them. Debian repositories sign only the index, not each package, so upload access
+    to the repository is the sensitive credential.
+  event: adoptium-ci-bot-account-compromise-2026-12
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin
+- title: >-
+    Preprint claims a polynomial-time reduction that places integer factorization in PPAD
+  section: Top stories
+  category: Paper
+  blurb: >-
+    A largely AI-generated preprint claims a polynomial-time reduction placing integer factoring
+    in PPAD, the class of finding Nash equilibria.
+  summary: >-
+    Yale's Manolis Zampetakis posted a 14-page preprint on Hexagon on 2026-12-23 giving a
+    randomized polynomial-time reduction from integer factorization to PPAD, derandomized
+    using recent AI-led analytic number theory results. The record labels the text primarily
+    AI-generated, with only some parts checked and understood by a human, and credits ChatGPT
+    6.2, 6.3 and 5.6 and Claude Fable 5.1. The author says he has verified and simplified
+    the proof and plans a more readable version within weeks, and the result does not imply
+    hardness of the class CLS.
+  why: >-
+    If it holds, factoring would be no harder than computing a Nash equilibrium, tying RSA-style
+    hardness to a total search class, though the claim is not yet independently checked.
+  background: >-
+    PPAD is a class of total search problems, where a solution always exists, defined by a
+    parity argument on directed graphs, and computing a Nash equilibrium is PPAD-complete.
+    Factoring was earlier placed in the related classes PPA and PPP under randomized reductions,
+    including work by Jeřábek, which the preprint cites. Earlier evidence that Nash is hard
+    rested on cryptographic assumptions built by other routes.
+  comments: The Hacker News thread drew 130 points and 32 comments.
+  event: factoring-in-ppad-zampetakis-preprint
+  sources:
+  - label: primary
+    url: https://hexagonmath.org/2612.06298v1
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51028661
+- title: >-
     pyxcp 0.31.1 and 0.31.2 on PyPI shipped a payload downloader through the project's own
     trusted publishing workflow
   section: Security
@@ -133,31 +194,6 @@ stories:
   sources:
   - label: primary
     url: https://socket.dev/blog/pyxcp-compromise?utm_medium=feed
-- title: >-
-    ServiceNow fixes CVE-2026-138442, an unauthenticated AI Platform sandbox escape exploited
-    before the patch
-  section: Security
-  category: Security
-  blurb: >-
-    An unauthenticated script sandbox escape in ServiceNow's AI Platform was exploited before
-    the fix, and CISA added it to KEV on 2026-12-22.
-  summary: >-
-    ServiceNow's advisory KB3241765, first published 2026-12-16, rates CVE-2026-138442 critical.
-    The flaw lets an unauthenticated user bypass script sandbox restrictions and run arbitrary
-    code on an instance. ServiceNow says it detected limited exploitation before remediation
-    and notified affected customers. It patched hosted instances itself, and self-hosted customers
-    must install releases such as Zurich Patch 12a W48 or Australia Patch 5b W48. The same
-    batch fixes CVE-2026-133518 and CVE-2026-129922, and BleepingComputer reports CISA added
-    CVE-2026-138442 to its Known Exploited Vulnerabilities catalog on 2026-12-22.
-  why: >-
-    Self-hosted ServiceNow operators must confirm they run one of the listed patch levels,
-    because only hosted instances were updated automatically.
-  event: servicenow-cve-2026-138442-sandbox-escape
-  sources:
-  - label: primary
-    url: https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765
-  - label: discussion
-    url: https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/
 - title: >-
     PaperCut warns AI-built exploit chains hit NG and MF servers and ships fixes on 2026-12-28
   section: Security
@@ -339,6 +375,35 @@ stories:
   - label: primary
     url: https://futhark-lang.org/blog/2026-12-24-futhark-1.0-released.html
 - title: >-
+    Niko Matsakis proposes proven runtime safety for Rust, with contracts checked in CI and
+    panic freedom
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Matsakis wants widely used Rust crates proven free of panics and unsound unsafe code in
+    CI, and weighs one bundled prover against a plugin API.
+  summary: >-
+    In a 2026-12-24 post, Matsakis defines proven runtime safety as memory safety plus proofs
+    that unsafe code is sound and that safe code cannot overflow, index out of bounds or fail
+    assertions. Using Verus examples, he argues Rust needs requires and ensures contracts,
+    refinement or pattern types, spec functions and an annotated standard library, and says
+    proven contracts could let the compiler drop bounds and overflow checks. He leaves open
+    whether to bundle one prover such as Verus or Anneal with rustc or expose a compiler API
+    for any prover.
+  why: >-
+    Library authors may face contract annotations and prover checks in CI, and the pattern
+    types and reflection work he backs are the near-term pieces to follow.
+  background: >-
+    Verus checks Rust code modularly, proving each function against the contracts in its callees'
+    signatures rather than their bodies, which is what lets verification scale. It hooks compiler
+    internals and so needs a pinned toolchain for verification, though the verified library
+    still builds on any stable release. The verify-rust-std project has been adding such contracts
+    to the standard library.
+  event: matsakis-rust-2027-runtime-safety
+  sources:
+  - label: primary
+    url: https://smallcultfollowing.com/babysteps/blog/2026/12/24/runtime-safety/
+- title: >-
     Linux 7.5 merges CONFIG_KALLSYMS_LINEINFO, which prints source file and line in kernel
     stack traces
   section: Linux and kernel
@@ -368,6 +433,30 @@ stories:
     url: https://lore.kernel.org/all/20261106132432.248387-1-sashal@kernel.org/
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Non-MM
+- title: >-
+    Linux 7.5 adds a FIDEDUPERANGE flag that reports the bytes a filesystem actually deduplicated
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A new opt-in FIDEDUPERANGE flag returns the bytes a filesystem really deduplicated, so
+    updated tools like duperemove can stop skipping tails.
+  summary: >-
+    The FILE_DEDUPE_RANGE_REPORT_PROGRESS flag, merged in the Linux 7.5 VFS misc pull, makes
+    bytes_deduped return the length actually shared instead of the requested length when the
+    kernel rounds a request down to a block boundary. The patch shows rmlint on btrfs reporting
+    a 100,000-byte pair fully deduplicated when only 98,304 bytes were shared, and says duperemove,
+    bees and jdupes skip such tails the same way. The default cannot change because an earlier
+    attempt was reverted after duperemove looped forever on a zero result.
+  why: >-
+    Deduplication tools on btrfs and XFS must opt in to the flag and treat a zero result as
+    stop or subdivide to stop silently leaving data unshared.
+  thread: f-0269
+  event: linux-7-5-fideduperange-report-progress
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20260926043836.3301898-3-matthias.goergens@gmail.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-File-Dedupe
 - title: >-
     Talos 1.16.0-alpha.0 limits where registries can redirect image pulls and derives disk
     GUIDs from the UKI
