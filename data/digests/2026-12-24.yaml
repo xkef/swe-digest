@@ -1,5 +1,5 @@
 date: '2026-12-24'
-updated: 2026-12-24T07:39Z
+updated: 2026-12-24T12:43Z
 stories:
 - title: >-
     Anthropic's OSS Scanner sent 85,077 vulnerability reports in two months, and maintainers
@@ -36,6 +36,39 @@ stories:
     url: https://www.anthropic.com/research/oss-scanner-dec-2026
   - label: discussion
     url: https://news.ycombinator.com/item?id=51025439
+- title: >-
+    mold 3.1.0 adds beta macOS and Windows linkers that link Chromium faster than Apple's
+    ld and lld-link
+  section: Top stories
+  category: Dev tools
+  blurb: >-
+    Rui Ueyama's linker now links Chromium on macOS 1.7x faster than Apple's ld and on Windows
+    4 to 5x faster than lld-link, in beta.
+  summary: >-
+    mold 3.1.0, released 2026-12-24, can link for macOS on ARM64 and x86-64 and for Windows
+    on x86-64, and already builds Chromium and Clang on both, though the new linkers are labeled
+    beta. The release notes report 1.7x over Apple's ld on Chromium, 4 to 5x over lld-link
+    on Chromium and 4.5x over link.exe on Godot, and add a --compact-debug option that cut
+    uncompressed debug info by 33% for Godot and 31% for Clang. It also enables ARM64 BTI,
+    PAC and GCS, ships on crates.io for cargo install, and replaces zlib with zlib-rs.
+  why: >-
+    Rust and C++ teams on macOS or Windows can now try mold to cut link times, with -fuse-ld=mold
+    on macOS and mold-link.exe on Windows, and Cargo setup in coff/README.md.
+  background: >-
+    A linker combines compiled object files into one executable or library. It resolves symbols
+    and applies relocations, and in large C++ and Rust projects linking often dominates incremental
+    rebuild time. Each platform uses its own object format: ELF on Linux, Mach-O on macOS
+    and COFF/PE on Windows. Until now mold handled only ELF. Phoronix notes that mold 3 is
+    a rewrite in Rust.
+  comments: >-
+    Phoronix says the mold 3 line is a rewrite in Rust and calls the macOS and Windows numbers
+    striking. Its piece adds no independent measurements.
+  event: mold-3-1-0-release
+  sources:
+  - label: primary
+    url: https://github.com/rui314/mold/releases/tag/v3.1.0
+  - label: discussion
+    url: https://www.phoronix.com/news/Mold-3.1-Linker
 - title: >-
     pyxcp 0.31.1 and 0.31.2 on PyPI shipped a payload downloader through the project's own
     trusted publishing workflow
@@ -118,6 +151,38 @@ stories:
   - label: primary
     url: https://status.hetzner.com/incident/0e3bd7cd-d04f-43cd-bd6e-813258a8b888
 - title: >-
+    Fermion compresses a 26.4B looped reasoning model to 4.8 GB and keeps 98.8% of its benchmark
+    accuracy
+  section: AI
+  category: AI
+  blurb: >-
+    Fermion compresses Thinking Machines' 26.4B looped Inkling-2-Mini to 4.8 GB and reports
+    98.8% of its accuracy on nine benchmarks.
+  summary: >-
+    Fermion Research released Neutrino-2, a sub-2-bit build of Thinking Machines' Inkling-2-Mini
+    that is 11x smaller than 16-bit weights. On a harness of 11,689 prompts it averaged 86.97%
+    against the 19.5 GB official release's 88.01%, with the largest drop on GPQA-Diamond,
+    78.8% against 85.6%. Fermion's own kernels for Metal 4, ARM64 NEON and CUDA read the packed
+    weights without unpacking them, and it reports up to 102.1 tok/s on a 16 GB M5 MacBook
+    Air with a 131 MB draft head, 2,073 tok/s on one H100 at batch 288, and 131K context in
+    6.3 GB of RAM with its Fermion-KV cache compression.
+  why: >-
+    A 26B reasoning model that fits on a 16 GB laptop changes what can run locally, though
+    the speed figures depend on Fermion's runtime and its datacenter kernels stay proprietary.
+  background: >-
+    A looped model runs one block of layers several times per token, so it gets more compute
+    without more parameters. Quantization stores weights in fewer bits, and errors in a looped
+    core feed back into themselves, which makes such models harder to compress. Speculative
+    decoding uses a small draft head to propose tokens that the main model verifies in parallel,
+    so output stays the same.
+  comments: The Hacker News thread drew 446 points and 204 comments.
+  event: fermion-neutrino-2-release
+  sources:
+  - label: primary
+    url: https://www.fermionresearch.com/research/neutrino-2/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51033885
+- title: >-
     E2B compares Firecracker and gVisor for agent sandboxes as Firecracker 1.19 previews GPU
     passthrough
   section: Agentic coding
@@ -150,6 +215,68 @@ stories:
     url: https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes
   - label: discussion
     url: https://news.ycombinator.com/item?id=51028083
+- title: >-
+    Cognition routes live Devin sessions to Gemini 4 Neon and finds 22.1% fewer scope complaints
+    than with Opus 5.5
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Cognition routed live Devin sessions from Opus 5.5 to Gemini 4 Neon and saw 22.1% fewer
+    scope complaints with the same PR merge rate.
+  summary: >-
+    Cognition randomly routed part of its non-enterprise Devin traffic from Opus 5.5 to Gemini
+    4 Neon and scored each session with metadata and an LLM judge. Under Neon, sessions with
+    user corrections fell 7.5%, completion rose 4.8% and sessions with a merged PR rose 4.4%,
+    but merge rate once a PR was open did not change. Opus put an approved PR into the merge
+    queue in 10 of 10 replays without being asked, and Neon did so in none, until Cognition
+    reworded the merge tool to say that approval is not permission. Opus ran local tests 28%
+    more often and ran pre-commit hooks in 12 of 12 runs against Neon's 3.
+  why: >-
+    The study shows how to judge agent models on live traffic by correction, nudge and scope
+    signals rather than benchmarks, and that tool descriptions can encode rules one model
+    needs and another does not.
+  comments: >-
+    The Hacker News thread reached 394 points and 140 comments. Several developers describe
+    Opus adding large fallback paths, such as for an S3 outage, and tests that only assert
+    framework behavior or that deleted endpoints return 404. Some split work so that Neon
+    plans and coordinates while Opus writes the code. A related post calling Opus 5.6 the
+    most condescending model drew 526 points and 253 comments.
+  event: devin-gemini-neon-vs-opus-routing
+  sources:
+  - label: primary
+    url: https://devin.ai/blog/neon-vs-opus
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51030851
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51030873
+- title: >-
+    Futhark reaches 1.0 after its compiler learns to handle nonuniform nested parallelism
+    on GPUs
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The data-parallel functional language reaches 1.0 now that its compiler can in principle
+    turn every well-typed program into GPU code.
+  summary: >-
+    Troels Henriksen tagged Futhark 1.0 (technically 1.0.1) on 2026-12-24, almost ten years
+    after 0.1.0. The milestone came once work by Amirreza Hashemi let the compiler handle
+    nonuniform nested parallelism, such as a map whose inner array size varies per iteration.
+    The WebGPU backend still has many restrictions. A rewritten type checker and reworked
+    in-place updates closed type system holes, which broke programs that relied on them, and
+    FutharkScript was removed in favor of interpreted Futhark with IO operations.
+  why: >-
+    Code written for Futhark 1.0 is meant to stay working for a long time, so the language
+    is now a steadier target for generating GPU kernels from functional array code.
+  background: >-
+    Futhark is a purely functional array language from the University of Copenhagen (DIKU).
+    It compiles map, reduce and scan programs to CUDA, OpenCL or multicore C. Nested parallelism
+    is easy when inner arrays all share one size, and much harder to flatten onto GPUs when
+    sizes differ per element. Size-dependent types let the compiler check array shape invariants
+    at compile time.
+  event: futhark-1-0-release
+  sources:
+  - label: primary
+    url: https://futhark-lang.org/blog/2026-12-24-futhark-1.0-released.html
 - title: >-
     Linux 7.5 merges CONFIG_KALLSYMS_LINEINFO, which prints source file and line in kernel
     stack traces
