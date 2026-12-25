@@ -1,5 +1,5 @@
 date: '2026-12-25'
-updated: 2026-12-25T07:51Z
+updated: 2026-12-25T12:30Z
 stories:
 - title: >-
     Calif turns Apple's patched TLS leaf-certificate flaw into a 0-click AirDrop chain against
@@ -66,6 +66,35 @@ stories:
   - label: primary
     url: https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack
 - title: >-
+    Michael Stapelberg's agents write a 13k-line Go WiFi supplicant with WPA3 and enterprise
+    auth, tested in a hardware lab
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Coding agents built gokrazy a memory-safe Go WiFi supplicant with WPA3 and RADIUS support,
+    checking their work against real Pis and an AP.
+  summary: >-
+    After Raspberry Pi kernel 6.18.65 turned off the firmware supplicant that gokrazy relied
+    on, Stapelberg had Claude Opus 5.5 and Claude Fable 5.2 implement vibe-supplicant, with
+    Gemini 4 Neon reviewing until the agents converged, yielding about 13k lines of Go and
+    14k lines of tests. The agents developed first against mac80211_hwsim and hostapd, then
+    in a lab of two Raspberry Pis, a USB WiFi stick and an OpenWrt One access point on ESPHome
+    smart plugs they could power-cycle. It supports WPA2-PSK, WPA3 SAE, PEAP, TTLS and EAP-TLS,
+    PMF and roaming, and the tokens would have cost about 1,000 USD at API rates.
+  why: >-
+    It shows a concrete pattern for agent-built protocol code: invest in simulated and real
+    hardware verification loops, then cross-model review, rather than trusting a first draft.
+  background: >-
+    A WiFi supplicant is the userspace program that runs the key exchange and authentication
+    with an access point, such as the WPA 4-way handshake or WPA3's SAE, and then installs
+    session keys in the kernel through nl80211. On Linux this role has long belonged to C
+    programs like wpa_supplicant and iwd. gokrazy runs only Go userspace, so it had relied
+    on a Broadcom firmware feature that does WPA2-PSK in the chip.
+  event: gokrazy-vibe-supplicant-release
+  sources:
+  - label: primary
+    url: https://michael.stapelberg.ch/posts/2026-12-25-gokrazy-wifi-vibe-supplicant/
+- title: >-
     mise 2026.12.17 installs tools from GitHub Actions artifacts and requires trust for commit-pinned
     npm and PyPI tools
   section: Developer tools
@@ -88,6 +117,35 @@ stories:
   sources:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.17
+- title: >-
+    mise 2026.12.18 opens per-provider update pull requests without config and adds mise nix
+    lock and a Claude Code plugin
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    A bare mise upgrade --pr now opens one pull request per provider, and security fixes found
+    in OSV.dev skip the seven-day release age.
+  summary: >-
+    In projects without [upgrade_prs] groups, mise upgrade --pr now plans separate experimental
+    pull requests for tools, Cargo, npm, Go, uv, GitHub Actions and Docker, and for Cargo
+    and npm it checks locked versions against OSV.dev so a release that fixes an advisory
+    skips the minimum release age. The experimental Nix backend gains mise nix lock and mise
+    nix update to manage flake.lock without Nix, and a Claude Code plugin adds mise's shell
+    hook so Bash commands get the project's tools and env. mise run --on no longer uploads
+    files from .git, because .git/config can hold tokens.
+  why: >-
+    Teams using mise for dependency update PRs get Renovate-style grouping and advisory-aware
+    release age rules from one command, and the old single mise/upgrade PR flow changes for
+    bare runs.
+  background: >-
+    OSV.dev is Google's open vulnerability database that maps advisories to affected package
+    versions across ecosystems. A minimum release age delays adopting brand-new releases so
+    that a compromised version is more likely to be caught and yanked before it lands in a
+    project.
+  event: mise-2026-12-18-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.18
 - title: >-
     LZ4 1.12.0 switches its CLI to 256 KB linked blocks and warns of advisories for 1.11.1
     and earlier
@@ -177,6 +235,37 @@ stories:
     url: https://lore.kernel.org/lkml/20261222163722.3466343-1-dave.hansen@linux.intel.com/
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-x86-mm
+- title: >-
+    Tests of nine OpenTelemetry setups find trace context and baggage often lost when consuming
+    from Kafka and RabbitMQ
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Tests of nine OpenTelemetry setups find trace context survives publishing to Kafka and
+    RabbitMQ but is often lost when consuming.
+  summary: >-
+    Signadot's open source harness relayed messages through real Kafka 3.9.1 and RabbitMQ
+    3.13 brokers and found eight of nine setups inject traceparent and baggage on publish,
+    but five lose the trace, the baggage or both on consume for at least one broker. Only
+    Java and Node.js zero-code instrumentation passed everything, Go and Rust passed only
+    when hand-wired, and Python's confluent-kafka, .NET's Kafka and Ruby's bunny instrumentations
+    keep the producer only as a span link, so the next outbound call starts a new trace. The
+    post gives per-language fixes such as extracting headers and making that context current
+    in the handler.
+  why: >-
+    Services that route or tenant-scope requests by baggage across a broker may be silently
+    starting new traces, and the fix is usually explicit extraction in the consumer.
+  background: >-
+    OpenTelemetry carries request context in W3C traceparent and baggage headers, which instrumentation
+    copies into Kafka record headers or AMQP message headers. The messaging semantic conventions
+    prefer span links over parent-child relationships between producer and consumer, because
+    a batch has many producers and no single parent. A link records the relationship but does
+    not make the producer's context active, so baggage and trace ID do not flow into the handler's
+    downstream calls unless something activates it.
+  event: signadot-otel-message-broker-context-propagation
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt/
 - title: >-
     Jeff Geerling boots macOS 27 on a 128-core Ampere workstation with an AI-written AMD Metal
     driver, drawing 486 HN points
