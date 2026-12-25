@@ -1,0 +1,235 @@
+date: '2026-12-25'
+updated: 2026-12-25T07:51Z
+stories:
+- title: >-
+    Calif turns Apple's patched TLS leaf-certificate flaw into a 0-click AirDrop chain against
+    iOS 27.3
+  section: Top stories
+  category: Security
+  blurb: >-
+    A malformed first certificate let a laptop pose as the phone's owner, so AirDrop in Contacts
+    Only mode accepted and opened a hostile PDF.
+  summary: >-
+    Stefan Esser of Calif writes that CVE-2026-114015, fixed in iOS 27.3.1, let Apple's libboringssl
+    glue drop an unparseable leaf certificate, so the next certificate became the peer's identity
+    while the handshake was checked against the attacker's key. Sending the victim's own Apple
+    Account certificate and validation record behind a malformed certificate made sharingd
+    treat the laptop as the owner's device, auto-accept a PDF and open it, and Calif chained
+    PDF viewer, sandbox and kernel exploits for full control. Calif says a separate AirDrop
+    bug that needs no address book entry still works on 27.3.1, and that credentials stolen
+    from one of the owner's devices work without the TLS bug.
+  why: >-
+    Update Apple devices to 27.3.1 and treat AirDrop as an open attack surface until Apple
+    fixes the second bug, noting that Lockdown Mode restores the accept prompt.
+  background: >-
+    AirDrop's Contacts Only mode authenticates both sides with TLS certificates issued per
+    Apple Account, plus an Apple-signed validation record that holds hashes of the account's
+    verified email addresses and phone numbers. The receiving daemon, sharingd, compares the
+    account identifier in the peer's leaf certificate with its own account and with saved
+    contacts. Apple runs BoringSSL in buffers mode, where BoringSSL only skims the first certificate
+    for its public key and Apple's code converts the chain for Security.framework, so the
+    two parsers can disagree about which certificate is the leaf.
+  event: calif-airdrop-zero-click-tls-chain
+  sources:
+  - label: primary
+    url: https://calif.io/research/airdrop
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51043148
+- title: >-
+    AdalFlow 1.1.5 to 1.1.13 on PyPI ran a credential stealer on import and persisted through
+    a .pth startup hook
+  section: Top stories
+  category: Security
+  blurb: >-
+    Nine backdoored AdalFlow releases fetched a payload from Workers or a PyPI project description
+    and stole AI keys, cloud tokens and SSH keys.
+  summary: >-
+    StepSecurity found nine malicious AdalFlow versions published to PyPI on 2026-12-24 between
+    21:48 and 23:36 UTC, none matching the GitHub repository, and PyPI removed them with the
+    attacker's adalflow-runtime and adalflow-common packages around 00:00 UTC on 2026-12-25.
+    Importing the package fetches a second stage from Cloudflare Workers, a ddns host or a
+    payload hidden in a PyPI project description, which collects environment variables, cloud,
+    Git, SSH and registry credentials and can run remote commands. It installs a site-packages
+    .pth hook and a crontab entry, and as root a systemd service and a PAM hook, so uninstalling
+    the package does not remove it.
+  why: >-
+    Rebuild any host or job that imported 1.1.5 to 1.1.13, rotate every credential it could
+    reach, and check caches, mirrors and lockfiles where removed versions survive.
+  background: >-
+    Python runs import lines in .pth files from site-packages every time the interpreter starts,
+    which makes them a persistence point that survives pip uninstall and even runs during
+    pip itself. The PyPI JSON API returns a project's long description as text, so an attacker
+    can store an encoded payload there and reach it from any build that allows pypi.org. StepSecurity
+    says how the attacker got publishing access is not known.
+  event: adalflow-pypi-compromise-2026-12
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack
+- title: >-
+    mise 2026.12.17 installs tools from GitHub Actions artifacts and requires trust for commit-pinned
+    npm and PyPI tools
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise can now pin a task to a config environment, unpack .dmg and .pkg files, and refuses
+    files signed with the revoked Node.js key CC68F5A3.
+  summary: >-
+    The release adds experimental installs from GitHub Actions workflow artifacts in the github
+    backend, a mise_env task setting that runs a task under a chosen config environment, and
+    .dmg and .pkg unpacking in five backends. Untrusted configs can no longer select possibly
+    unpublished Git commits for npm:, pypi: and pipx: tools, mise started from scripts, make
+    or Git hooks now shows the trust prompt, and CI=false no longer counts as CI. Monorepo
+    mise run now loads the task list a fixed number of times, taking one 200-task run from
+    9.9 s to 0.34 s.
+  why: >-
+    Scripts and hooks that ran mise in untrusted projects now stop at a trust prompt, and
+    digit-only tags need a refs/tags/ prefix to avoid one.
+  event: mise-2026-12-17-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.17
+- title: >-
+    LZ4 1.12.0 switches its CLI to 256 KB linked blocks and warns of advisories for 1.11.1
+    and earlier
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    LZ4 merged 300 commits in six weeks amid AI-generated contributions, cutting CLI latency
+    and memory and fixing an in-place decompression bug.
+  summary: >-
+    The lz4 CLI now defaults to 256 KB linked blocks instead of 4 MB independent ones, cutting
+    first output at level 1 from 21.0 ms to 4.1 ms and pipe memory from 62 MB to 9 MB on silesia.tar.
+    LZ4_DECOMPRESS_INPLACE_MARGIN() has been too small since v1.11.0, so in-place decompression
+    users must recompile, and the maintainers say security advisories for 1.11.1 and earlier
+    will follow in the coming weeks. They call the 300-commit effort a one-off reaction to
+    a deluge of AI-generated contributions that is not sustainable.
+  why: >-
+    Recompile code that uses in-place decompression against 1.12.0 headers, pass -BI where
+    a decoder needs independent blocks, and expect distribution security updates.
+  background: >-
+    An LZ4 frame splits data into blocks. Independent blocks decode on their own, while linked
+    blocks may reference the previous 64 KB as a dictionary, which improves ratio for small
+    blocks but removes random access. In-place decompression decodes into the same buffer
+    that holds the compressed input, which is safe only with a margin beyond the decompressed
+    size.
+  event: lz4-1-12-0-release
+  sources:
+  - label: primary
+    url: https://github.com/lz4/lz4/releases/tag/v1.12.0
+  - label: discussion
+    url: https://www.phoronix.com/news/LZ4-1.12-Released
+  thread: f-0273
+- title: >-
+    Zig's standard library replaces Ryu and Eisel-Lemire with one float algorithm that formats
+    about 2x faster
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Built on Russ Cox's fp work, the new code is a third the size, prints exact digits at
+    any precision, and parses f128 without a bigint slow path.
+  summary: >-
+    Marc Tiehuis upstreamed the new implementation to Zig's main branch, with f64 benchmarks
+    of 14.49 ns versus 28.64 ns to format and 16.50 ns versus 19.09 ns to parse. Code size
+    drops from 30.4 KiB to 10.6 KiB in small builds, f128 parsing falls from about 1.1 ms
+    to 120 ns per value, and compacted tables cover types wider than f64 in 8.9 KiB instead
+    of about 320 KiB. Requested precision is now exact, so 123.1 printed to 50 digits shows
+    its true binary value instead of padded zeros.
+  why: >-
+    Zig programs that print or parse floats get faster code and smaller binaries, and output
+    at high requested precision now shows exact digits.
+  background: >-
+    Float formatting must print decimal digits that parse back to the same binary value, and
+    parsing must round decimal text to the nearest binary value. Ryu solved formatting with
+    precomputed power-of-ten tables, and Eisel-Lemire is a fast parser that falls back to
+    big-integer arithmetic for ambiguous inputs. Russ Cox's articles describe one method for
+    converting in both directions with correct rounding.
+  event: zig-fp-float-parsing-formatting
+  sources:
+  - label: primary
+    url: https://ziglang.org/devlog/2026/?2026-12-24#2026-12-24
+- title: >-
+    Linux 7.5 drops x86 zapped-entry checks, making MADV_DONTNEED 6% faster on Zen 4 under
+    Safe RET
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Empty out-of-line shadow stack checks ran for every zapped page, and on SRSO-mitigated
+    AMD CPUs each of their returns mispredicted.
+  summary: >-
+    Kiryl Shutsemau's patch, merged through Dave Hansen's x86/mm pull for 7.5-rc1, removes
+    arch_check_zapped_pte() and its PMD and PUD variants, which warned only under CONFIG_DEBUG_VM
+    but were still called for every batch of zapped entries. In a KVM guest on Zen 4 with
+    Safe RET, the patch reports one fewer branch miss per 4K page, MADV_DONTNEED of 1 GiB
+    6% faster on anonymous memory and 8% on shmem, and munmap() 5% faster. The same pull fixes
+    a shadow stack ABI bug where ARCH_SHSTK_UNLOCK could be treated as ARCH_SHSTK_ENABLE and
+    adds Rik van Riel as an x86/mm reviewer.
+  why: >-
+    Hosts on Zen 1 to Zen 4 with the default SRSO mitigation get cheaper unmaps and page releases
+    without configuration changes, while THP paths are unchanged.
+  background: >-
+    SRSO, also called Inception, is a speculative return address flaw in AMD Zen 1 through
+    Zen 4. The kernel's default Safe RET mitigation makes returns mispredict, so every call
+    and return in a hot path costs more. Zapping is the kernel's term for tearing down page
+    table entries when memory is unmapped or released with madvise.
+  event: linux-7-5-x86-mm-zapped-entry-checks-removal
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/lkml/20261222163722.3466343-1-dave.hansen@linux.intel.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-x86-mm
+- title: >-
+    Jeff Geerling boots macOS 27 on a 128-core Ampere workstation with an AI-written AMD Metal
+    driver, drawing 486 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Pectin and Project Malum run XNU on non-Apple Arm boards, and Windfall adds Metal for
+    AMD GPUs, with llama.cpp running on a Raspberry Pi 5.
+  summary: >-
+    Geerling runs macOS 27 on a Thelio Astra with an Ampere Altra Max and on a Raspberry Pi
+    5 through the Pectin and Project Malum ports with SIP disabled, plus Windfall, a Metal
+    driver for AMD Polaris, RDNA2 and RDNA3 GPUs that he vibecoded. He patched XNU's hardcoded
+    64-core limit to run 126 cores at 1.6 TFLOPS FP64 in HPL, and reports an RX 6700 XT beating
+    an M4 Pro in Geekbench Metal compute. The Hacker News thread reached 486 points and 219
+    comments.
+  why: >-
+    Unsupported but working macOS on commodity Arm boards opens cheap hardware-isolated macOS
+    CI and direct comparisons of discrete GPUs with Apple Silicon.
+  comments: >-
+    Geerling says in the thread that RDNA4 now works and that someone submitted an RDNA1 driver,
+    and a Metal driver author points him to a conformance suite in metal2vulkan. Some commenters
+    want it as a cheap Xcode CI builder, while others argue Apple's hardware, not macOS, is
+    the draw.
+  event: geerling-arm-hackintosh-windfall-metal
+  sources:
+  - label: primary
+    url: https://www.jeffgeerling.com/blog/2026/thelio-astra-hackintosh-with-amd-gpu/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51039008
+- title: >-
+    Open-source AI backers organize in Washington against bills like the TRACE Act, drawing
+    1,437 Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Hugging Face, Mozilla, the Open Intelligence Foundation and others plan to lobby Congress
+    while Nvidia, their biggest ally, faces scrutiny.
+  summary: >-
+    Semafor reports that a coalition including the Finney Foundation, Hugging Face CEO Clément
+    Delangue, the DeFi Education Fund, the Open Intelligence Foundation and Mozilla is organizing
+    to brief the incoming Congress and oppose bills such as the TRACE Act, which would make
+    platforms like Hugging Face and GitHub verify the identity of anyone uploading or downloading
+    certain models from US adversaries. The Hacker News thread drew 1,437 points and 500 comments.
+  why: >-
+    The TRACE Act would put identity checks on fetching some models from Hugging Face and
+    GitHub, which reaches any pipeline that pulls open weights.
+  comments: >-
+    Commenters split on whether open weights resemble the 1990s crypto wars or nuclear secrets,
+    and several expect control to move to hardware, such as GPUs that only run signed models,
+    rather than to model files.
+  event: open-source-ai-coalition-washington-2026-12
+  sources:
+  - label: primary
+    url: https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51027595
