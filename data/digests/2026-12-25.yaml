@@ -1,5 +1,5 @@
 date: '2026-12-25'
-updated: 2026-12-25T16:45Z
+updated: 2026-12-25T19:25Z
 stories:
 - title: >-
     Calif turns Apple's patched TLS leaf-certificate flaw into a 0-click AirDrop chain against
@@ -417,3 +417,41 @@ stories:
     url: https://news.ycombinator.com/item?id=51046440
   - label: discussion
     url: https://news.ycombinator.com/item?id=51048937
+- title: >-
+    A NixOS user's report of a ligolo-ng backdoor installed as a user systemd timer draws
+    382 Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An obfuscated Go tunnel posing as nix-update ran from a user systemd timer, and nobody
+    has traced how it got onto the NixOS laptop.
+  summary: >-
+    A NixOS user found a 12 MB Go binary in ~/.local/share/nix/nix-update, started by a user-level
+    systemd service and timer that home-manager did not manage, and reported it on the NixOS
+    Discourse on 2026-10-27. The binary was an obfuscated ligolo-ng build with file transfer,
+    remote exec and port forwarding that called a C2 at pytorch-models-cdn.com. It was installed
+    in a scripted burst on 2026-10-22, and a fake user-level fwupd.service turned out to be
+    malicious too. The entry point is still unknown. The Hacker News thread drew 382 points
+    and 250 comments on 2026-12-25.
+  why: >-
+    Persistence through user-level systemd units sits outside declarative Nix and home-manager
+    state, so engineers should audit ~/.config/systemd/user, not only their system configuration.
+  background: >-
+    ligolo-ng is an open-source reverse tunneling tool used for network pivoting. It builds
+    a TUN interface so an operator can route traffic into the victim's network. systemd user
+    units run under the user's own account without root, and they start from files in the
+    home directory. That lets malware persist on a NixOS system whose system configuration
+    is otherwise immutable and declared in the Nix store.
+  comments: >-
+    Most of the thread argues over whether curl piped to sh installers have weakened Linux's
+    distribution repository model. Some commenters say a vendor's script is no riskier than
+    its package. Others note that a server can detect a pipe and serve different content to
+    it. Several commenters cite this week's Debian anacron backdoor as evidence that vetted
+    repositories also miss implants. A NixOS user notes that most install scripts need changes
+    to run on NixOS, which makes them a less likely vector.
+  event: nixos-laptop-nix-update-backdoor-report
+  sources:
+  - label: primary
+    url: https://discourse.nixos.org/t/found-a-backdoor-on-my-nixos-laptop-disguised-as-a-nix-update-service/80793
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51050196
