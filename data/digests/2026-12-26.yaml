@@ -1,5 +1,5 @@
 date: '2026-12-26'
-updated: 2026-12-26T07:31Z
+updated: 2026-12-26T11:51Z
 stories:
 - title: >-
     Hetzner Object Storage in Falkenstein partially fails for about 90 minutes on 2026-12-26
@@ -19,6 +19,62 @@ stories:
   sources:
   - label: primary
     url: https://status.hetzner.com/incident/e39dc550-91f2-4916-8ff8-0ced95d87287
+- title: >-
+    mise 2026.12.19 loads Nix flake dev shells from mise.toml and adds mise audit --inactive
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    A new flake section activates a project's Nix dev shell on entry, and git describe-style
+    versions now need mise trust like commit IDs.
+  summary: >-
+    An experimental [flake] section in mise.toml loads the project's Nix flake dev shell in
+    activated shells and in mise exec, run, env and install, without running shellHook and
+    with the project's own tools and env taking precedence. mise audit --inactive checks every
+    installed version against vulnerability data, and dotfiles gain template includes and
+    prune = true for merged keys. A security fix requires mise trust for Git tool versions
+    in git describe form, which an untrusted config could use to install an unpublished commit,
+    and mise prune now deletes nothing when it cannot see all running processes.
+  why: >-
+    Teams on Nix can declare the dev shell next to their mise tools, and anyone with a tag
+    named like v1.0.0-3-gabcd for npm, pypi or pipx Git tools must run mise trust once.
+  event: mise-2026-12-19-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.19
+- title: >-
+    Linux 7.5 makes driver_override opt-in per driver, with a boot parameter to restore the
+    old behavior
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Binding arbitrary drivers to devices through sysfs now works only for drivers that opt
+    in, and vdpa and gpio-aggregator uses need patches.
+  summary: >-
+    The Linux 7.5 driver core pull disables driver_override by default and lets only drivers
+    with legitimate uses, such as some VFIO setups, opt in. A new allow_driver_override boot
+    parameter keeps the old unrestricted behavior. Linus Torvalds merged it, then noted that
+    his AI checker found documented uses it may break, including vhost_vdpa and virtio_vdpa,
+    gpio-aggregator, simple-pm-bus and SPI new_device, and Phoronix reports patches to opt
+    those in are on the way.
+  why: >-
+    Scripts that rebind devices through driver_override, for example to hand a device to vfio-pci
+    or switch vdpa drivers, may stop working on 7.5 unless the driver opts in or the host
+    boots with allow_driver_override.
+  background: >-
+    driver_override is a sysfs attribute that lets an administrator force a specific driver
+    to bind to a device regardless of ID matching, typically followed by writes to the bind
+    and unbind files. It is the usual way to pass a PCI device to vfio-pci for a VM. Because
+    any driver could be forced onto any device, it produced crashes from drivers probing hardware
+    they never expected, and the kernel developers say this led to many bogus bug reports.
+    An earlier proposal would have tainted the kernel on use instead of restricting it.
+  followup: >-
+    Follow-up patches opting vdpa, gpio-aggregator and other documented users back in during
+    the 7.5 cycle.
+  thread: f-0269
+  event: linux-7-5-driver-override-opt-in
+  sources:
+  - label: primary
+    url: https://www.phoronix.com/news/Linux-7.5-Driver-Core
 - title: >-
     Bitbucket permanently deletes dormant free workspaces, and users report one easily missed
     warning email
