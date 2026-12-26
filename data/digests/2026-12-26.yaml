@@ -1,0 +1,82 @@
+date: '2026-12-26'
+updated: 2026-12-26T07:31Z
+stories:
+- title: >-
+    Hetzner Object Storage in Falkenstein partially fails for about 90 minutes on 2026-12-26
+  section: Outages
+  category: Outage
+  blurb: >-
+    Requests to some Object Storage buckets in Hetzner's fsn1 location failed or timed out
+    from 02:16 UTC until a fix landed by 03:50 UTC.
+  summary: >-
+    Hetzner reported that Object Storage in fsn1 was only partially available from 2026-12-26
+    02:16 UTC, with requests to some buckets failing or timing out. At 03:50 UTC it said it
+    had fixed the error and was monitoring the systems.
+  why: >-
+    Workloads in Falkenstein that keep backups, artifacts or state in Hetzner Object Storage
+    may have seen failed writes or reads in that window and should check jobs that ran then.
+  event: hetzner-fsn1-object-storage-degraded-2026-12-26
+  sources:
+  - label: primary
+    url: https://status.hetzner.com/incident/e39dc550-91f2-4916-8ff8-0ced95d87287
+- title: >-
+    Bitbucket permanently deletes dormant free workspaces, and users report one easily missed
+    warning email
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Free Bitbucket workspaces unused for six months were permanently deleted, and several
+    users say a vague email a year ago was the only warning.
+  summary: >-
+    A Tell HN post with 175 points and 72 comments reports years-old Bitbucket repositories
+    deleted without notice. Commenters quote Atlassian's notice that workspaces unused and
+    deactivated for more than six months were permanently deleted, and another quotes an Atlassian
+    message admitting a bug ignored CLI activity during the grace period and promising to
+    restore wrongly deactivated workspaces.
+  why: >-
+    Anyone with code on a free hosted forge should keep independent mirrors, because a provider
+    cleanup can remove repositories, issues and pull request history.
+  comments: >-
+    Several users say the only notice was a year-old email titled Upcoming changes to Free
+    Bitbucket workspaces, while a few say they got two warnings. One user who pushed and pulled
+    regularly was still deactivated because git CLI access did not count as activity. Practitioners
+    recommend Forgejo pull mirrors or cron-driven bare repos, warn that an automatic mirror
+    can be wiped by a fetch and gc unless refs are backed up under a separate prefix, and
+    note that plain clones lose issues, pull request discussion, wikis and LFS objects.
+  event: bitbucket-dormant-free-workspace-deletion
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51048950
+- title: >-
+    Freenet 1.0 commits to backward compatibility for serverless apps, drawing 973 Hacker
+    News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Freenet's peer-to-peer network, where user nodes host apps without servers, reaches 1.0
+    and promises compatibility for deployed contracts.
+  summary: >-
+    Ian Clarke released Freenet 1.0 on 2026-12-25 after the network ran for a year, listing
+    over 180 apps such as River group chat and forums. The release commits to keeping contract
+    and delegate interfaces compatible with contracts already deployed, while calling the
+    network still experimental. The Hacker News thread drew 973 points and 332 comments.
+  why: >-
+    Developers building decentralized apps get a stable contract interface to target for the
+    first time.
+  background: >-
+    Freenet began in 2001 as an anonymous, censorship-resistant data store. In 2023 the original
+    Java project was renamed Hyphanet and the Freenet name passed to a new design in which
+    apps are contracts and delegates that peers host and replicate, so capacity grows with
+    users rather than with servers someone pays for.
+  comments: >-
+    Most of the thread debates anonymity rather than the release. A top comment argues Freenet
+    has little advantage over the web without strong anonymity and points to HORNET onion
+    routing. Others argue AI-generated text and stylometry tools make anonymous speech hard
+    to trust or keep anonymous, and one notes that censorship resistance and anonymity are
+    separate properties often conflated.
+  event: freenet-1-0-release
+  sources:
+  - label: primary
+    url: https://freenet.org/about/news/freenet-1-0/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51052051
