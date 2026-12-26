@@ -1,5 +1,5 @@
 date: '2026-12-26'
-updated: 2026-12-26T15:50Z
+updated: 2026-12-26T18:16Z
 stories:
 - title: >-
     Hetzner Object Storage in Falkenstein partially fails for about 90 minutes on 2026-12-26
@@ -19,6 +19,37 @@ stories:
   sources:
   - label: primary
     url: https://status.hetzner.com/incident/e39dc550-91f2-4916-8ff8-0ced95d87287
+- title: >-
+    Epoch AI finds open-weight models under 40B parameters match frontier capability about
+    11.2 months later
+  section: AI
+  category: AI
+  blurb: >-
+    Models that fit a 48GB MacBook trail the frontier about 11 months on Epoch's index, 5
+    to 7 months on agentic coding and 28 months on recall.
+  summary: >-
+    Epoch AI's 2026-12-22 analysis finds record-setting open-weight models under 40B parameters
+    reach the frontier trend's ECI level 11.2 months later on average (90% CI 9.8 to 12.2),
+    with the gap widening from 6.3 months in January 2024 to 16.2 months in December 2026.
+    Small models trail by roughly five to seven months on Terminal-Bench 4.1, FrontierCode
+    2.0 and CritPt v2, but about 28 months on SimpleQA Verified, where log parameter count
+    explains about 73% of variance. Epoch ran a one-hour coding agent task with Muse Glimmer
+    1.5, Inkling 2 Mini and Qwen4 35B-A3B on a 48GB M5 Pro MacBook with at least 256K context.
+  why: >-
+    Teams weighing local models for coding agents get a measured lag for coding tasks, and
+    a warning that factual recall still needs larger models or retrieval.
+  background: >-
+    The Epoch Capabilities Index combines many benchmark results into one score per model
+    and is refit as new results arrive, so scores from different snapshots are not comparable.
+    Epoch fits linear trends through record-setting models and measures how long the small-model
+    trend takes to reach each frontier level.
+  comments: The Hacker News thread drew 234 points and 97 comments.
+  event: epoch-laptop-open-models-eci-gap
+  sources:
+  - label: primary
+    url: https://epoch.ai/data-insights/laptop-open-models-eci-gap
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51062875
 - title: >-
     mise 2026.12.19 loads Nix flake dev shells from mise.toml and adds mise audit --inactive
   section: Developer tools
@@ -41,6 +72,88 @@ stories:
   sources:
   - label: primary
     url: https://github.com/jdx/mise/releases/tag/v2026.12.19
+- title: >-
+    Bazel's Project Skymetal plans to port Bazel from Java to Rust in-process, aiming for
+    50% lower peak RSS
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Google plans to move Bazel off the JVM piece by piece, sharing off-heap repr(C) structs
+    between Java and Rust during the migration.
+  summary: >-
+    A Bazel issue opened on 2026-11-19 describes Project Skymetal, an incremental port that
+    targets 50%+ lower peak RSS and 25%+ lower CPU and wall time on cache-heavy builds, with
+    the end goal of removing the JVM entirely. Foundational types such as PathFragment, Label,
+    Artifact and NestedSet move first into a single-copy off-heap layout that Java reads in
+    place, followed by Starlark evaluation, while the timing for Skyframe is undecided. The
+    team asks the community not to send Skymetal PRs yet, and the Build API and Starlark semantics
+    are meant to stay unchanged.
+  why: >-
+    Bazel users can expect behavior-preserving memory and CPU gains to land behind feature
+    flags over time, without a rewrite that breaks rules.
+  background: >-
+    Skyframe is Bazel's parallel incremental evaluation engine, which computes the build as
+    a large graph of dependent values. Buck2 and starlark-rust already showed a Rust build
+    system and Starlark interpreter at scale. The issue cites JVM per-object overhead, GC
+    pauses and startup latency as the limits Google hits on large monorepos.
+  event: bazel-skymetal-rust-port
+  sources:
+  - label: primary
+    url: https://github.com/bazelbuild/bazel/issues/32824
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51052680
+- title: >-
+    Zed switches Windows release builds to Linux cross-compilation with Corgi, keeping signing
+    on Windows runners
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Zed now builds Windows release binaries on Linux and signs them on Windows, after cross-built
+    jobs ran in about half the native time.
+  summary: >-
+    Zed merged PR 68507 on 2026-12-25, making Nightly, Preview and Stable Windows builds use
+    Linux cross-compilation with its Corgi tool, while GitHub-hosted Windows runners sign,
+    package and upload symbols and Linux gets no signing or publishing credentials. On Nightly
+    3605, x64 cross jobs took 17m 02s summed against a 30m 42s native job, with the team noting
+    the hardware differs and this is not an end-to-end estimate. All 12 upgrade tests passed
+    on x64 and ARM64, and WINDOWS_FORCE_NATIVE=true restores native builds.
+  why: >-
+    It is a worked example of moving Windows MSVC Rust builds to Linux while isolating signing
+    secrets, with rollback and verification steps spelled out.
+  event: zed-windows-linux-cross-compilation-corgi
+  sources:
+  - label: primary
+    url: https://github.com/zed-industries/zed/releases/tag/nightly
+- title: >-
+    glibc's double-precision cbrt is not monotonic, and glibc 2.45 plans a correctly rounded
+    CORE-MATH replacement
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Two doubles a few parts in a quadrillion apart get cube roots in reverse order on glibc,
+    because its double cbrt is not correctly rounded.
+  summary: >-
+    Nick Black found that glibc's cbrt returns a smaller result for 3812728.8723485493 than
+    for the slightly smaller 3812728.8723485488, which broke a sort keyed on cube roots. The
+    glibc manual says it does not aim for monotonicity, and glibc 2.41 replaced only the float
+    cbrtf with CORE-MATH code, leaving the double cbrt on an old polynomial approximation.
+    Draft release notes for the unreleased glibc 2.45 say correctly rounded cbrt and rsqrt
+    for float and double are being imported from CORE-MATH.
+  why: >-
+    Code that sorts, bins or compares by a libm function of a key cannot assume the order
+    survives on glibc until 2.45 ships.
+  background: >-
+    A correctly rounded math function returns the floating-point value nearest the exact result,
+    which keeps properties such as monotonicity. IEEE 754 requires this for operations like
+    sqrt but not for cbrt, and C only names optional cr_ prefixed correctly rounded functions.
+    INRIA's CORE-MATH project supplies correctly rounded implementations that musl and glibc
+    have been importing.
+  event: glibc-cbrt-non-monotonic
+  sources:
+  - label: primary
+    url: https://nick-black.com/dankwiki/index.php/Glibc_cbrt_is_not_monotonic
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51058956
 - title: >-
     Linux 7.5 makes driver_override opt-in per driver, with a boot parameter to restore the
     old behavior
