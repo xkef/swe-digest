@@ -1,5 +1,5 @@
 date: '2026-12-26'
-updated: 2026-12-26T18:16Z
+updated: 2026-12-26T21:04Z
 stories:
 - title: >-
     Hetzner Object Storage in Falkenstein partially fails for about 90 minutes on 2026-12-26
@@ -50,6 +50,30 @@ stories:
     url: https://epoch.ai/data-insights/laptop-open-models-eci-gap
   - label: discussion
     url: https://news.ycombinator.com/item?id=51062875
+- title: >-
+    Surge's sudo L7 coding benchmark ranks Amazon's open-weight Ergo 26th of 27, though it
+    beat Opus 5.5 on DeepSWE
+  section: AI
+  category: AI
+  blurb: >-
+    Amazon reported its open-weight Ergo 1.0 beating Opus 5.5 on DeepSWE, but Surge's behavioral
+    coding benchmark puts it second to last.
+  summary: >-
+    Amazon's model card reports Ergo 1.0 at 74.2% on DeepSWE against 71.3% for Claude Opus
+    5.5. On Surge AI's sudo L7, a coding benchmark that grades engineering taste and judgment,
+    Ergo finished 26th of 27 models and scored 9.7% against 14.1% for Inkling 2 Small. Opus
+    5.5 beat Ergo on all 13 Surge benchmarks, while Ergo scored 52.5% on ComplexConstraints
+    instruction following at $0.09.
+  why: >-
+    Teams weighing Ergo as a cheaper coding agent model should test it on their own past bugs
+    rather than trust its DeepSWE score.
+  comments: The Hacker News thread drew 60 points and 13 comments.
+  event: surge-amazon-ergo-coding-benchmarks
+  sources:
+  - label: primary
+    url: https://surgehq.ai/blog/amazon-ergo-coding-benchmarks
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51063915
 - title: >-
     mise 2026.12.19 loads Nix flake dev shells from mise.toml and adds mise audit --inactive
   section: Developer tools
@@ -124,6 +148,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/zed-industries/zed/releases/tag/nightly
+- title: >-
+    GitHub secret scanning detects Anthropic OAuth tokens and Baseten API keys and blocks
+    Anthropic tokens on push
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Push protection now blocks commits holding Anthropic OAuth access tokens, refresh tokens
+    and client secrets by default when it is enabled.
+  summary: >-
+    On 2026-12-26 GitHub added secret scanning detectors for Anthropic OAuth access tokens,
+    refresh tokens and client secrets, Baseten API keys, LogicMonitor SCIM tokens and a Stone
+    Pagamentos API key. The three Anthropic types join push protection by default, and Baseten
+    keys found in public repositories are reported to Baseten for revocation through the partner
+    program.
+  why: >-
+    Repositories with push protection on will now reject commits that contain Claude OAuth
+    credentials, which coding agent setups often store in local config files.
+  background: >-
+    Secret scanning matches known credential formats in repository contents and history and
+    raises alerts. Push protection runs the same detectors at push time and rejects the push
+    unless the user bypasses it. The partner program sends matches in public repositories
+    to the issuing provider so it can revoke the credential.
+  event: github-secret-scanning-anthropic-baseten-detectors
+  sources:
+  - label: primary
+    url: https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/
 - title: >-
     glibc's double-precision cbrt is not monotonic, and glibc 2.45 plans a correctly rounded
     CORE-MATH replacement
