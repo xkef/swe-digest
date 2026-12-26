@@ -1,5 +1,5 @@
 date: '2026-12-26'
-updated: 2026-12-26T11:51Z
+updated: 2026-12-26T15:50Z
 stories:
 - title: >-
     Hetzner Object Storage in Falkenstein partially fails for about 90 minutes on 2026-12-26
@@ -76,6 +76,60 @@ stories:
   - label: primary
     url: https://www.phoronix.com/news/Linux-7.5-Driver-Core
 - title: >-
+    Linux 7.5 speeds AES-GCM with AVX2 and AVX-512 and adds AVX2 SHA-512 to the kernel crypto
+    library
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The kernel's libcrypto gains faster AES-GCM, AVX-512 ChaCha and AVX2 SHA-512, and the
+    crypto pull removes the old RNG API and crypto_simd.
+  summary: >-
+    Linux 7.5 merged the crypto subsystem and libcrypto pulls. libcrypto takes over AES-GCM
+    code from the crypto API with faster AES-NI, AVX2 and AVX-512 paths, adds AVX2 SHA-512
+    and AVX-512 ChaCha, and retires SHA-256 and SHA-512 code tuned only for Sandy Bridge and
+    Ivy Bridge. The crypto pull removes the old RNG API and the unused crypto_simd module
+    and lets Intel QAT Gen5 devices run three services at once.
+  why: >-
+    Hosts doing in-kernel AES-GCM or ChaCha work on recent Intel and AMD CPUs get faster primitives
+    in 7.5, and out-of-tree code on the old RNG API must move off it.
+  background: >-
+    The kernel has two crypto interfaces: the older crypto API, which looks up algorithm implementations
+    by name through a template layer, and lib/crypto, a library of functions that callers
+    invoke directly. Recent kernels have moved more algorithms into lib/crypto so in-kernel
+    users avoid the API's indirection.
+  event: linux-7-5-crypto-libcrypto-x86-optimizations
+  sources:
+  - label: primary
+    url: https://www.phoronix.com/news/Linux-7.5-Crypto
+- title: >-
+    Rewriting a team RLS policy from IN to = ANY(ARRAY(...)) cuts a 10M-row Postgres query
+    from 756 ms to 2 ms
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    In a PostgreSQL 17 lab, an IN subquery in a row-level security policy filtered every row,
+    while an array let the planner use the team_id index.
+  summary: >-
+    Kiran Sabne measured Supabase-style RLS policies on generated data at 100K, 1M and 10M
+    rows. A team_id IN (select ...) policy became a hashed subplan filter over a sequential
+    scan and took 756 ms at 10M rows, while team_id = any(array(select ...)) drove a bitmap
+    index scan in 2.0 ms. A per-row membership function took 25 s at 10M rows, and wrapping
+    auth.uid() in a select made unindexed scans about 17 times faster at 1M rows.
+  why: >-
+    Teams using row-level security on Postgres can check policy plans with EXPLAIN (ANALYZE,
+    BUFFERS) and try the array form, after comparing visible rows for members, non-members
+    and users with no teams.
+  background: >-
+    Row-level security attaches a USING expression to a table, and PostgreSQL adds it to the
+    filter of every query the affected role runs. Supabase scopes rows to the signed-in user
+    with RLS policies built on auth.uid(). In this lab both forms ran the membership subquery
+    once, but the IN form became a hash table checked against every row, while the array form
+    became a value list that could drive an index lookup.
+  event: supabase-rls-in-vs-any-array-benchmark
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9IK
+- title: >-
     Bitbucket permanently deletes dormant free workspaces, and users report one easily missed
     warning email
   section: Hacker News
@@ -136,3 +190,65 @@ stories:
     url: https://freenet.org/about/news/freenet-1-0/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51052051
+- title: >-
+    Anthropic's Sholto Douglas says Opus 5.6's rule paranoia most holds back internal productivity,
+    drawing 433 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Replying to a report that Opus 5.6 stripped protein sequences from SFT data, he advises
+    users to prune the rules the model writes for itself.
+  summary: >-
+    Sholto Douglas of Anthropic wrote that Opus 5.6 is the smartest model available but too
+    paranoid about rules, laws and guardrails, calling this the single greatest thing holding
+    back Anthropic's internal productivity and saying it is not yet fixed. He advised regularly
+    cleaning out the rules the model makes for itself and having it check that it is not over-complying
+    with a constraint mentioned in passing. The Hacker News thread drew 433 points and 274
+    comments.
+  why: >-
+    Teams running Opus 5.6 agents should audit the rules and docs the model writes for itself
+    and check whether it over-applies offhand constraints.
+  comments: >-
+    Users report safeguard refusals on genealogy research with both Opus 5.6 and 5.5, one
+    tied to sites that mention genetics such as 23andme. Commenters quote Anthropic's consumer
+    terms that materials flagged for safety review may be used for training even after opting
+    out. Others confirm the model turns passing remarks into standing rules, such as treating
+    a one-off request to support Windows as a hard constraint in later sessions, and several
+    say their teams moved spend to Gemini models.
+  event: sholto-douglas-opus-5-6-rule-paranoia
+  sources:
+  - label: primary
+    url: https://simonwillison.net/2026/Dec/26/sholto-douglas/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51053188
+- title: >-
+    Steve Troughton-Smith says coding agents ended hand-written software, drawing 739 HN points
+    and 620 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    His year of Codex projects, from iPhone 5 emulation to Swift games, leads him to call
+    IDEs, middleware and app moats over, and HN pushes back.
+  summary: >-
+    In a 2026-12-24 post, Troughton-Smith describes using GPT-6.1 Sol and GPT-6.3 Astra through
+    Codex to build an iPhone 5 emulator that boots iOS 6 through 10.3.4, a Swift port of SimCity
+    2000 and Swift games on a custom DirectX 12 renderer, without reading the agent-written
+    code. He argues that traditional IDEs, middleware and platform exclusivity are over and
+    that Xcode must become an agentic harness. The Hacker News thread reached 739 points and
+    620 comments.
+  why: >-
+    The thread gauges how far practitioners accept agent-built software and where they report
+    it failing on established business codebases.
+  comments: >-
+    Several commenters say the game demos do not carry over to business domains, where Opus
+    5.6 and Astra still fail to ask questions or use internal process documentation, and argue
+    SaaS products hide integration and data retention details that models cannot infer. Long-time
+    developers describe moving fully to agent-driven work and scaling code review to how invested
+    they are in a project. A long subthread covers mid-career engineers who say they have
+    lost work to AI.
+  event: troughton-smith-end-of-an-era-essay
+  sources:
+  - label: primary
+    url: https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51054158
