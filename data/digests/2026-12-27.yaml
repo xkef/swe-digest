@@ -1,5 +1,5 @@
 date: '2026-12-27'
-updated: 2026-12-27T16:29Z
+updated: 2026-12-27T18:32Z
 stories:
 - title: >-
     OpenAI posts a preprint claiming the strong Birch and Swinnerton-Dyer formula for all
@@ -130,6 +130,38 @@ stories:
     url: https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51074534
+- title: >-
+    56 neurons carry most of Qwen3-32B's buffer overflow verdict on small C programs, an interpretability
+    study finds
+  section: ML research
+  category: ML research
+  blurb: >-
+    Ablating 56 mid-layer neurons removes most of Qwen3-32B's vulnerable-versus-fixed gap,
+    and scaling them changes how defensively it writes C.
+  summary: >-
+    Using attribution patching on twin C programs that differ only in the overflow, the author
+    found 56 neurons, 55 in layers 35 to 48, and zeroing them removes a median 64% to 82%
+    of the score gap on authored pairs and 78% on token-aligned NIST Juliet pairs, while 56
+    random neurons remove none. Multiplying the cluster's output by 4 raised working bounds
+    checks in fill-in-the-blank coding tasks from 7 to 28 of 40 authored tasks, and multiplying
+    by -2 cut them to 2 of 40 and from 37 to 11 of 96 Juliet tasks. The study covers short
+    synthetic programs on one model, and found no signal on real-world code.
+  why: >-
+    Security behavior in code models may sit in small, editable circuits, which matters for
+    anyone steering or auditing open-weight models used for code review.
+  background: >-
+    Attribution patching estimates each neuron's effect on an output by multiplying its activation
+    difference between two inputs by the gradient, a cheap approximation of activation patching,
+    which swaps activations from one run into another. Ablation zeroes chosen neurons to test
+    whether they cause a behavior. Juliet is NIST's public test suite of labeled vulnerable
+    and fixed C and C++ programs.
+  comments: The Hacker News thread drew 190 points and 43 comments.
+  event: qwen3-32b-buffer-overflow-neurons
+  sources:
+  - label: primary
+    url: https://www.lesswrong.com/posts/iq55dAWX7m2EYP6SZ/is-buffer-overflow-detection-already-clean-in-qwen3-32b
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51066798
 - title: >-
     mise 2026.12.20 ships plugins that load project tools and env into OpenCode, Pi, Codex,
     Copilot CLI and Cursor
@@ -282,6 +314,33 @@ stories:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.0
 - title: >-
+    ClickHouse's 2026 review details its default adaptive aggregator, JOIN-key index skipping
+    and Int8 QBit vectors
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    ClickHouse's default GROUP BY now stops each thread's hash table growing, cutting one
+    query from 0.9 s to 0.24 s and 6 GiB to 667 MiB.
+  summary: >-
+    Alexey Milovidov counts 474 feature PRs across releases 26.1 to 26.12. The adaptive aggregator,
+    default since 26.8, lets each thread aggregate locally until its hash table reaches a
+    threshold, then keeps updating existing keys and sets aside rows with new keys for the
+    final merge, running a 100M-row, 20M-key query 3.8x faster in a ninth of the memory on
+    24 threads. 26.7 added checks of right-table JOIN keys against left-table indexes to skip
+    data that cannot match, and Int8 QBit columns with strides so a vector query reads only
+    chosen bit planes and dimensions.
+  why: >-
+    High-cardinality GROUP BY queries get faster and leaner after an upgrade to 26.8 or later,
+    with no SQL changes.
+  background: >-
+    Parallel aggregation either builds a hash table per thread and merges them, which duplicates
+    keys when there are millions of distinct ones, or partitions rows by key across threads,
+    which skews when a few keys dominate. The adaptive design combines the two approaches.
+  event: clickhouse-2026-favorite-features-review
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/alexey-favorite-features-2026
+- title: >-
     Awide closes a PolarDB replica race that served pages missing a WAL record and a post-promote
     shutdown hang
   section: Engineering posts
@@ -311,6 +370,35 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9JN
+- title: >-
+    Atomic writes slow up to 4x on an Apple M5 Pro until they sit 32 KiB from read-only data,
+    a benchmark finds
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    On an Apple M5 Pro, random reads of a shared region slow atomic writes to private blocks
+    up to 4x until the two sit 32 KiB apart.
+  summary: >-
+    orlp's Rust benchmark aligns memory to 1 MiB, reserves a 256 KiB read-only shared region,
+    then a variable gap, then one private 256-byte block per thread for SeqCst swaps. Adding
+    random relaxed loads of the shared region slows the swaps 3 to 4x, with transitions at
+    about 4.5 KiB and 32 KiB of distance, and a further jump from 6 to 7 threads when work
+    spreads beyond one six-core L2 cluster. The author has no explanation and guesses the
+    prefetcher, noting clang sets hardware_destructive_interference_size to 256 bytes on this
+    machine.
+  why: >-
+    Padding hot atomics to a cache line or 256 bytes may not isolate them on Apple Silicon,
+    so contended counters placed near read-heavy data need measuring.
+  background: >-
+    False sharing happens when threads touch different data on the same cache line. Under
+    a MESI-style coherence protocol, a write needs exclusive ownership of the line, which
+    invalidates other cores' copies and forces reloads. The usual defense pads and aligns
+    hot data, as Rust's crossbeam CachePadded or C++'s std::hardware_destructive_interference_size
+    do, and this result shows interference at distances far beyond those paddings.
+  event: orlp-spooky-false-sharing-m5
+  sources:
+  - label: primary
+    url: https://orlp.net/blog/spooky-false-sharing/
 - title: >-
     Tell HN post says everyone builds with agents and no one uses the results, drawing 1,604
     points and 1,133 comments
