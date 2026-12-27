@@ -1,0 +1,156 @@
+date: '2026-12-27'
+updated: 2026-12-27T07:31Z
+stories:
+- title: >-
+    Compromised maintainer account prints 32 Open Mercato CI secrets, including npm and signing
+    keys, into public logs
+  section: Security
+  category: Security
+  blurb: >-
+    Short-lived PRs from a maintainer account dumped npm tokens, a release app key and Apple
+    signing secrets from six repos into Actions logs.
+  summary: >-
+    On 2026-12-26 between 15:24 and 19:45 UTC, a maintainer account opened pull requests in
+    six Open Mercato and Loredesk repositories. Their workflows printed CI secrets in base64
+    or hex, which GitHub's log masking did not catch. The pull requests were closed within
+    minutes, but the logs stayed downloadable. StepSecurity confirmed 32 non-empty secrets
+    across four repositories and a deploy server SSH key in a fifth, and AWS denied all 17
+    OIDC role attempts. Cezar's CI also published the attacker's pull request to npm as 0.22.0-pr3162.8764
+    preview builds with valid provenance.
+  why: >-
+    Pull requests from branches inside a repository can run changed workflows with secrets
+    before review, and npm provenance shows where a package was built, not that anyone reviewed
+    it.
+  background: >-
+    Under the pull_request trigger, GitHub withholds secrets from fork pull requests but not
+    from branches pushed to the same repository. Log masking replaces only exact secret values,
+    so encoded values pass through. Environment secrets behind protection rules were not targeted,
+    which suggests the attacker worked from a list of repository or organization secrets.
+  event: open-mercato-ci-secrets-exfiltration-2026-12
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm
+- title: >-
+    FTLC, a whole-program C and C++ compiler, builds Lemire's libraries 41x faster than GCC
+    16 with code 8% slower
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Lemire measured FTLC building 13 of his C and C++ libraries 41 times faster than GCC 16
+    at -O3, with code 8% slower on average.
+  summary: >-
+    FTLC 0.4.24 generates machine code at link time for the whole program, optimizes at -O3
+    by default and emits static executables. On one core of a Xeon Gold 6548N, Daniel Lemire's
+    13 libraries built in 4.1 s versus 169 s with GCC 16.2, and FTLC's own 225,000-line source
+    built in 11.7 s versus 483 s. The resulting code ran 8% slower on average, a CRoaring
+    intersection ran about 20x slower because FTLC mixed SSE and AVX encodings, several libraries
+    needed edits to build, and FTLC cannot produce shared libraries, link binary-only libraries
+    or use AddressSanitizer.
+  why: >-
+    Builds that take seconds could shorten edit and agent loops, but the compatibility gaps
+    and unknown authors mean FTLC is not ready to produce shipping binaries.
+  background: >-
+    GCC and Clang compile each translation unit separately. They parse the same headers again
+    in every file, write object files and then link them. Unity builds and link-time optimization
+    recover some whole-program optimization, but they add build time. On Intel CPUs, running
+    legacy SSE-encoded instructions while the upper halves of the wide registers are dirty
+    can cause transition stalls, the bug Lemire patched.
+  comments: >-
+    The Hacker News thread drew 140 points and 126 comments. One commenter built the HiGHS
+    1.13.1 solver and measured 39.42 s with GCC 16, 18.52 s for the best Clang unity build
+    and 0.84 s with FTLC. All configurations passed that commenter's correctness checks, and
+    conventional compilers still won on single-file incremental rebuilds. Others noted that
+    compiling a whole program at once breaks code that includes a header differently per translation
+    unit, such as X macros, assert.h with NDEBUG and Google Highway. Several distrusted the
+    curl-to-bash installer and the lack of information about who is behind Rysana.
+  event: ftlc-compiler-release
+  sources:
+  - label: primary
+    url: https://lemire.me/blog/2026/12/26/a-c-compiler-that-is-40-times-faster-than-gcc/
+  - label: primary
+    url: https://rysana.com/ftlc
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51066178
+- title: >-
+    Seaweed Block 1.2.0 serves VM disks over NVMe/TCP from local disk and checkpoints changed
+    chunks to SeaweedFS
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Seaweed Block 1.2 serves VM disks over NVMe/TCP and checkpoints to SeaweedFS, but has
+    no upgrade path from 1.1.x and no listener auth.
+  summary: >-
+    Each named volume is one blockvolume process on one host. A write is durable on the local
+    disk once the guest flushes or issues a FUA write, and a checkpoint uploads changed 4
+    MiB chunks, every 5 minutes by default, then switches the volume record with one conditional
+    write. A lost host loses writes made after the last committed checkpoint, the NVMe/TCP
+    and status listeners have no authentication, and the Kubernetes CSI path and replicated
+    preview were not tested on 1.2. The release needs SeaweedFS 4.57 or later with exactly
+    one filer and fsync enabled on the chunk path.
+  why: >-
+    SeaweedFS operators gain a block volume option, but Kubernetes users must stay on v1.1.4,
+    and recovery only reaches the last successful checkpoint.
+  background: >-
+    NVMe/TCP carries the NVMe storage protocol over ordinary TCP, so a host can serve a VM
+    a remote-style disk without iSCSI. Seaweed Block keeps the hot path on local disk and
+    treats the SeaweedFS store as the record of which host holds the volume, with a conditional
+    write fencing a replaced holder.
+  event: seaweed-block-1-2-0-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.0
+- title: >-
+    Tell HN post says everyone builds with agents and no one uses the results, drawing 1,604
+    points and 1,133 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A Hacker News post argues agent-built projects flood niche communities while nobody installs
+    them, drawing over 1,100 comments.
+  summary: >-
+    The post argues that people in niche communities now build their own agent-written tools
+    instead of using each other's, leaving many good projects without users. It suggests that
+    agents offer people a list of community-defined tasks to spend tokens on. The thread reached
+    1,604 points and 1,133 comments within a day.
+  why: >-
+    The thread shows practitioners questioning whether faster software output translates into
+    adoption, which matters for anyone launching open source or internal tools.
+  comments: >-
+    Commenters compared the moment to early phonograph recordings of people testing the device.
+    One argued that productivity gains in a competitive market pass through as lower perceived
+    value, so only work that is still hard impresses. Another said shipping short projects
+    makes sense when each model generation shortens long ones, and others replied that code
+    is a small share of a project with users and that network effects decide adoption. One
+    commenter reported that Claude wrote a 1,000-line TypeScript POSIX filesystem that passed
+    pjdfstest and FSX in about 40 minutes, then spent over five hours on marginal robustness
+    work.
+  event: hn-everyone-building-no-one-using-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51061881
+- title: >-
+    Ask HN challenging calls to stop reading AI-written code draws 299 points and 297 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Developers argue whether code still needs human reading when agents write it, citing specs,
+    bug ownership and 5x to 10x output demands.
+  summary: >-
+    The author writes 99% of their code with LLMs but still reads the relevant code. They
+    argue that code is the most precise specification and that reading it builds the mental
+    model needed to maintain systems others depend on. The thread reached 299 points and 297
+    comments.
+  why: >-
+    The debate frames a review policy choice every team using coding agents faces: read generated
+    code, or rely on specs and tests as the gate.
+  comments: >-
+    One commenter said the key difference from compilers is that you cannot reason about program
+    behavior from the prompt, only from the code. A developer who no longer reads code said
+    they are expected to produce 5x to 10x their earlier output and ask an agent for flowcharts
+    instead. Another described a company launch where ambiguous specs filled in by Claude
+    caused surprising behavior that burned customer goodwill for months. Others reported working
+    from acceptance criteria and integration tests, which they called slow but safer.
+  event: hn-stop-reading-code-debate-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51063238
