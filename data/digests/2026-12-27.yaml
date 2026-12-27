@@ -1,5 +1,5 @@
 date: '2026-12-27'
-updated: 2026-12-27T18:32Z
+updated: 2026-12-27T21:34Z
 stories:
 - title: >-
     OpenAI posts a preprint claiming the strong Birch and Swinnerton-Dyer formula for all
@@ -399,6 +399,45 @@ stories:
   sources:
   - label: primary
     url: https://orlp.net/blog/spooky-false-sharing/
+- title: >-
+    JSON Huang parses JSON on GPUs by scanning a monoid of string-state transitions with Rust's
+    pleasant library
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A GPU JSON parser finds which bytes sit inside strings by computing all three state transitions
+    per byte, then prefix-scanning them.
+  summary: >-
+    The first post in a series lays out a six-step pipeline that turns JSON bytes into a token
+    tape on the GPU. It maps each byte to a transition function over three string states (outside,
+    inside, escaped), then runs a work-efficient exclusive prefix scan that composes those
+    functions, which handles escaped quotes correctly where counting quotes does not. The
+    code uses pleasant, the author's Rust library that compiles iterator chains such as map
+    and exclusive_prefix_scan into fused compute shaders. Benchmarks against simdjson are
+    promised for later posts.
+  why: >-
+    Composing small state machines as a monoid is a reusable pattern for running seemingly
+    sequential parsing and scanning work on GPUs or SIMD.
+  background: >-
+    A prefix scan computes a running total at every position, and algorithms like Brent-Kung
+    do it in O(n) work and O(log n) parallel steps. They only need the combining operation
+    to be associative and to have an identity element, which defines a monoid. Function composition
+    meets both conditions, so a scan can stitch per-byte state transitions together in parallel,
+    the same idea simdjson uses with bit tricks on the CPU.
+  comments: >-
+    The Hacker News thread reached 341 points and 64 comments, and also appeared on Lobsters.
+    Commenters said PCIe transfer cost will swamp gains on small documents unless data is
+    already in VRAM or memory is unified, and asked that simdjson comparisons include copies.
+    One commenter reported StringZilla's GPU backend reaching 131 GB/s for JSON Pointer lookups
+    on an RTX PRO 6000 Blackwell versus 3.48 GB/s on one Granite Rapids core, without transfers.
+    Another measured a Metal grep 3.4x to 3.8x faster than ripgrep on one 256 MiB file but
+    slower on many small files because of a fixed startup cost.
+  event: json-huang-gpu-json-parser
+  sources:
+  - label: primary
+    url: https://chunkofcoal.com/posts/gpu-json/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51075712
 - title: >-
     Tell HN post says everyone builds with agents and no one uses the results, drawing 1,604
     points and 1,133 comments
