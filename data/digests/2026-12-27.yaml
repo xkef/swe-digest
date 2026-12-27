@@ -1,6 +1,38 @@
 date: '2026-12-27'
-updated: 2026-12-27T11:59Z
+updated: 2026-12-27T16:29Z
 stories:
+- title: >-
+    OpenAI posts a preprint claiming the strong Birch and Swinnerton-Dyer formula for all
+    elliptic curves over Q
+  section: Top stories
+  category: Paper
+  blurb: >-
+    OpenAI's new preprint claims the full leading-coefficient form of BSD over the rationals,
+    with no independent check reported yet.
+  summary: >-
+    OpenAI published a preprint dated 2026-12-25 in its openai/math repository claiming that
+    the Birch and Swinnerton-Dyer leading coefficient formula holds for every elliptic curve
+    over Q. The README illustrates the method on the rank-two curve of conductor 389 and two
+    quadratic twists, determining a quotient of their L-functions from exact samples at higher
+    integers and matching its central value to a ratio of arithmetic volumes. The README mentions
+    no formal proof or outside review.
+  why: >-
+    If it survives review it would settle a Millennium Prize problem for elliptic curves over
+    Q, but for now it is an unchecked claim.
+  background: >-
+    The Birch and Swinnerton-Dyer conjecture links the rank of an elliptic curve's group of
+    rational points to the order of vanishing of its L-function at s = 1. The strong form
+    also predicts the leading Taylor coefficient there, in terms of the curve's real period,
+    regulator, Tamagawa numbers, torsion and the order of the Tate-Shafarevich group. It is
+    one of the Clay Mathematics Institute's Millennium Prize problems. On 2026-12-20 this
+    digest covered an earlier OpenAI preprint claiming only the rank part over the rationals.
+  followup: Independent expert review or a Lean formalization of the argument.
+  event: openai-strong-bsd-conjecture-preprint
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/tree/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51072320
 - title: >-
     Compromised maintainer account prints 32 Open Mercato CI secrets, including npm and signing
     keys, into public logs
@@ -68,6 +100,58 @@ stories:
     url: https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root
   - label: discussion
     url: https://news.ycombinator.com/item?id=51063954
+- title: >-
+    Google rolls out Gemini Carbon and Neon safeguards against breaking widely used cryptography
+  section: AI
+  category: AI
+  blurb: >-
+    Gemini Carbon and Neon now refuse to help break widely used cryptography, and Google's
+    prohibited use policy will say so explicitly.
+  summary: >-
+    Google DeepMind said on 2026-12-27 that it has started rolling out safeguards on Gemini
+    Carbon and Neon to stop their use for breaking widely used cryptographic schemes, weakening
+    the hardness assumptions under them, or narrowing complexity class gaps in ways that affect
+    cryptography. It cites a 2026-12-02 advisory from the NSA, CISA and ONCD urging faster
+    post-quantum migration. Google says porting code to post-quantum cryptography, security
+    reviews, textbook cryptanalysis and proof checking remain allowed, and admits some refusals
+    will be false positives.
+  why: >-
+    Engineers using Gemini for cryptanalysis, hash design or complexity research should expect
+    refusals, as a third frontier lab gates a research topic after OpenAI's cryptography safeguards.
+  comments: >-
+    The Hacker News thread reached 79 points and 82 comments within about an hour. Commenters
+    argue that blocking cryptanalysis only delays attacks because open-weight models trail
+    the frontier by months, and several compare it to 1990s export controls on cryptography.
+    One user says Gemini had the fewest cyber false positives of the frontier models in their
+    experience.
+  event: gemini-cryptanalysis-safeguards
+  sources:
+  - label: primary
+    url: https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51074534
+- title: >-
+    mise 2026.12.20 ships plugins that load project tools and env into OpenCode, Pi, Codex,
+    Copilot CLI and Cursor
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Coding agents often skip shell startup files, so mise now ships plugins that inject a
+    trusted project's tools and env into agent commands.
+  summary: >-
+    In OpenCode and Pi, the new plugin loads the project's tools and [env] into each Bash
+    command through mise env --json --require-trust, and never trusts a project or installs
+    tools itself. Codex, Copilot CLI and Cursor get a shared skill that steers agents to mise
+    exec and mise run. The release also lets mise load completion files shipped inside tool
+    installs, as an experiment, and stops pruning from deleting versions needed by configs
+    it cannot read.
+  why: >-
+    Agents get the same pinned toolchain as the shell without auto-trusting untrusted repositories,
+    and agent-driven mise runs no longer trust projects automatically in CI.
+  event: mise-2026-12-20-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.20
 - title: >-
     FTLC, a whole-program C and C++ compiler, builds Lemire's libraries 41x faster than GCC
     16 with code 8% slower
@@ -312,3 +396,35 @@ stories:
     url: https://aaronfeller.substack.com/p/the-bitter-lesson-of-biology
   - label: discussion
     url: https://news.ycombinator.com/item?id=51061657
+- title: >-
+    Practical collisions on 37- and 38-step SHA-512 draw 308 Hacker News points and 106 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Tsinghua researchers find real collisions for SHA-512 cut to 38 of its 80 steps, and Hacker
+    News argues over what reduced-step results mean.
+  summary: >-
+    Sitong Yuan and Hongbo Yu report the first practical standard-IV collisions on 37- and
+    38-step SHA-512, at 2^52.39 and 2^53.58 compressions, backed by concrete colliding message
+    pairs. They also cut the theoretical 39-step attack from about 2^101 to 2^93.01. The Hacker
+    News thread reached 308 points and 106 comments.
+  why: >-
+    Full 80-step SHA-512 is not threatened, but the result adds to the case for building hash
+    agility into long-lived formats.
+  background: >-
+    SHA-2 hashes iterate a compression function made of a fixed number of steps, 80 for SHA-512
+    and 64 for SHA-256. Cryptanalysts attack versions with fewer steps to measure the remaining
+    security margin. A standard-IV collision starts from the real initial value, while a semi-free-start
+    collision lets the attacker choose the chaining state, which makes it a weaker result.
+  comments: >-
+    Commenters note that the 38-step cost fell from 2^99 to 2^53.58 within a year, while 39
+    steps still costs about 2^39 times more. Others stress that attack cost rises steeply
+    with step count, citing AES, where 7 of 10 rounds were attacked in 2000 and the full cipher
+    still stands. Several point to SHA-3 and BLAKE2b, with wider internal states, as alternatives,
+    and one commenter says the paper claims its methods reach 38 to 39 steps of SHA-256.
+  event: sha-512-38-step-practical-collisions
+  sources:
+  - label: primary
+    url: https://eprint.iacr.org/2026/3595
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51072633
