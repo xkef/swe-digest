@@ -1,5 +1,5 @@
 date: '2026-12-27'
-updated: 2026-12-27T07:31Z
+updated: 2026-12-27T11:59Z
 stories:
 - title: >-
     Compromised maintainer account prints 32 Open Mercato CI secrets, including npm and signing
@@ -30,6 +30,44 @@ stories:
   sources:
   - label: primary
     url: https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm
+- title: >-
+    Proxmox VE console flaws let an account with one container's console run commands as root
+    on the host
+  section: Security
+  category: Security
+  blurb: >-
+    spiceterm 3.4.3 and vncterm 1.9.3 fix five flaws, two of which let a console-only account
+    reach root on the Proxmox VE hypervisor.
+  summary: >-
+    Proxmox released spiceterm 3.4.3 and vncterm 1.9.3 on 2026-12-22 under PSA-2026-00144-1,
+    fixing five CVEs found by John Jean of Wargan. CVE-2026-157312 is a 32-bit overflow when
+    spiceterm sizes its cell buffer from a client-sent console size, and CVE-2026-157866 is
+    a heap overflow in the Tight encoder of the LibVNCServer copy inside vncterm. The researcher
+    ran commands as root on Proxmox VE 9.3 hosts from an account holding only VM.Console on
+    one container, and StepSecurity found no fixed packages for Proxmox VE 8.
+  why: >-
+    Anyone who hands Proxmox VE console access to customers or other teams must upgrade both
+    packages and close already open consoles, because the PVEVMUser role is enough to take
+    the host.
+  background: >-
+    Containers and node shells in Proxmox VE have no graphical screen, so the host starts
+    a terminal emulator as root per console session: spiceterm for SPICE clients and vncterm
+    for noVNC. These programs parse input from the remote viewer, which makes them part of
+    the attack surface for any account that can open a console. The spiceterm overflow dates
+    to a 2013 commit that replaced a size assertion with a clamp applied only to the screen
+    code, not the terminal buffer.
+  comments: >-
+    The Hacker News thread drew 201 points and 85 comments. StepSecurity reproduced the spiceterm
+    memory corruption under AddressSanitizer, notes LibVNCServer has no fixed release yet,
+    and gives a grep over /var/log/pve/tasks for resize requests above one billion pixels.
+  event: proxmox-ve-spiceterm-vncterm-console-root-2026-12
+  sources:
+  - label: primary
+    url: https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
+  - label: discussion
+    url: https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51063954
 - title: >-
     FTLC, a whole-program C and C++ compiler, builds Lemire's libraries 41x faster than GCC
     16 with code 8% slower
@@ -72,6 +110,66 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51066178
 - title: >-
+    dav1d 1.6.0 makes its thread scheduler mostly lock-free and decodes 40% faster with 64
+    threads
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    VideoLAN's AV1 decoder wakes threads only when work exists, cutting context switches 20x
+    at 64 threads and peak memory up to 17%.
+  summary: >-
+    dav1d 1.6.0 reworks the task scheduler so a thread is woken only when work is ready, keeps
+    pending tasks in a lock-free stack and removes the per-frame mutex, giving 20 times fewer
+    context switches and about 40% faster 1080p decoding at 64 threads. Loop filter mask creation
+    moved from the near-serial entropy decoding pass to the parallel reconstruction pass,
+    and per-block data is packed into 8 to 24 bytes, cutting peak memory 6% to 17% at 1080p.
+    Before the change, throughput stopped growing after 12 threads and fell after 32.
+  why: >-
+    Services that decode AV1 through FFmpeg or browsers on many-core servers get throughput
+    that now scales with core count instead of stalling on one lock.
+  background: >-
+    Since 1.0, dav1d splits every frame into small tasks pulled by one shared thread pool.
+    A frame is decoded in two passes, entropy decoding that depends on the previous frame
+    and pixel reconstruction that can run across frames, so work kept in the first pass limits
+    how far frame threading scales.
+  event: dav1d-1-6-0-release
+  sources:
+  - label: primary
+    url: https://jbkempf.com/blog/2026/dav1d-1.6.0/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51071146
+- title: >-
+    Asahi Linux brings KVM virtualization to M3 Macs and fixes palm rejection with trackpad
+    contact data
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    The Asahi team submits KVM errata workarounds for M3 chips, adds a V4L2 driver for Apple's
+    MSR scaler and improves trackpad palm rejection.
+  summary: >-
+    Asahi Linux's Linux 7.4 progress report says Michael Reeves submitted patches extending
+    the kernel's Apple errata workarounds for the interrupt controller's missing SEIS support
+    and the fake PMUv3 to M3 SoCs, enabling hardware-accelerated VMs, and the downstream kernel
+    already ships them. Sofus wrote a V4L2 driver for MSR, a fixed-function block that scales
+    and converts video color, and wired it into the project's VAAPI wrapper. A fix for the
+    TAS2770 amplifier's transmit clock edge, which corrupted speaker sense data at 96 kHz,
+    landed in Linux 7.4.
+  why: >-
+    Engineers running Linux on M3 Macs can now run KVM guests at hardware speed instead of
+    emulating them in QEMU.
+  background: >-
+    KVM on Arm expects the SoC to follow Arm's architecture, including its GIC interrupt controller
+    and PMUv3 performance counters. Apple Silicon uses its own interrupt controller and PMU
+    but answers some feature queries as if it had Arm's, so guests crash unless the kernel
+    treats the gaps as errata, the mechanism normally used for silicon bugs. M1 and M2 already
+    had these workarounds.
+  event: asahi-linux-7-4-progress-report
+  sources:
+  - label: primary
+    url: https://asahilinux.org/2026/12/progress-report-7-4/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51072336
+- title: >-
     Seaweed Block 1.2.0 serves VM disks over NVMe/TCP from local disk and checkpoints changed
     chunks to SeaweedFS
   section: Infrastructure
@@ -99,6 +197,36 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.0
+- title: >-
+    Awide closes a PolarDB replica race that served pages missing a WAL record and a post-promote
+    shutdown hang
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Removing a lock let PolarDB replicas clear a page's OUTDATE flag one WAL record early,
+    and Awide closes the race with a per-buffer watermark.
+  summary: >-
+    Awide's fourth LogIndex post explains that skipping the mini-transaction for single-page
+    WAL records let a backend clear a page's OUTDATE flag and replay only up to the last finished
+    record, serving a page missing the record startup was still parsing. The fix stores the
+    newest pending record's end LSN per buffer and re-arms OUTDATE when replay falls short,
+    and publishes in-flight page tags in shared memory for pages not yet in the buffer pool.
+    A second fix keeps the background worker running through an online promote so a fast shutdown
+    no longer leaves consistent_lsn frozen and pg_ctl stop timing out.
+  why: >-
+    It is a concrete case of a removed lock silently guarding a race, and of a promote completion
+    signal that arrives before the promotion's internal work ends.
+  background: >-
+    PolarDB is a PostgreSQL derivative whose read-only replicas replay WAL lazily: LogIndex
+    maps each page to the WAL records it still owes, and a backend applies them when it reads
+    the page. Mini-transactions lock several pages while their index entries update so multi-page
+    records such as B-tree splits become visible atomically. Earlier parts of this series
+    covered removing spinlocks from the replica read path and partitioning the primary's write
+    path.
+  event: awide-polar-logindex-part-4-correctness-fixes
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9JN
 - title: >-
     Tell HN post says everyone builds with agents and no one uses the results, drawing 1,604
     points and 1,133 comments
@@ -154,3 +282,33 @@ stories:
   sources:
   - label: primary
     url: https://news.ycombinator.com/item?id=51063238
+- title: >-
+    Essay arguing compute will not conquer biology as it did Go draws 408 Hacker News points
+    and 413 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Aaron Feller argues biology lacks the clean rules and cheap data that let scale win at
+    Go, and HN practitioners argue over wet-lab RL.
+  summary: >-
+    Aaron Feller's essay says Sutton's Bitter Lesson fails in biology because many human genes
+    remain poorly characterized, wet-lab data is scarce and noisy, and models trained on simulations
+    inherit the simulator's approximations. He counts protein language models and AlphaFold
+    3 as exceptions that worked only where evolution and the PDB already supplied huge datasets.
+    The Hacker News thread reached 408 points and 413 comments.
+  why: >-
+    Engineers building or buying AI-for-drug-discovery tools get a practitioner view of where
+    data, not model scale, limits results.
+  comments: >-
+    A commenter with five years building informatics for synthetic biology says biology has
+    no API boundaries, is stochastic at every step and has no iron rules. Others counter that
+    RL with verifiable rewards from automated wet labs needs only a reward signal, and a plant
+    genomics engineer replies that 100-day growth cycles make iteration too slow for that.
+    Several argue the useful path is picking narrow, tractable subproblems with fast-growing
+    model organisms.
+  event: bitter-lesson-of-biology-essay
+  sources:
+  - label: primary
+    url: https://aaronfeller.substack.com/p/the-bitter-lesson-of-biology
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51061657
