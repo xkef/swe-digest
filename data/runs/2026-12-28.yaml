@@ -212,3 +212,114 @@ runs:
   - step: save
     status: ok
     seconds: 0.2
+- mode: daily
+  started: 2026-12-28T20:14Z
+  finished: 2026-12-28T20:16Z
+  candidates: 276
+  degraded:
+    arXiv q-bio.BM: feed has no entries (empty)
+    arXiv q-bio.QM: feed has no entries (empty)
+    'GitHub: jupyterlab/jupyterlab': >-
+      https://github.com/jupyterlab/jupyterlab/releases.atom: HTTP Error 502: Bad Gateway
+      or Proxy Error
+  usage:
+    input_tokens: 8
+    cache_read_tokens: 361910
+    cache_write_tokens: 151292
+    output_tokens: 10837
+    turns: 15
+    seconds: 95
+    cost_usd: 1.5089
+  tools:
+    mcp__digest__fetch_url: 13
+    StructuredOutput: 1
+  fetched:
+  - url: https://lava.security/blog/ansible-galaxy-compromise
+    ok: true
+  - url: https://github.com/opentofu/opentofu/releases/tag/v1.13.14
+    ok: true
+  - url: https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/
+    ok: true
+  - url: https://clickhouse.com/blog/inside-wallistener-open-source-technical-deep-dive
+    ok: true
+  - url: https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/
+    ok: true
+  - url: https://obeli.sk/blog/group-fsync/
+    ok: true
+  - url: https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041
+    ok: true
+  - url: https://github.com/opentofu/opentofu/security/advisories/GHSA-9jm2-7fph-28cr
+    ok: true
+  - url: https://lwn.net/Articles/1116771/
+    ok: true
+  - url: https://postgr.es/p/9JT
+    ok: true
+  - url: https://netflixtechblog.com/from-nine-hours-to-one-rethinking-how-netflix-runs-machine-learning-on-its-catalog-3c697eeed4e4?source=rss----2615bd06b42e---4
+    ok: false
+    proxy: true
+  - url: https://www.reddit.com/r/MistralAI/comments/1yuc7ya/mistral_is_emailing_users_about_unauthorized/
+    ok: true
+    proxy: true
+  - url: https://stormatics.tech/blogs/postgresql-clientwrite-statement-timeout
+    ok: true
+  proxy_bytes: 436992
+  added:
+  - >-
+    Attacker breached Ansible Galaxy through a zero-day on 2026-12-07, so collections fetched
+    since need integrity checks
+  - >-
+    OpenTofu 1.13.14 and 1.12.16 close another symlink bypass that let remote modules read
+    local files during tofu init
+  - >-
+    ClickHouse open-sources WalListener, a Rust WAL receiver that replaces a second Postgres
+    standby for synchronous commit
+  - >-
+    GitHub replaces Unbound, NSD and PowerDNS layers with an all-PowerDNS stack that syncs
+    zones through Lightning Stream
+  - >-
+    Obelisk 0.43 runs SQLite at synchronous=NORMAL and fsyncs only before results leave the
+    server, 4x faster on fan-out
+  - >-
+    PostgreSQL queries stuck in ClientWrite ignore statement_timeout and pg_cancel_backend
+    until the client reads rows
+  - >-
+    Alejandro Colomar stops maintaining the Linux man-pages and shadow projects after his
+    funding dries up
+  dropped: []
+  rejected:
+  - title: >-
+      Mistral says an attacker reached Vibe sandboxes created on 2026-11-03 and 2026-11-04
+      and urges users to rotate secrets
+    reason: Security is full
+  requests: []
+  inbox_used: []
+  notes: >-
+    The Netflix TechBlog post returned HTTP 403 and was skipped. Mistral's own customer notice
+    is only on Reddit, which returned an empty page, so the Mistral story cites BleepingComputer
+    as discussion only. I published the Ansible Galaxy breach as its own major security story
+    with thread f-0274 rather than a note on the earlier outage story. It is a newly confirmed
+    compromise dating to 2026-12-07 and calls for integrity checks, which the outage story
+    did not. The high-point Hacker News threads on Anthropic, apart from the Claude Desktop
+    module already covered, rest on tweets with no primary source, so I left them out.
+  steps:
+  - step: collect
+    status: ok
+    seconds: 36.5
+  - step: load
+    status: ok
+    seconds: 0.0
+  - step: select
+    status: ok
+    seconds: 0.0
+  - step: brief
+    status: ok
+    seconds: 0.0
+  - step: ask
+    status: ok
+    seconds: 96.6
+  - step: merge
+    status: ok
+    seconds: 0.0
+  - step: save
+    status: ok
+    seconds: 0.1

@@ -1,5 +1,5 @@
 date: '2026-12-28'
-updated: 2026-12-28T14:43Z
+updated: 2026-12-28T20:16Z
 stories:
 - title: >-
     Claude Desktop for Windows ships umber-finch, an encrypted device check that collects
@@ -78,6 +78,49 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51087429
 - title: >-
+    Attacker breached Ansible Galaxy through a zero-day on 2026-12-07, so collections fetched
+    since need integrity checks
+  section: Top stories
+  category: Security
+  blurb: >-
+    Lava found an exploited zero-day in Ansible's collection registry, and the community confirms
+    a security incident while Galaxy stays offline.
+  summary: >-
+    Lava says an attacker exploited a zero-day to compromise Ansible Galaxy's production infrastructure
+    on 2026-12-07, which Lava found and reported to Red Hat on 2026-12-26, the day Galaxy
+    went offline. The Ansible community forum now confirms a security incident, with the site
+    offline, credentials rotated and all Galaxy sessions invalidated while forensics continue.
+    Lava tells anyone who downloaded collections since 2026-12-07, directly or through a mirror
+    or cache, to compare saved archives against recorded SHA-256 checksums or verify signed
+    manifests, and is withholding the vulnerability details during coordinated disclosure.
+  why: >-
+    Pinned collection versions do not prove the downloaded code is what you reviewed, so CI
+    caches and artifact mirrors filled from Galaxy since 2026-12-07 need checking before their
+    next run.
+  background: >-
+    Ansible Galaxy is the public registry for Ansible collections and roles, which ansible-galaxy
+    installs by name and version, much as pip installs from PyPI. Playbooks run with broad
+    privileges over servers, network gear and cloud accounts, so a tampered collection inherits
+    that reach. Collections can carry a signed MANIFEST.json, and ansible-galaxy collection
+    verify checks installed files against it, which is the check that still works when the
+    registry itself is suspect.
+  followup: >-
+    Lava's full technical write-up, a Red Hat advisory, and Galaxy's return with any list
+    of tampered collections.
+  comments: >-
+    The Hacker News thread drew 248 points and 60 comments. Forum users describe installing
+    collections straight from GitHub with type: git and --no-deps while Galaxy is down.
+  thread: f-0274
+  event: ansible-galaxy-zero-day-compromise-2026-12
+  major: breach of a platform that developers build on
+  sources:
+  - label: primary
+    url: https://lava.security/blog/ansible-galaxy-compromise
+  - label: primary
+    url: https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51090466
+- title: >-
     Secret-dumping workflows send CI secrets from 13 0chain repositories to newly registered
     self-hosted runners
   section: Security
@@ -105,6 +148,37 @@ stories:
   sources:
   - label: primary
     url: https://www.stepsecurity.io/blog/0chain-ci-incident-self-hosted-runner-secrets
+- title: >-
+    OpenTofu 1.13.14 and 1.12.16 close another symlink bypass that let remote modules read
+    local files during tofu init
+  section: Security
+  category: Security
+  blurb: >-
+    Remote modules could still use symlinks to read local files during tofu init, so OpenTofu
+    now resolves all symlinks in module sources.
+  summary: >-
+    GHSA-9jm2-7fph-28cr, rated moderate and affecting OpenTofu 1.8.0 and later, bypasses the
+    earlier fix for GHSA-3mc8-9hxh-qf8w through symlinks and specific filesystem paths that
+    the earlier patch left open. OpenTofu 1.13.14 and 1.12.16, released 2026-12-28, fully
+    resolve symlinks while parsing module sources so the early-evaluation guardrails block
+    filesystem access in remote modules. Until you upgrade, the advisory says to review dependent
+    modules and pin them by Git commit ref or OCI digest.
+  why: >-
+    Pipelines that run tofu init against third-party modules should upgrade, because the 2026-12-23
+    releases did not close every path.
+  background: >-
+    tofu init downloads modules and evaluates some expressions early, before the user has
+    inspected the fetched code. Two earlier advisories added guardrails so file-reading functions
+    in remote modules cannot pull local files into module source addresses and send them out.
+    This is the second bypass of those guardrails.
+  event: opentofu-ghsa-9jm2-symlink-bypass
+  sources:
+  - label: primary
+    url: https://github.com/opentofu/opentofu/security/advisories/GHSA-9jm2-7fph-28cr
+  - label: primary
+    url: https://github.com/opentofu/opentofu/releases/tag/v1.13.14
+  - label: primary
+    url: https://github.com/opentofu/opentofu/releases/tag/v1.12.16
 - title: Ansible Galaxy has been down for over 24 hours with no recovery estimate
   section: Outages
   category: Outage
@@ -287,6 +361,134 @@ stories:
     url: https://lore.kernel.org/all/20261124180010.1505819-1-ssengar@linux.microsoft.com/
   - label: discussion
     url: https://www.phoronix.com/news/Linux-Init-SMP-Half-Microsoft
+- title: >-
+    Alejandro Colomar stops maintaining the Linux man-pages and shadow projects after his
+    funding dries up
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Colomar says he can no longer sustain the work economically and will stop work on the
+    Linux man pages and shadow, temporarily and indefinitely.
+  summary: >-
+    Alejandro Colomar, maintainer of the Linux man-pages project, wrote that support for the
+    work has dried up. He says he will stop working on both man-pages and the shadow project,
+    temporarily and indefinitely, LWN reported on 2026-12-28.
+  why: >-
+    System call documentation and the shadow login tools now have no active maintainer until
+    new funding appears.
+  background: >-
+    The man-pages project documents the Linux system call and C library interfaces in man
+    sections 2 and 3. shadow provides useradd, passwd, login and related account tools on
+    most distributions.
+  event: linux-man-pages-maintenance-pause
+  sources:
+  - label: primary
+    url: https://lwn.net/Articles/1116771/
+- title: >-
+    ClickHouse open-sources WalListener, a Rust WAL receiver that replaces a second Postgres
+    standby for synchronous commit
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The listener acks commits as one of an ANY 1 pair, fsyncs WAL without parsing it, and
+    uploads the tail to object storage during failover.
+  summary: >-
+    WalListener connects to the primary over a physical replication connection and writes
+    16 MiB WAL segments to local NVMe. It pairs with one standby as ANY 1, batches fsyncs
+    while the standby is healthy and syncs every frame in sole-acker mode, using about half
+    a vCPU at roughly 375 MB/s of WAL. During failover it uploads the WAL tail through wal-rus
+    so the standby can replay it before promotion. ClickHouse runs listeners as Kubernetes
+    pods that use PodDisruptionBudgets to avoid eviction in sole-acker mode, and released
+    the code under Apache 2.0.
+  why: >-
+    Teams that run Postgres synchronous replication across zones get an open-source option
+    for durability without paying for a third full server.
+  background: >-
+    With synchronous_standby_names set to ANY 1, a Postgres commit returns once any one listed
+    standby confirms the WAL is flushed. One standby stalls commits when it fails, so cross-zone
+    setups usually run two standbys. A Log Sequence Number is a byte position in the WAL stream,
+    and it maps directly to a segment file and offset.
+  event: clickhouse-wallistener-open-source
+  sources:
+  - label: primary
+    url: https://clickhouse.com/blog/inside-wallistener-open-source-technical-deep-dive
+- title: >-
+    GitHub replaces Unbound, NSD and PowerDNS layers with an all-PowerDNS stack that syncs
+    zones through Lightning Stream
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Each Excelsior host serves DNS from a local LMDB copy replicated through Azure Blob Storage,
+    after dnstap shadowing tested it on live queries.
+  summary: >-
+    GitHub's internal DNS used Unbound as resolver, NSD as an intermediary authoritative layer
+    and a hidden PowerDNS primary, so failures could come from any of the handoffs between
+    them. The new Excelsior stack runs the PowerDNS Recursor and Authoritative Server on every
+    host and replaces AXFR and IXFR zone transfers with Lightning Stream. Lightning Stream
+    syncs LMDB snapshots through Azure Blob Storage using a backend GitHub contributed upstream
+    to Simpleblob. Before cutover, dnstap duplicated production queries to the new stack so
+    the team could compare answers and load.
+  why: >-
+    The post shows a way to drop primary and secondary zone-transfer hierarchies and to test
+    a DNS migration against real traffic before cutting over.
+  background: >-
+    AXFR and IXFR are DNS zone transfers that copy all or part of a zone from a primary to
+    its secondaries, coordinated by NOTIFY messages and serial numbers. dnstap is a structured
+    logging format for DNS traffic that can also mirror queries to another server.
+  event: github-excelsior-dns-rearchitecture
+  sources:
+  - label: primary
+    url: https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/
+- title: >-
+    Obelisk 0.43 runs SQLite at synchronous=NORMAL and fsyncs only before results leave the
+    server, 4x faster on fan-out
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Because deterministic workflows replay lost steps, Obelisk waits for a shared WAL fsync
+    only before state is revealed outside the server.
+  summary: >-
+    Obelisk 0.43 runs SQLite in WAL mode with synchronous=NORMAL and calls fsync itself before
+    an activity runs, an API call or webhook responds, or a status read returns, so one fsync
+    covers every earlier commit. Workflow decisions lost in a crash are rewritten verbatim
+    on replay, while external inputs such as stub responses wait for the disk before being
+    acknowledged. On a laptop with ZFS, where an fsync takes about 2.4 ms, a 500-activity
+    fan-out finishes more than four times faster than with per-commit fsync, and the gain
+    is about 1.3x on a Fly.io VM.
+  why: >-
+    Systems that can recreate lost writes can sync only at points where state becomes visible
+    outside, as long as they can say which writes those are.
+  background: >-
+    In WAL mode, SQLite with synchronous=FULL fsyncs the WAL on every commit, while NORMAL
+    syncs only at checkpoints, so a power loss can undo the newest commits. Group commit,
+    which shares one flush among many waiting transactions, is how most databases amortize
+    that cost.
+  event: obelisk-0-43-group-fsync
+  sources:
+  - label: primary
+    url: https://obeli.sk/blog/group-fsync/
+- title: >-
+    PostgreSQL queries stuck in ClientWrite ignore statement_timeout and pg_cancel_backend
+    until the client reads rows
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A backend blocked sending rows to a stalled client only checks for terminate, so pg_terminate_backend
+    or tcp_user_timeout must end the query.
+  summary: >-
+    A Stormatics Docker test shows that a backend in the ClientWrite wait event is waiting
+    for socket buffer space because the application stopped reading rows. statement_timeout
+    fires on time, but its cancel arrives as SIGINT, which the backend does not act on while
+    blocked in the send, and pg_cancel_backend and transaction_timeout wait for the same reason.
+    pg_terminate_backend ended the stuck query within two seconds, and tcp_user_timeout or
+    PgBouncer's query_timeout can close such connections automatically.
+  why: >-
+    A statement_timeout is no hard limit on query lifetime when clients stall, so operators
+    need tcp_user_timeout or termination to free those backends.
+  event: postgres-clientwrite-statement-timeout
+  sources:
+  - label: primary
+    url: https://stormatics.tech/blogs/postgresql-clientwrite-statement-timeout
 - title: >-
     Juspay's founder says UPI payment systems at 350M transactions a day rest on nine critical-path
     patterns
