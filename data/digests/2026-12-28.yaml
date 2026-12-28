@@ -1,5 +1,5 @@
 date: '2026-12-28'
-updated: 2026-12-28T08:29Z
+updated: 2026-12-28T14:43Z
 stories:
 - title: >-
     Claude Desktop for Windows ships umber-finch, an encrypted device check that collects
@@ -41,6 +41,42 @@ stories:
     url: https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md
   - label: discussion
     url: https://news.ycombinator.com/item?id=51080837
+- title: >-
+    OpenSSH 10.7 fixes a client use-after-free and Kerberos flaws and starts retiring classical
+    key agreement
+  section: Top stories
+  category: Security
+  blurb: >-
+    OpenSSH's largest release in years fixes a multiplexing use-after-free and Kerberos flaws
+    and starts retiring classical key agreement.
+  summary: >-
+    OpenSSH 10.7, released 2026-12-28, fixes a remotely exploitable client use-after-free
+    in the non-default -O proxy multiplexing mode, a Kerberos ticket substitution attack,
+    and an LDNS setup that could forge VerifyHostKeyDNS trust. The team says more changes
+    landed in the 2.5 months since 10.6 than in all of 2025, many from AI-assisted reports
+    and Anthropic's OSS scanner, and it will ship releases more often. The next release will
+    disable finite field Diffie-Hellman in the client and elliptic curve DH under 384 bits
+    in the server, and a later one will start removing compression.
+  why: >-
+    Expect stricter defaults to break old configs: ControlPath sockets from older releases
+    stop matching, forwarded agents can no longer add FIDO keys, and failing KnownHostsCommand
+    runs are now fatal.
+  background: >-
+    SSH negotiates its key exchange from a list both sides support, so a client or server
+    that still offers older algorithms can fall back to them. OpenSSH already defaults to
+    a hybrid post-quantum exchange that combines ML-KEM with X25519, and this release frames
+    further classical deprecations as a response to doubts about elliptic curves in 256-bit
+    prime fields. SSH-level compression has a history of side-channel attacks because compressed
+    length leaks information about plaintext.
+  comments: The Hacker News thread had 116 points and 14 comments at the time of writing.
+  event: openssh-10-7-release
+  sources:
+  - label: primary
+    url: https://www.openssh.org/releasenotes.html
+  - label: discussion
+    url: https://www.phoronix.com/news/OpenSSH-10.7-Released
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51087429
 - title: >-
     Secret-dumping workflows send CI secrets from 13 0chain repositories to newly registered
     self-hosted runners
@@ -96,6 +132,79 @@ stories:
     url: https://news.ycombinator.com/item?id=51079983
   thread: f-0274
 - title: >-
+    Riemann-8K mines a Lean Riemann hypothesis library for proof training data, lifting a
+    27B model to 70% on miniF2F
+  section: ML research
+  category: Paper
+  blurb: >-
+    Replaying 17M lines of Lean yields 8,058 verified proof demonstrations, and fine-tuned
+    open models beat their own four-try scores in one try.
+  summary: >-
+    The authors replay proofs in the Lean library behind Levent Alpöge's Claude-assisted Riemann
+    hypothesis proof to extract goals and available facts, then have four teacher models propose
+    solutions verified in Lean. The Riemann-8K dataset holds 8,058 demonstrations from 4,139
+    theorems. After fine-tuning, one attempt beats four pre-training attempts in all twelve
+    model and benchmark pairs, and Qwen3.8-27B's pass@4 rises from 39.34% to 70.49% on miniF2F
+    and from 8.60% to 22.04% on ProofNet.
+  why: >-
+    Large verified formal libraries become a source of checked supervised fine-tuning data
+    for prover models, not only a proof artifact.
+  background: >-
+    miniF2F and ProofNet are standard benchmarks of competition and undergraduate theorems
+    stated in Lean, scored by whether a model's proof type-checks. pass@k counts a theorem
+    solved if any of k sampled attempts succeeds. Because Lean checks every candidate proof,
+    distilled training data can be filtered for correctness without human grading.
+  comments: The Hacker News thread drew 141 points and 59 comments.
+  event: riemann-8k-lean-training-data
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.32252
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51080492
+- title: >-
+    mise 2026.12.21 installs Nix tools on Linux arm64 and opens update PRs for Compose images,
+    submodules and flake inputs
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Update pull requests gain release-note comments, conflict repair and a dashboard, and
+    safe mode now reads project includes for Renovate.
+  summary: >-
+    mise 2026.12.21 adds experimental Nix support on Linux arm64, links whole Nix packages
+    so tools such as PostgreSQL's initdb work, and falls back to verified builds when the
+    binary cache is down. mise deps upgrade and mise upgrade --pr now update Compose images,
+    git submodules and flake.lock, post release notes on pull requests by default, redo conflicted
+    PRs and can keep a dependency dashboard issue. With MISE_SAFE=1, mise reads in-project
+    and commit-pinned includes, and on Windows it stops following links to network shares.
+  why: >-
+    Default upgrade PR groups now cover Compose files, submodules and flakes, so repositories
+    using mise upgrade --pr will see new pull requests unless they exclude them.
+  event: mise-2026-12-21-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.21
+- title: >-
+    Neovim master rewrites matchit in Lua on nvim.match, so % and matchparen agree on the
+    matching bracket
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The Lua plugin keeps b:match_words and the % mappings, drops :MatchDebug and b:match_function,
+    and keeps the old one behind packadd matchit.
+  summary: >-
+    A commit on Neovim master replaces matchit.vim with a Lua plugin that uses nvim.match
+    for brackets, so % jumps to the bracket matchparen highlights. It keeps the mappings,
+    commands, b:match_words, b:match_skip and b:match_ignorecase, and b:match_skip can now
+    test treesitter captures. It drops \2 to \9 back-references, b:match_function and :MatchDebug,
+    and packadd matchit restores the Vimscript version.
+  why: >-
+    Configs that relied on matchit's removed features need packadd matchit, and g:loaded_matchit
+    still disables the plugin.
+  event: neovim-matchit-lua-rewrite
+  sources:
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/4a0d5cfeaf7ad032847563e13b913cf6142b7306
+- title: >-
     Datadog's State of Java finds Java 21 on 40% of services and 52% of Java web services
     under one request per second
   section: Languages and runtimes
@@ -149,6 +258,35 @@ stories:
   sources:
   - label: primary
     url: https://jeremymorrell.dev/notes/typst-benchmarks/
+- title: >-
+    A 9-line workqueue patch cuts smp_init() on a 640-vCPU VM from 2008 ms to 1054 ms, with
+    backports to 6.6
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Unbound workqueue updates during CPU bringup scaled quadratically with CPU count, and
+    skipping them until topology init halves boot cost.
+  summary: >-
+    Microsoft's Saurabh Sengar found that before workqueue_init_topology(), each secondary
+    CPU coming online walked every possible CPU for every unbound workqueue, producing 3,271,680
+    unbound_wq_update_pwq() calls and about 975 ms of work on a 640-vCPU Hyper-V VM. The patch
+    skips those updates until topology initialization, cutting smp_init() from 2008 ms to
+    1054 ms on a 7.3 kernel. Phoronix reports it is in Linux 7.4 stable and marked for backport
+    to stable series since 6.6, where the slowdown began.
+  why: >-
+    Large-vCPU VMs and many-core hosts boot measurably faster on updated stable kernels without
+    any configuration change.
+  background: >-
+    Unbound workqueues run kernel work items on worker pools that are not tied to one CPU,
+    and the kernel groups CPUs into pods to decide which pool serves which CPU. Early in boot
+    all CPUs sit in a single SYSTEM pod, so recomputing the mapping for each CPU that comes
+    online changes nothing. smp_init() is the boot step that brings up all secondary CPUs.
+  event: linux-workqueue-smp-init-cpu-bringup-fix
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20261124180010.1505819-1-ssengar@linux.microsoft.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-Init-SMP-Half-Microsoft
 - title: >-
     Juspay's founder says UPI payment systems at 350M transactions a day rest on nine critical-path
     patterns
@@ -228,3 +366,32 @@ stories:
     url: https://axxzywastaken.github.io/aurora-feed/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51080048
+- title: >-
+    Text post 'I'm Exhausted' on the pace of AI-driven work draws 1,451 Hacker News points
+    and 556 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A 15-year developer says AI speed leaves him working more and enjoying less, and commenters
+    describe growing backlogs and factory mandates.
+  summary: >-
+    The author writes that AI has made work faster but lonelier and more tiring, and that
+    he cannot stop thinking of new apps to build. The post drew 1,451 points and 556 comments
+    within hours, a day after a separate 1,604-point thread on agent-built software nobody
+    uses.
+  why: >-
+    It shows burnout and loss of craft satisfaction as a widely shared cost of agent adoption,
+    not an edge case.
+  comments: >-
+    The top comment says AI removes the part of development the writer enjoys and leaves only
+    shipping, compounded by layoff fears. Others split the work into craft worth doing by
+    hand and cruft to delegate. One commenter reports large gains from AI tools but says the
+    team, support and even customers cannot absorb the rate of change while executives push
+    for autonomous 24/7 factories, and that one competitor melted down doing so. Several note
+    the backlog grows faster than ever despite higher output.
+  event: hn-im-exhausted-ai-work-pace-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51083345
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51083345
