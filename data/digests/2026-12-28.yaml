@@ -1,0 +1,230 @@
+date: '2026-12-28'
+updated: 2026-12-28T08:29Z
+stories:
+- title: >-
+    Claude Desktop for Windows ships umber-finch, an encrypted device check that collects
+    TPM keys and loaded DLLs
+  section: Top stories
+  category: AI
+  blurb: >-
+    A reverse-engineered Claude Desktop module, unlocked by a server-sent key, runs 153 native
+    queries on Windows and returns an encrypted report.
+  summary: >-
+    LiteLoaderCC's analysis of Claude Desktop 20.3155.1 for Windows finds that resources/umber-finch.bin
+    holds four AES-256-GCM blocks. The key is the first 32 bytes of a grant returned by POST
+    /api/organizations/{org}/device_check_token. Run offline, the decrypted WebAssembly made
+    153 native queries and built a 136-field report. The report covers MachineGuid, the TPM
+    endorsement and storage root public keys, loaded modules checked against Frida and hook
+    libraries, hosts file overrides, listening TCP ports, and Defender, Secure Boot and BitLocker
+    state. The output is encrypted to the server with P-256 ECDH and AES-CTR. The check runs
+    only for first-party logins behind a remote gate, and the authors saw no query that reads
+    chat content.
+  why: >-
+    Claude Desktop installs on Windows can send detailed hardware, security and network fingerprints
+    that the user cannot inspect before the server unlocks the code, which matters for managed
+    fleets and privacy reviews.
+  background: >-
+    Anti-abuse systems often fingerprint devices to spot account farms and resold access.
+    In this design the payload ships encrypted, so neither static review of the installer
+    nor network inspection shows what it collects until the server sends a key. A TPM endorsement
+    key is an identity key that the chip maker provisions into the TPM, so it stays the same
+    across OS reinstalls. That makes it a strong hardware identifier.
+  comments: >-
+    The Hacker News thread drew 1,157 points and 325 comments. One commenter quoted Addy Osmani
+    as saying the check was a test on some Claude Desktop accounts to catch account farms
+    and resellers, that it did not read chats, and that it has been turned off. Others objected
+    that users could not audit a binary that only runs when Anthropic enables it remotely,
+    and that it sends back a report they cannot read.
+  event: claude-desktop-umber-finch-device-check
+  sources:
+  - label: primary
+    url: https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51080837
+- title: >-
+    Secret-dumping workflows send CI secrets from 13 0chain repositories to newly registered
+    self-hosted runners
+  section: Security
+  category: Security
+  blurb: >-
+    A 0chain account pushed workflows that wrote 73 secrets to files on freshly registered
+    self-hosted runners, with no upload for monitors to see.
+  summary: >-
+    StepSecurity reports that on 2026-12-21 the long-standing guruhubb account pushed zz_*_exfil.yml
+    workflows to 13 0chain repositories. Seventeen jobs ran on runners with custom zz labels
+    and wrote 73 distinct secret names, including AWS keys, GPG and SSH keys, to /root/zz_*.b64.
+    Later fork pull requests on 2026-12-22 and 2026-12-26 tried to add SSH keys to the project's
+    self-hosted runners, but they were never approved and did not run.
+  why: >-
+    Anyone with admin rights can register a runner and receive every secret a workflow requests,
+    so teams should alert on new runner registrations and keep secrets in environments that
+    require reviewers.
+  background: >-
+    A GitHub Actions self-hosted runner is a machine that someone with repository or organization
+    admin rights registers to take jobs whose labels match. GitHub passes the job's secrets
+    to that machine, so whoever controls its disk gets them. Earlier CI thefts this month
+    moved secrets out through job logs or remote servers. This one needed no outbound transfer
+    at all.
+  event: 0chain-self-hosted-runner-secret-dump-2026-12
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/0chain-ci-incident-self-hosted-runner-secrets
+- title: Ansible Galaxy has been down for over 24 hours with no recovery estimate
+  section: Outages
+  category: Outage
+  blurb: >-
+    galaxy.ansible.com returns errors for more than a day over the holidays, breaking ansible-galaxy
+    installs that pull collections from it.
+  summary: >-
+    Ansible Galaxy, the public registry for Ansible collections and roles, had been unavailable
+    for more than 24 hours by 2026-12-28. Jeff Geerling's Hacker News post says there is no
+    recovery estimate. galaxy.ansible.com returned HTTP 503 when this digest checked it.
+  why: >-
+    CI jobs and provisioning runs that install collections from Galaxy fail until it returns,
+    unless they pin and mirror their dependencies.
+  comments: >-
+    A former Galaxy tech lead says Red Hat shuts down company-wide from 2026-12-23 to New
+    Year but used to keep someone on call. Commenters criticize the lack of any statement.
+    Workarounds in the thread include installing collections straight from their GitHub repositories
+    with git+https URLs, using the alai installer, and mirroring content through Automation
+    Hub or execution environment images.
+  event: ansible-galaxy-outage-2026-12
+  sources:
+  - label: primary
+    url: https://status.ansible.community
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51079983
+  thread: f-0274
+- title: >-
+    Datadog's State of Java finds Java 21 on 40% of services and 52% of Java web services
+    under one request per second
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Profiles of hundreds of thousands of production JVMs show 96% on LTS releases, 69% on
+    the default GC, and Java 25 already at 9% of services.
+  summary: >-
+    Datadog's 2026 report, drawn from profiling data, finds Java 21 on 40% of services, Java
+    17 on 31% and Java 25 on 9%. Median p99 latency falls from 230 ms on Java 8 to 64 ms on
+    Java 21, and among Spring services from 333 ms to 61 ms. Of services, 28% inherit the
+    Serial GC because of small containers, ZGC and Shenandoah together have 2% of GC usage,
+    Spring covers 78%, and 14.1% declare an AI or ML dependency.
+  why: >-
+    The data supports upgrading LTS versions and setting the GC explicitly, because small
+    container limits silently put many services on Serial GC.
+  background: >-
+    HotSpot picks a garbage collector at startup when no flag is set. On machines with fewer
+    than two CPUs or under 2 GB of memory it chooses the single-threaded Serial collector,
+    and otherwise it chooses G1 on modern JDKs. Container CPU and memory limits feed that
+    decision, so tight limits change the collector without anyone noticing.
+  event: datadog-state-of-java-2026
+  sources:
+  - label: primary
+    url: https://www.datadoghq.com/state-of-java/
+  - label: discussion
+    url: https://foojay.io/today/datadog-state-of-java-2026/
+- title: >-
+    Jeremy Morrell benchmarks Typst in Rust, MoonBit and Blood, and MoonBit's WasmGC build
+    avoids Rust's Wasm OOMs
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    On Cloudflare Workers, speed-optimized Rust wins every run, but its bundle is 3.5x larger
+    than MoonBit's and takes 25x longer to build.
+  summary: >-
+    Morrell had agents port Typst to Blood and fork the MoonBit port, cutting MoonBit's Wasm
+    from 15.3 to 7.8 MiB and speeding SVG export 7 to 14 times. On Workers, Rust won on speed.
+    Natively, Rust and Blood traded wins and MoonBit was up to about 2x slower. On a 60-page
+    document the Rust and Blood linear-memory builds ran out of memory while the MoonBit WasmGC
+    build finished.
+  why: >-
+    For Wasm on V8 edge runtimes, bundle size, build time and the ability to free memory can
+    matter as much as raw speed when choosing a language.
+  background: >-
+    Linear-memory Wasm, which Rust and Blood produce, gives a module one growable byte array.
+    memory.grow can enlarge it but nothing can shrink it, so a memory spike lasts as long
+    as the instance. WasmGC lets a module allocate objects that the host engine's garbage
+    collector manages, so the engine can reclaim memory.
+  event: typst-rust-moonbit-blood-benchmark
+  sources:
+  - label: primary
+    url: https://jeremymorrell.dev/notes/typst-benchmarks/
+- title: >-
+    Juspay's founder says UPI payment systems at 350M transactions a day rest on nine critical-path
+    patterns
+  section: Talks
+  category: Video
+  blurb: >-
+    Vimal Kumar argues failover switches, staggering, shuffle sharding and one unified 5xx-style
+    alert must be built 10x stronger than the rest.
+  summary: >-
+    In a QCon San Francisco 2026 sponsored talk, Kumar says failures come from faults, capacity
+    or change, and that the parts that route around them must be simple, rarely changed and
+    access-restricted. Juspay hit a timeout hierarchy bug in which Kafka failed over before
+    a slower disk failover could finish. It now treats workflows that run past a default timeout,
+    such as an hour, as a company-wide 5xx so one alert covers them. It is also starting to
+    model infrastructure specs in Lean.
+  why: >-
+    Checking that failover timeouts nest from lower layers to upper layers, and turning stuck
+    asynchronous work into one standard error signal, are concrete steps to take from the
+    talk.
+  event: juspay-critical-path-reliability-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=WwFn2jAgicY
+- title: >-
+    Essay accusing AI labs of pulling up the ladder with usage limits draws 1,402 Hacker News
+    points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Josh Strange argues bans on using Claude and GPT for model training and gated cyber tiers
+    lock out small players, and 608 comments weigh in.
+  summary: >-
+    Strange argues that Anthropic's and OpenAI's limits on training competing models and their
+    partner-only cyber programs let the labs decide who may build what. He says open-weight
+    models are the only way out. The Hacker News thread reached 1,402 points and 608 comments,
+    and it continues the backlash against the labs' AI research safeguards from earlier in
+    December.
+  why: >-
+    Engineers who rely on hosted frontier models for ML, security or reverse-engineering work
+    are planning for restricted access and weighing open-weight alternatives.
+  comments: >-
+    Commenters point to Terence Tao's SAIR foundation, which builds open models for mathematical
+    research, as one response. A long subthread argues that AI labs should be limited by antitrust
+    rules to selling neutral compute and tokens. Others reply that labs cannot build models
+    without working in the domains those models serve.
+  event: joshstrange-pulling-up-the-ladder-essay
+  sources:
+  - label: primary
+    url: https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51074546
+- title: >-
+    Aurora patches cut M4 Max MacBook Pro power on Linux by up to 64%, drawing 444 Hacker
+    News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Eighteen Linux battery fixes plus GPU and Hyprland work drop windowed 1080p video from
+    8.83 W to 3.16 W, and idle to 2.38 W on one MacBook.
+  summary: >-
+    The measurements, taken on a 16-inch M4 Max running Linux 7.4 with Aurora's drivers at
+    very low brightness, show idle draw falling from 3.49 W to 2.38 W, against 4.78 W on macOS.
+    Video in a window now uses the display hardware's NV12 underlay plane, so GPU wakeups
+    drop from 242 to 0.6 per second. A Hyprland blur bug fix cut compositor passes from nine
+    to one per frame and saved 1.0 W while scrolling.
+  why: >-
+    Linux on recent Apple Silicon is getting close to usable battery life for developer laptops,
+    and the write-up shows where display, GPU and idle power actually go.
+  comments: >-
+    The thread reached 444 points and 237 comments. Several commenters point out that the
+    only macOS comparison is at idle with brightness at 30 out of 1000, so the title does
+    not show Linux beating macOS in real use. A Debian packager for Aurora reports a 3.6 W
+    median while working on an M5 Air during a train trip.
+  event: aurora-m4-max-linux-battery-measurements
+  sources:
+  - label: primary
+    url: https://axxzywastaken.github.io/aurora-feed/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51080048
