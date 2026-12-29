@@ -1,5 +1,5 @@
 date: '2026-12-29'
-updated: 2026-12-29T01:16Z
+updated: 2026-12-29T08:35Z
 stories:
 - title: >-
     Public Halo2Shell exploit gives unauthenticated SYSTEM access on HaloPSA, and attacks
@@ -93,6 +93,37 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51086720
 - title: >-
+    Gitea 29.0.0 adds merge queues and code suggestions and ships more than 150 security fixes
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The forge now ignores access tokens in URL query strings, requires Git 2.43 and runs pull_request
+    workflows on a test merge.
+  summary: >-
+    Gitea 29.0.0, released 2026-12-28, adds merge queues, code suggestions and multi-line
+    review comments, runner groups, OpenID Connect tokens for Actions, automated project boards
+    and immutable releases. It contains more than 150 security fixes whose details will be
+    published in about two weeks. Breaking changes include ignoring token and access_token
+    query parameters, a new [egress] section for outgoing request rules, removal of DSA keys
+    and SHA-1 SSH algorithms, OAuth2-created access tokens that expire, and pull_request_target
+    workflows that always run from the default branch.
+  why: >-
+    Self-hosted Gitea operators should upgrade soon for the security fixes but must first
+    check Git versions, session providers, token-in-URL clients and Actions workflows that
+    depend on old behavior.
+  background: >-
+    Gitea is a self-hosted Git forge written in Go, and Forgejo began as a fork of it. A merge
+    queue tests each pull request together with those queued ahead of it before merging, so
+    the target branch stays green without every author rebasing first. GitHub introduced the
+    merge_group event for the same purpose, and Gitea now uses that event name.
+  event: gitea-29-0-0-release
+  sources:
+  - label: primary
+    url: https://blog.gitea.com/release-of-29.0.0/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51096341
+  thread: f-0275
+- title: >-
     Josef Bacik proposes file descriptor seals that block reopening, ioctl() and socket rebinding,
     set through openat2()
   section: Linux and kernel
@@ -125,6 +156,97 @@ stories:
     url: https://lwn.net/SubscriberLink/1114754/3bfddc26bdba67ac/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51090522
+- title: >-
+    Arnd Bergmann's series drops high-memory page tables and defaults 32-bit Arm to a 2GB
+    user split
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A patch series stops page tables living in high memory and makes VMSPLIT_2G_OPT the Arm
+    default, a step toward deleting HIGHMEM.
+  summary: >-
+    LWN reports that Arnd Bergmann's series removes support for storing page tables in high
+    memory and extends VMSPLIT_2G_OPT, which sets PAGE_OFFSET to 0x70000000, to Arm as the
+    default where alignment allows, so systems with 2GB of RAM need no high memory. Bergmann
+    warns of regressions from drivers with wrong DMA masks and from applications that need
+    a large address space, with the old behavior selectable under CONFIG_EXPERT. Later steps
+    would stop most kernel allocations using __GFP_HIGHMEM, and Torvalds says he wants HIGHMEM
+    removed entirely.
+  why: >-
+    Anyone still shipping 32-bit Arm kernels should expect a smaller user address space by
+    default and test drivers for DMA mask bugs.
+  background: >-
+    On 32-bit systems the kernel can directly map only the physical memory that fits in its
+    share of the 4GB virtual address space, usually under 1GB. High memory is the rest, which
+    the kernel must map temporarily each time it touches a page, and every memory-management
+    path must handle that case. 64-bit systems map all memory directly, so the abstraction
+    now adds complexity mostly for code that never meets it.
+  event: linux-highmem-removal-vmsplit-2g-opt
+  sources:
+  - label: primary
+    url: https://lwn.net/Articles/1111617/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51096046
+- title: >-
+    Magnolia CA puts a 600-line Merkle tree signer between its CA and HSM and offers 1,000
+    euros to break it
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The signer only signs consistent log trees, runs a userspace gVisor netstack over AF_PACKET,
+    and ships as a VM for attackers to probe.
+  summary: >-
+    Geomys' Magnolia CA describes a signer box that alone can reach the HSM and exposes one
+    API that advances a log tree only with a valid consistency proof and persists the new
+    head before requesting a signature. To shrink kernel attack surface it reads raw frames
+    from an AF_PACKET socket into the gVisor Go netstack, disables receive offloads and IPv6,
+    and uses strict IOMMU, in under 600 lines of Go with simulated torn writes and crashes
+    tested against its SQLite state. The first person to make one key sign two inconsistent
+    trees for the same log over the network gets 1,000 euros.
+  why: >-
+    It shows a concrete pattern for confining a signing key to a minimal, append-only interface
+    that limits the damage of a compromised front end.
+  background: >-
+    Merkle Tree Certificates, an IETF draft, have the CA sign Merkle tree heads of an issuance
+    log instead of individual certificates, so a certificate exists only if it is in a signed
+    log. If the log stays append-only, a misissued certificate is visible to domain owners,
+    and browsers can revoke a range instead of distrusting the CA key. Magnolia was announced
+    on 2026-12-18 as a free European CA that will issue such certificates over ACME.
+  event: magnolia-signer-challenge
+  sources:
+  - label: primary
+    url: https://blog.magnolia-ca.eu/signer/
+- title: >-
+    SourceFS rebuilds Git checkouts from cached commits and lazy files, cutting an AOSP checkout
+    from 120 GB to 307 MB
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    Source.dev caches raw Git objects so CI jobs and agents skip server packfiles, then checks
+    rebuilt trees against the commit's root hash.
+  summary: >-
+    SourceFS does a shallow, blobless clone, then creates virtual files for blobs already
+    in its backend and downloads content only on first open. For commits it has cached, it
+    stores the raw commit object, rebuilds tree objects locally and verifies them by matching
+    the original root tree hash, so pinned checkouts need no packfile from the Git server.
+    Source.dev reports an Android Open Source Project checkout 26 times faster with 99.9%
+    less network transfer and disk use cut from 120 GB to 307 MB, with no change to Git servers
+    or clients.
+  why: >-
+    Teams whose Git servers buckle under agent and CI checkout volume get a caching design
+    that offloads packfile generation without switching forges.
+  background: >-
+    A Git server answers a clone or fetch by selecting objects and compressing them into a
+    packfile, which costs CPU on every request. Partial clones defer blob downloads and shallow
+    clones cut history, but both still need custom packfiles from the server. Because Git
+    trees form a Merkle tree, a rebuilt root hash that matches the commit proves every path,
+    mode and content hash is correct.
+  event: sourcefs-git-checkout-caching
+  sources:
+  - label: primary
+    url: https://www.source.dev/journal/beyond-the-git-bottleneck
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51093845
 - title: >-
     Graviton engineer cuts an options pricer from 500 ns to 330 ns with batching, prefetches
     and cache-line write-backs
