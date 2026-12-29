@@ -1,0 +1,154 @@
+date: '2026-12-29'
+updated: 2026-12-29T01:16Z
+stories:
+- title: >-
+    Public Halo2Shell exploit gives unauthenticated SYSTEM access on HaloPSA, and attacks
+    on self-hosted servers begin
+  section: Security
+  category: Security
+  blurb: >-
+    An unauthenticated HaloPSA exploit chain went public on 2026-12-27, and Huntress saw attacks
+    on an unpatched self-hosted server a day later.
+  summary: >-
+    A researcher published a working unauthenticated exploit chain for HaloPSA 2.250.112 on
+    2026-12-27 at about 20:35 UTC. The chain can create an admin API key, reset an admin password
+    and run programs as NT AUTHORITY\SYSTEM. Halo took all hosted instances offline, patched
+    them by 2026-12-28 06:25 UTC, and shipped Stable 2.250.115 and Beta 2.264.9 for self-hosted
+    customers. Huntress saw 223 exploit requests from three IP addresses against one unpatched
+    organization from 08:47 UTC on 2026-12-28.
+  why: >-
+    Self-hosted HaloPSA servers hold Microsoft 365, RMM and payment credentials, so unpatched
+    instances should go offline and be upgraded now.
+  background: >-
+    HaloPSA is a professional services automation tool that managed service providers use
+    for ticketing, billing and client communication. It stores credentials for the systems
+    it integrates with, so one compromised server can reach many client environments. The
+    same researcher published the Able2Shell chains for N-able N-central in November 2026.
+  comments: >-
+    Huntress gives a web log detection pattern: POST /api/Tickets followed within seconds
+    by POST /api/Tickets?includeallwarnings=true from the same IP with a 201 response. It
+    also says NinjaOne disabled its HaloPSA integration as a precaution. No CVE IDs have been
+    assigned.
+  event: halopsa-halo2shell-zero-day-2026-12
+  sources:
+  - label: primary
+    url: https://www.huntress.com/blog/halo2shell-halopsa
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/
+- title: >-
+    Mistral says an intruder reached Vibe sandboxes created on 2026-11-03 and 2026-11-04 and
+    urges credential rotation
+  section: Security
+  category: Security
+  blurb: >-
+    Attackers reached Mistral Vibe sandboxes that may have held cloned GitHub repos and session
+    history, and Mistral tells users to rotate secrets.
+  summary: >-
+    Mistral began emailing affected customers on 2026-12-24 that an unidentified third party
+    accessed a limited number of Vibe sandboxes created on 2026-11-03 and 2026-11-04. Mistral
+    says it cannot confirm what was copied, which may include source code from GitHub repositories,
+    uploaded files and Vibe session history. A spokesperson said the access was contained
+    within hours, stolen credentials were revoked and the affected sandboxes were decommissioned.
+  why: >-
+    Anyone who gave Vibe Code or Vibe Work tokens or repository access in early November should
+    revoke and rotate those credentials.
+  background: >-
+    Coding agent products often run each task in a short-lived cloud sandbox that clones the
+    user's repositories and holds the tokens needed to push changes. A breach of that layer
+    exposes code and credentials even when the model service itself is untouched. Mistral
+    also disclosed in May 2026 that the Mini Shai-Hulud supply chain campaign contaminated
+    some of its SDK packages.
+  comments: >-
+    The Hacker News thread drew 143 points and 24 comments. Mistral has not said how many
+    customers were affected or how the attacker got in.
+  event: mistral-vibe-sandbox-breach-2026-11
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51091536
+- title: >-
+    FastAPI adds app.mcp(), a built-in FastMCP server whose tools are not covered by FastAPI
+    dependencies or auth
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    FastAPI apps can now serve MCP tools at /mcp through a FastMCP extra, but FastAPI auth
+    dependencies do not protect those tools by default.
+  summary: >-
+    FastAPI's new mcp extra installs FastMCP, and app.mcp() mounts a Streamable HTTP MCP server
+    at /mcp where @mcp.tool functions become tools described by their docstrings and type
+    hints. The docs warn that FastAPI dependencies, including global ones, do not apply to
+    MCP tools, so anyone who can reach the server can call them unless an auth provider is
+    passed with app.mcp(auth=...). A Depends()-only parameter may even be exposed as a client-supplied
+    argument, and FastMCP's own Depends must be added alongside it.
+  why: >-
+    Teams adding MCP to an existing FastAPI service must configure FastMCP auth separately,
+    or tools bypass the API's authentication.
+  comments: The Hacker News thread drew 196 points and 45 comments.
+  event: fastapi-mcp-support
+  sources:
+  - label: primary
+    url: https://fastapi.tiangolo.com/tutorial/mcp/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51086720
+- title: >-
+    Josef Bacik proposes file descriptor seals that block reopening, ioctl() and socket rebinding,
+    set through openat2()
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A kernel patch series lets the opener restrict what any holder of a file descriptor can
+    do, for handing descriptors into containers.
+  summary: >-
+    Bacik's series adds seals such as F_OFD_SEAL_REOPEN, F_OFD_SEAL_IOCTL, F_OFD_SEAL_ADDR,
+    F_OFD_SEAL_META and F_OFD_SEAL_BENEATH that restrict reopening through /proc, most ioctl()
+    calls, socket bind and connect, metadata changes and path lookups outside a directory.
+    After review, version three drops F_OFD_SEAL_ALL and applies seals to ordinary files only
+    at open time through a new seals field in openat2()'s struct open_how, keeping fcntl()
+    for sockets, character devices and anonymous files. Matthew Wilcox noted the feature raises
+    memory used to track open files by 5%, and LWN says it will not land in 7.5.
+  why: >-
+    Container runtimes and sandboxes that pass descriptors to untrusted processes could limit
+    them to plain reads and writes without extra LSM policy.
+  background: >-
+    A file descriptor carries more power than its read or write mode: the holder can reopen
+    it through /proc, issue ioctl() calls or reconnect a socket. FreeBSD's Capsicum solved
+    this with per-descriptor rights, and Linux already has seals for memfd contents. Bacik
+    wants descriptor seals for his cells proposal, a kernel-level container object.
+  comments: >-
+    An LWN commenter points to Capsicum's cap_rights_limit as prior art and says Linux is
+    approaching it haphazardly.
+  event: linux-fd-seals-bacik-proposal
+  sources:
+  - label: primary
+    url: https://lwn.net/SubscriberLink/1114754/3bfddc26bdba67ac/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51090522
+- title: >-
+    Graviton engineer cuts an options pricer from 500 ns to 330 ns with batching, prefetches
+    and cache-line write-backs
+  section: Talks
+  category: Video
+  blurb: >-
+    A CppCon talk measures fill buffers, prefetch hints, CLFLUSHOPT and CLWB on Raptor Lake,
+    cutting a pricing loop's latency by a third.
+  summary: >-
+    Sanchit Gupta measures at least 16 fill buffers on an i9 Raptor Lake and shows that batching
+    misses in groups of four plus prefetching the next batch with the T0 hint beats larger
+    batches, which stall on fill buffers. CLFLUSHOPT on read-once market data helps only under
+    cache pressure, and strongly ordered CLFLUSH is slower. Reading a line another core modified
+    cost about 27 ns, dirty lines evicted from L2 skipped L3 to DRAM, and a CLWB after the
+    auxiliary core's write cut the handoff to about 12 ns, saving 20 ns end to end.
+  why: >-
+    Latency-sensitive code that hands data between cores can cut coherency cost by writing
+    results back to L3 and reading shared request fields once.
+  background: >-
+    Fill buffers track outstanding L1 misses, so they cap how many cache lines a core can
+    fetch in parallel. CLFLUSHOPT evicts a line from every cache level, while CLWB writes
+    a dirty line back without keeping it in the writer's L1. The talk notes all results are
+    specific to this microarchitecture.
+  event: cppcon-latency-slippage-caching-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=FDjXUP6Am1M
