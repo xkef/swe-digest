@@ -1,5 +1,5 @@
 date: '2026-12-29'
-updated: 2026-12-29T17:29Z
+updated: 2026-12-29T20:55Z
 stories:
 - title: >-
     Anonymous Lean library claims Langlands for GL_n and Grand Riemann, and MIT checks reject
@@ -82,39 +82,44 @@ stories:
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/
 - title: >-
-    Public Halo2Shell exploit gives unauthenticated SYSTEM access on HaloPSA, and attacks
-    on self-hosted servers begin
-  section: Security
+    ConfusedTCP, CVE-2026-157840, lets remote attackers corrupt Linux kernel memory on dual-stack
+    servers since v3.6
+  section: Top stories
   category: Security
   blurb: >-
-    An unauthenticated HaloPSA exploit chain went public on 2026-12-27, and Huntress saw attacks
-    on an unpatched self-hosted server a day later.
+    A forged ICMP fragmentation-needed error can corrupt kernel memory on IPv4 and IPv6 servers,
+    and 6.12, 6.6 and 6.1 still lack a fix.
   summary: >-
-    A researcher published a working unauthenticated exploit chain for HaloPSA 2.250.112 on
-    2026-12-27 at about 20:35 UTC. The chain can create an admin API key, reset an admin password
-    and run programs as NT AUTHORITY\SYSTEM. Halo took all hosted instances offline, patched
-    them by 2026-12-28 06:25 UTC, and shipped Stable 2.250.115 and Beta 2.264.9 for self-hosted
-    customers. Huntress saw 223 exploit requests from three IP addresses against one unpatched
-    organization from 08:47 UTC on 2026-12-28.
+    Juan Agustin Niccolini disclosed on 2026-12-29 that the IPv4 ICMP error path does not
+    check whether the matched socket uses IPv6, so a forged fragmentation-needed error quoting
+    127.0.0.6 stores an IPv4 route in an IPv6 socket and later triggers an out-of-bounds pointer
+    used for a per-CPU counter increment. Remote memory corruption is possible on default
+    configurations from v3.6 to v7.4, a SYN cookie guess crashed an Ubuntu 24.04 nginx VM
+    in 48 minutes, and remote code execution was shown in a lab with KASLR disabled. The fix
+    is in 7.4, 7.3.11 and 6.18.71, but not yet in 6.12, 6.6 or 6.1, and an iptables rule dropping
+    the forged ICMP errors is offered as mitigation per network namespace.
   why: >-
-    Self-hosted HaloPSA servers hold Microsoft 365, RMM and payment credentials, so unpatched
-    instances should go offline and be upgraded now.
+    Servers on 6.12, 6.6 or 6.1 kernels with IPv4 and IPv6 enabled need the iptables mitigation
+    in every namespace with its own address until stable fixes ship.
   background: >-
-    HaloPSA is a professional services automation tool that managed service providers use
-    for ticketing, billing and client communication. It stores credentials for the systems
-    it integrates with, so one compromised server can reach many client environments. The
-    same researcher published the Able2Shell chains for N-able N-central in November 2026.
-  comments: >-
-    Huntress gives a web log detection pattern: POST /api/Tickets followed within seconds
-    by POST /api/Tickets?includeallwarnings=true from the same IP with a 201 response. It
-    also says NinjaOne disabled its HaloPSA integration as a precaution. No CVE IDs have been
-    assigned.
-  event: halopsa-halo2shell-zero-day-2026-12
+    IPv6 sockets can also carry IPv4 traffic through IPv4-mapped addresses, so the kernel
+    keeps both address families in shared socket structures and uses placeholder values in
+    fields one family does not use. Path MTU discovery relies on ICMP fragmentation-needed
+    errors that quote the offending packet so the kernel can find the socket and lower its
+    route MTU. ConfusedTCP abuses that lookup to mix an IPv4 route into an IPv6 socket, a
+    type confusion between two route structures of different size.
+  followup: >-
+    Fixes for the 6.12, 6.6 and 6.1 stable branches, followed by the proof of concept and
+    RCE write-up.
+  comments: The Hacker News thread had 18 points and 4 comments at publication.
+  event: confusedtcp-cve-2026-157840
+  major: critical flaw in the owner's stack
   sources:
   - label: primary
-    url: https://www.huntress.com/blog/halo2shell-halopsa
+    url: https://www.openwall.com/lists/oss-security/2026/12/29/9
   - label: discussion
-    url: https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/
+    url: https://news.ycombinator.com/item?id=51109304
+  thread: f-0277
 - title: >-
     Mistral says an intruder reached Vibe sandboxes created on 2026-11-03 and 2026-11-04 and
     urges credential rotation
@@ -147,6 +152,38 @@ stories:
     url: https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51091536
+- title: >-
+    glibc's unchecked OUTPUT_CHARSET lets any local user get root through su on Debian, Ubuntu,
+    RHEL and Arch
+  section: Security
+  category: Security
+  blurb: >-
+    A UTF-7 conversion bug turns a translated su error message into a format string, giving
+    local users root before any password prompt.
+  summary: >-
+    Wakefield details CVE-2026-136270: setuid programs accept OUTPUT_CHARSET, and converting
+    a translated message to UTF-7 drops its null terminator, so getopt's fprintf reads attacker
+    bytes left on the heap by the charset name parser as a format string. The team got root
+    via su, chfn, sudo or umount on Debian, Ubuntu, RHEL, Fedora, Amazon Linux and Arch when
+    translations are installed, and says most systems are still vulnerable. The glibc fix,
+    released with distributions on 2026-12-08, strips OUTPUT_CHARSET from setuid environments
+    and reads it with __libc_secure_getenv.
+  why: >-
+    Hosts and container images with glibc 2.32 or later and installed translations need the
+    2026-12-08 glibc update before untrusted local users or workloads run on them.
+  background: >-
+    glibc removes a fixed list of dangerous environment variables, kept in unsecvars.h, before
+    starting setuid programs, because those programs run with root privileges but inherit
+    the caller's environment. A format string bug occurs when attacker-controlled text reaches
+    printf as the format, where %n turns output into a memory write. The flaw needed a 1999
+    omission and two 2020 parser changes, which is why older glibc builds are not affected.
+  comments: The Hacker News thread had 84 points and 10 comments at publication.
+  event: glibc-output-charset-setuid-lpe-cve-2026-136270
+  sources:
+  - label: primary
+    url: https://wakefield.co/research/glibc-local-privilege-escalation
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51109070
 - title: >-
     FastAPI adds app.mcp(), a built-in FastMCP server whose tools are not covered by FastAPI
     dependencies or auth
@@ -470,6 +507,27 @@ stories:
   - label: discussion
     url: https://postgr.es/p/9J_
 - title: >-
+    PostgreSQL 20 adds log_statement_max_length to truncate logged statement text at a byte
+    limit
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A new setting caps how many bytes of each logged statement reach the server log, but failing
+    statements are still logged in full.
+  summary: >-
+    Fujii Masao committed log_statement_max_length for PostgreSQL 20, which truncates text
+    logged by log_statement, log_min_duration_statement, sampling and the EXECUTE DETAIL line,
+    appending an ellipsis and never splitting a multibyte character. The default of -1 keeps
+    full logging and 0 logs only the ellipsis. Depesz shows that statements logged through
+    log_min_error_statement are not truncated in text, CSV or JSON logs.
+  why: >-
+    Clusters that log all statements can cap log growth from huge literals or long IN lists
+    without turning statement logging off.
+  event: postgres-20-log-statement-max-length
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9K1
+- title: >-
     SourceFS rebuilds Git checkouts from cached commits and lazy files, cutting an AOSP checkout
     from 120 GB to 307 MB
   section: Engineering posts
@@ -555,3 +613,26 @@ stories:
     url: https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer
   - label: discussion
     url: https://news.ycombinator.com/item?id=51093131
+- title: >-
+    Original Morris Worm source code surfaces after 38 years, drawing 376 Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Sebastian Garcia recovered six backups of the 1988 worm's source and argues its one-in-seven
+    reinfection ratio did not crash the Internet.
+  summary: >-
+    Sebastian Garcia obtained copies of tapes from the Morris trial holding about 300 files,
+    including six crypt-encrypted source backups from 1988-10-15 to 1988-11-02 and the fingerd
+    exploit fhack.c, and released them through the Internet Archive. A simulation of 60,000
+    1988 hosts showed the Internet still saturates with a 0/7 reinfection ratio, because worms
+    marked to die keep attacking for about 23 minutes. The Hacker News thread drew 376 points
+    and 78 comments.
+  why: >-
+    It corrects a standard incident lesson: slow self-termination under load, not a skipped
+    check alone, caused the saturation.
+  event: morris-worm-source-recovery
+  sources:
+  - label: primary
+    url: https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51095312
