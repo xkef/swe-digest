@@ -1,5 +1,5 @@
 date: '2026-12-29'
-updated: 2026-12-29T20:55Z
+updated: 2026-12-29T22:50Z
 stories:
 - title: >-
     Anonymous Lean library claims Langlands for GL_n and Grand Riemann, and MIT checks reject
@@ -268,6 +268,34 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51063549
 - title: >-
+    Morpheus synthesizes operation-based CRDTs and their compaction functions from sequential
+    specs, verified in Rocq
+  section: ML research
+  category: Paper
+  blurb: >-
+    A new tool derives every valid conflict-resolution design for a replicated type from one
+    sequential spec, with compaction that bounds metadata.
+  summary: >-
+    Borrego, Baquero, Preguiça and coauthors present a framework that derives pure operation-based
+    CRDTs and safe compaction functions from a sequential specification plus an arbitration
+    order over conflicting operations. Their Morpheus tool enumerates all valid arbitration
+    orders in seconds, and the synthesized designs show metadata overhead comparable to or
+    lower than hand-optimized CRDTs such as RWSet. All results are mechanically verified in
+    Rocq.
+  why: >-
+    Engineers building local-first or replicated state can pick from generated, proven-convergent
+    CRDT designs instead of hand-deriving merge and garbage collection rules.
+  background: >-
+    A conflict-free replicated data type lets replicas accept updates independently and still
+    converge without coordination. Operation-based CRDTs broadcast operations rather than
+    full state, and pure operation-based designs keep a log of operations whose metadata must
+    be compacted or it grows without bound. Choosing an arbitration order, such as add-wins
+    or remove-wins for a set, decides how concurrent conflicting operations resolve.
+  event: morpheus-pure-op-crdt-synthesis
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.44847v1
+- title: >-
     Gitea 29.0.0 adds merge queues and code suggestions and ships more than 150 security fixes
   section: Developer tools
   category: Dev tools
@@ -528,6 +556,36 @@ stories:
   - label: primary
     url: https://postgr.es/p/9K1
 - title: >-
+    PostgreSQL 20 adds an IMPLIES operator that stores implication rules as written and plans
+    them as NOT a OR b
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Postgres 20 development code accepts a IMPLIES b, so CHECK constraints read as rules while
+    the planner rewrites them to NOT a OR b.
+  summary: >-
+    Nathan Bossart committed Vik Fearing's IMPLIES operator to the PostgreSQL development
+    branch on 2026-12-11. It is non-associative, so chained IMPLIES without parentheses is
+    a syntax error, and it is kept as a new BoolExprType so views and constraints dump as
+    written, while the planner replaces it with NOT and OR during preprocessing. Pavlo Golub's
+    2026-12-29 video compares four ways to write the same CHECK rule and where they disagree
+    on NULL.
+  why: >-
+    Conditional CHECK constraints such as shipped IMPLIES ship_date IS NOT NULL become easier
+    to read, but IMPLIES becomes a new keyword and changes catversion.
+  background: >-
+    SQL uses three-valued logic, so a boolean expression can be true, false or NULL, and a
+    CHECK constraint passes when its expression is not false. The commit defines IMPLIES with
+    Kleene's three-valued implication, which gives the same results as NOT a OR b, including
+    TRUE whenever the left side is FALSE. Like AND and OR, PostgreSQL does not guarantee that
+    the left operand is evaluated first.
+  event: postgres-20-implies-operator
+  sources:
+  - label: primary
+    url: https://github.com/postgres/postgres/commit/a06f5636f627f58e7c41410b530a845017b3a59a
+  - label: discussion
+    url: https://postgr.es/p/9K0
+- title: >-
     SourceFS rebuilds Git checkouts from cached commits and lazy files, cutting an AOSP checkout
     from 120 GB to 307 MB
   section: Engineering posts
@@ -636,3 +694,34 @@ stories:
     url: https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm
   - label: discussion
     url: https://news.ycombinator.com/item?id=51095312
+- title: >-
+    Marlin-4B, a 2.6 GB looped Qwen3.5-4B with recurrent KV memory, draws 400 Hacker News
+    points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Simeron's Apache-licensed 4B model writes loop states into KV slots and claims a 66.0%
+    six-exam average at 114.9 tokens a second on an M4 Max.
+  summary: >-
+    Simeron Technologies released Marlin-4B, trained on Qwen3.5-4B, with a parameter-free
+    method that projects intermediate loop states back onto the input embedding table and
+    writes them as memory slots after BOS. The repository reports a 66.0% average across GPQA
+    Diamond, MATH-500, HumanEval, MBPP, IFEval and LiveCodeBench v6 in a no-think greedy setup,
+    above Devstral Small 2 24B at 65.1% but below Qwen3.5-9B at 68.8% and Gemma 4 12B at 78.0%,
+    with raw JSON results committed. The Hacker News thread reached 400 points and 108 comments.
+  why: >-
+    A 2.6 GB Q4 model with published eval logs is a cheap local baseline to test against hosted
+    APIs for narrow coding and reasoning tasks.
+  comments: >-
+    Much of the thread moves to narrow fine-tuned small models. A Shopify ML engineer points
+    to the company's internal task-expert platform, and an infra engineer says the hard part
+    is picking a domain narrow enough to win but wide enough to matter. Others argue that
+    cheap decision models and subscriptions made their small-model work moot, and a side debate
+    asks whether software factories work at all, with one founder reporting a factory-built
+    product at $10k monthly revenue and skeptics noting no lab sells one.
+  event: marlin-4b-looped-kv-memory
+  sources:
+  - label: primary
+    url: https://github.com/simeronAI/marlin
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51105330
