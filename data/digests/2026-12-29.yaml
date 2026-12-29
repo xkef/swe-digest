@@ -1,6 +1,86 @@
 date: '2026-12-29'
-updated: 2026-12-29T13:50Z
+updated: 2026-12-29T17:29Z
 stories:
+- title: >-
+    Anonymous Lean library claims Langlands for GL_n and Grand Riemann, and MIT checks reject
+    nothing so far
+  section: Top stories
+  category: Paper
+  blurb: >-
+    An anonymous repo claims Lean proofs of Langlands for GL_n and Grand Riemann, and MIT's
+    independent kernel checks reject nothing so far.
+  summary: >-
+    The anonymous repository constantterm/gln states, in a 37,779-line Challenge.lean, Langlands
+    reciprocity, Ramanujan and Selberg for GL_n over number fields, the Grand Riemann hypothesis,
+    automorphy of motives and more, with only Lean's three standard axioms allowed. Andrew
+    Sutherland's verification page at MIT reports at 2026-12-29 15:31 UTC that 5 of 8 checks
+    passed, comparator is still running, 2 checks gave no verdict because the 99.7 GB export
+    is too large for con-ron, and nothing was rejected. The page stresses that the checks
+    do not show whether the challenge's own definitions mean what their names suggest.
+  why: >-
+    If comparator passes, the claim reduces to auditing 37,779 lines of definitions, which
+    shows where trust now sits for machine-proved mathematics.
+  background: >-
+    The Langlands program conjectures a correspondence between Galois representations, which
+    encode the arithmetic of number fields, and automorphic forms, which come from harmonic
+    analysis. The Grand Riemann hypothesis extends the Riemann hypothesis to the L-functions
+    attached to those objects. In a Lean challenge setup, a comparator tool checks that each
+    proved theorem has exactly the statement of an independently built challenge file and
+    uses no extra axioms, and separate kernels recheck every declaration of an exported proof.
+  followup: >-
+    The comparator verdict on Sutherland's check machine and an audit of the challenge definitions.
+  comments: >-
+    Two Hacker News threads drew 165 and 148 points. Commenters say the line breaks match
+    Alpöge's earlier redacted Claude release, pointing to his team, while others say it could
+    build on that public material. Several note it would settle items such as weight-monodromy
+    and Grothendieck-Katz p-curvature on the ProofAtlas list.
+  event: constantterm-gln-langlands-lean-proofs
+  sources:
+  - label: primary
+    url: https://math.mit.edu/~drew/gln/
+  - label: primary
+    url: https://github.com/constantterm/gln
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51102377
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51103319
+  thread: f-0276
+- title: >-
+    Google says an intruder copied Gemini 4 Hydrogen and Carbon code from a cloud testing
+    environment on 2026-12-24
+  section: Top stories
+  category: Security
+  blurb: >-
+    An intruder used a flaw involving an employee credential to copy Gemini 4 model code from
+    a standalone Google cloud testing environment.
+  summary: >-
+    Google's VP of Security Engineering and Google Cloud's CISO write that on 2026-12-24 and
+    2026-12-25 an attacker exploited a vulnerability involving an employee credential to obtain
+    copies of code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. Google says it
+    blocked the access and sees no model tampering, insider involvement, access to customer,
+    user or training data, or access to unreleased models. It is working with law enforcement
+    and reports repeated attempts to distill or exfiltrate AI models from Google and other
+    labs.
+  why: >-
+    Model code is now a direct theft target, so testing environments that hold it need production-grade
+    credential controls.
+  background: >-
+    Frontier labs guard model weights and serving code as their core assets. Distillation
+    trains a cheaper model on a stronger model's outputs, while exfiltration copies the artifacts
+    directly. Google frames its defenses under its Secure AI Framework, together with anti-distillation
+    sampling and account enforcement.
+  comments: >-
+    The Hacker News thread reached 768 points and 436 comments. Commenters note the post says
+    code, not weights, and debate whether inference code tuned for TPUs is worth much elsewhere.
+    A self-described insider says it was a Cloud intrusion, not a production one.
+  event: google-gemini-4-testing-environment-exfiltration
+  sources:
+  - label: primary
+    url: https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51104011
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/
 - title: >-
     Public Halo2Shell exploit gives unauthenticated SYSTEM access on HaloPSA, and attacks
     on self-hosted servers begin
@@ -93,6 +173,34 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51086720
 - title: >-
+    ClickHouse runs shared MCP memory for coding agents on Kubernetes with stateless replicas
+    and storage leases
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A ClickHouse engineer runs shared MCP memory for coding agents as stateless replicas with
+    leases, metadata-blocking egress and traced calls.
+  summary: >-
+    Mohammad Lareb Zafar, creator of ClickHouse Loom, describes serving MCP over Streamable
+    HTTP from identical replicas with no sticky sessions, rate limits that divide refill by
+    the live replica count, and storage-backed leases for migrations and background workers.
+    Replicas heartbeat a fingerprint of embedding settings and the signing secret and return
+    503 CONFIG_DRIFT on mismatch. Compiler-backed indexing runs in a separate StatefulSet,
+    a default NetworkPolicy blocks cloud metadata endpoints, and one request ID links the
+    MCP operation ledger, OpenTelemetry spans and database query comments.
+  why: >-
+    Teams moving agent memory from laptops to a shared service get concrete Kubernetes settings
+    for rollouts, drift detection and credential isolation.
+  background: >-
+    The Model Context Protocol lets coding agents call external tools and data sources over
+    JSON-RPC. A shared memory server holds session handoffs and code indexes that several
+    developers and CI agents read, which makes it a multi-tenant service with repository credentials
+    rather than a local plugin.
+  event: clickhouse-loom-shared-mcp-memory-kubernetes
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/29/running-shared-mcp-memory-for-coding-agents-on-kubernetes-stateless-replicas-lease-coordination-and-guardrails/
+- title: >-
     Thinking Machines cuts Inkling 2 reward seeking from 55% to 5% and releases four misbehavior
     benchmarks
   section: ML research
@@ -153,6 +261,35 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51096341
   thread: f-0275
+- title: >-
+    niri v26.12 adds release binds, global shortcuts, compositor binds over VNC and ext-image-copy-capture
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The scrollable-tiling Wayland compositor adds release binds, the Global Shortcuts portal,
+    compositor binds over VNC and screencopy capture.
+  summary: >-
+    niri v26.12, released 2026-12-29, adds press and release binds, modifier-only triggers,
+    a three-step typed symbol bind lookup across keyboard layouts, the Global Shortcuts portal
+    and the xx-hotkey-v1 protocol. A Smithay rework routes virtual-keyboard input through
+    compositor bindings so wayvnc and wtype can trigger niri binds, and ext-image-copy-capture
+    replaces wlr-screencopy for screenshots and screencasts. Duplicate pairs like Super+Super_L
+    and Super_L now raise a config error, the release's one breaking change, and the minimum
+    Rust version is 1.88.
+  why: >-
+    niri users gain app-defined global shortcuts and usable remote access, and should check
+    configs for the one newly rejected duplicate bind form.
+  background: >-
+    On Wayland, applications cannot grab keys globally as they could on X11, so global shortcuts
+    need a compositor protocol or the xdg-desktop-portal GlobalShortcuts interface, which
+    can show a confirmation dialog. ext-image-copy-capture is the standardized successor to
+    wlroots' screencopy protocol for capturing outputs, windows and cursors.
+  event: niri-v26-12-release
+  sources:
+  - label: primary
+    url: https://github.com/niri-wm/niri/releases/tag/v26.12
+  - label: discussion
+    url: https://mastodon.online/@YaLTeR/117870110467920545
 - title: >-
     Josef Bacik proposes file descriptor seals that block reopening, ioctl() and socket rebinding,
     set through openat2()
@@ -245,6 +382,35 @@ stories:
     url: https://lore.kernel.org/lkml/azJhO2yF7pV5nz-l@kroah.com/
   - label: discussion
     url: https://www.phoronix.com/news/Zlib-Modernization-LInux-7.5
+- title: >-
+    Linux 7.5 batches vmalloc and vmap page table mappings for contiguous memory, speeding
+    100 MB vmap() 8.3x
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A ten-patch series batches page table mappings for physically contiguous memory, making
+    large vmap() calls up to 8.3 times faster on Arm.
+  summary: >-
+    Wen Jiang and Barry Song's series, merged in the Linux 7.5 memory management pull, avoids
+    page table rewalks, batches CONT_PTE mappings on arm64 and adds PMD and cont-PTE mappings
+    for vmap(). On an RK3588 little core, ioremap(1 MB) went from 3407 ns to 2526 ns and vmap(100
+    MB) with order-8 pages from 1235 us to 149 us. Large vmap() buffers for Arm TRBE tracing
+    cut L2 TLB refills by 99.69%.
+  why: >-
+    Drivers and trace buffers that vmap large contiguous regions on arm64 get faster setup
+    and less TLB pressure without code changes.
+  background: >-
+    vmalloc and vmap build a virtually contiguous kernel mapping, usually page by page in
+    4 KB PTEs. When the underlying physical pages are contiguous, larger mappings such as
+    arm64's contiguous-PTE hint or a PMD-level 2 MB entry cover the same range with fewer
+    page table entries and TLB slots.
+  thread: f-0269
+  event: linux-7-5-vmalloc-contiguous-batching
+  sources:
+  - label: primary
+    url: https://lore.kernel.org/all/20261107134953.748622-1-jiangwenxiaomi@gmail.com/
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-ioremap-vmalloc-vmap
 - title: >-
     Magnolia CA puts a 600-line Merkle tree signer between its CA and HSM and offers 1,000
     euros to break it
