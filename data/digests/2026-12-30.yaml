@@ -1,6 +1,37 @@
 date: '2026-12-30'
-updated: 2026-12-30T08:10Z
+updated: 2026-12-30T13:04Z
 stories:
+- title: >-
+    BunkerBuster, CVE-2026-157642, lets remote IPv6 packets reach Linux services that host
+    firewall rules block
+  section: Top stories
+  category: Security
+  blurb: >-
+    A netfilter bug in IPv6 fragment reassembly records the wrong transport header offset,
+    so ports the firewall drops, such as SSH, are reachable.
+  summary: >-
+    Ikotas Labs disclosed on 2026-12-28 that when connection tracking reassembles IPv6 packets
+    with certain extension headers, the kernel could record the wrong transport header position,
+    so the firewall matches an allowed port while TCP reads the real one. In its proof of
+    concept it reached OpenSSH on a port that ip6tables dropped on Ubuntu 24.04 with kernel
+    6.8.0-147 and logged in as a regular user. The upstream fix, based on its patch, is in
+    Linux 6.6.166, 6.12.123, 6.18.69, 7.3.10 and 7.4.
+  why: >-
+    Hosts reachable over IPv6 that rely on a host firewall to hide services need a patched
+    kernel, or must disable IPv6 until their distribution ships the backport.
+  background: >-
+    Netfilter is the kernel packet filtering framework behind iptables, ip6tables and nftables.
+    With connection tracking on, IPv6 fragments are reassembled before rules run, and the
+    kernel stores offsets that later matches use to find the TCP or UDP header. IPv6 extension
+    headers sit between the fixed header and the transport header, so a wrong offset makes
+    the firewall read the port from the wrong place. The exploit still needs fragments from
+    the internet to reach the host, and the service's own authentication still applies.
+  event: bunkerbuster-ipv6-netfilter-firewall-bypass-cve-2026-157642
+  sources:
+  - label: primary
+    url: https://ikotaslabs.com/en/news/2026-12-28
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/
 - title: >-
     UI-TARS MCP server flaw CVE-2026-81735 is exploited, and ByteDance never shipped the fix
     to npm
@@ -88,6 +119,169 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.46812v1
 - title: >-
+    mise 2026.12.22 adds static shims, OpenTofu, Gradle and Maven update PRs, and Forgejo
+    support, and tightens locked mode
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Global tools can now start without mise, dependency update PRs cover Terraform, Helm and
+    Gradle on GitLab and Forgejo, and lock gaps now fail.
+  summary: >-
+    Experimental static shims start a global tool without mise, cutting rg --version from
+    13.3 ms to 0.71 ms in one Linux benchmark. Ten new experimental mise deps upgrade providers
+    cover Terraform and OpenTofu providers and modules, Kubernetes images, Helm, Maven, Gradle,
+    Poetry, pip, Composer and NuGet, and update PRs now publish to GitLab, Forgejo and Gitea,
+    including Codeberg. In locked mode, mise exec, mise run, mise env and shims now fail on
+    missing lock entries instead of running another program from PATH.
+  why: >-
+    Repositories that run mise upgrade --pr without their own groups will start getting PRs
+    for Terraform, Helm, Gradle and Go major versions, and locked CI may fail until mise lock
+    runs.
+  event: mise-2026-12-22-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2026.12.22
+- title: >-
+    Atuin 18.30.0 changes its history database format and adds API token login and a Tantivy
+    thread index
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Once 18.30.0 opens your history, 18.29.0 can no longer read it, and search now matches
+    %, _, * and ? literally unless you write a regex.
+  summary: >-
+    Atuin 18.30.0 adds atuin login --token and ATUIN_API_TOKEN for Atuin Hub on servers and
+    in CI, and --filter-modes for ordered multi-mode history search. Agent threads move from
+    SQLite full-text search to a rebuildable Tantivy index, active agents can message each
+    other locally, and Kimi Code sessions are captured. Resume templates now expand ~ and
+    environment variables, and an unset variable is an error.
+  why: >-
+    Back up the Atuin data directory before upgrading if you may roll back, and rewrite saved
+    searches that relied on wildcard characters.
+  event: atuin-18-30-0-release
+  sources:
+  - label: primary
+    url: https://github.com/atuinsh/atuin/releases/tag/v18.30.0
+- title: >-
+    tmux 3.9-rc adds Kitty graphics, several zoomed panes per window, and floating panes that
+    replace popups
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    The release candidate converts between SIXEL and Kitty images, lets copy mode grab command
+    output marked by OSC 133, and adds a side status line.
+  summary: >-
+    tmux 3.9-rc, tagged 2026-12-30, receives and displays Kitty graphics protocol images,
+    scrolls them with pane content, and draws them as text on terminals with no image support.
+    Several panes in a window can be zoomed at once, display-popup now opens a modal floating
+    pane, and the popup-style, popup-border-style and popup-border-lines options and display-popup
+    -N are removed. With OSC 133 prompt marks, copy mode can select, copy or open a command's
+    output in an editor, and bracketed pastes are no longer interpreted as key bindings.
+  why: >-
+    Configs that set popup options will break on 3.9, and programs inside tmux can show images
+    through the Kitty protocol.
+  background: >-
+    OSC 133 is a set of terminal escape sequences that shells emit to mark where a prompt,
+    a command and its output begin and end. Terminals such as Ghostty and Kitty use the marks
+    to jump between prompts or select output, and tmux now reads them too. The Kitty graphics
+    protocol sends image data to the terminal over escape sequences, an alternative to the
+    older SIXEL format.
+  event: tmux-3-9-rc
+  sources:
+  - label: primary
+    url: https://raw.githubusercontent.com/tmux/tmux/3.9-rc/CHANGES
+  - label: discussion
+    url: https://github.com/tmux/tmux/releases/tag/3.9-rc
+- title: Unute, a formally verified Wasm compiler in Rocq, matches wasm2c on SPEC 2006
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    Its authors wrote a 2.4 KLOC spec by hand after an agent-built compiler with a 100 KLOC
+    checked proof turned out to verify subtly wrong specs.
+  summary: >-
+    Unute implements Wasm 1.0 in about 4 KLOC of Rocq on top of WasmCert-Coq and CompCert
+    semantics, and AI agents generated its roughly 50 KLOC proof in about 20 hours. An earlier
+    wholly agent-driven attempt passed every Wasm specification test with a mechanically checked
+    proof, but its specifications were subtly wrong. On SPEC 2006 Unute matches wasm2c compiled
+    with Clang and runs more than twice as fast as vWasm, even with CompCert as its backend.
+  why: >-
+    Platforms that use Wasm as an isolation boundary get a compiler whose guarantees rest
+    on a small human-written spec, and the paper shows that agent-written specs need human
+    review.
+  background: >-
+    Firefox, serverless platforms and others compile untrusted code to Wasm and then to native
+    code to get sandboxing, so a bug in that second compiler can break isolation. CompCert
+    is a C compiler proved correct in Rocq, the proof assistant formerly called Coq. A verified
+    compiler proves that the code it emits behaves as the source semantics say, which is only
+    as useful as the specification it is proved against.
+  comments: The Hacker News thread reached 94 points and 34 comments.
+  event: unute-verified-wasm-compiler
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.42643
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51115843
+- title: >-
+    Linux 7.5 replaces dentry lockref counts with an atomic refcount, up to 4.2x faster on
+    shared paths
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    Christian Brauner's dcache series splits the reference count from d_lock and closes a
+    2^32 overflow that could free a dentry still in use.
+  summary: >-
+    Linus Torvalds merged on 2026-12-29 a series that moves dentry reference counts to an
+    atomic_long_t modeled on file_ref, where get and put are unconditional increments and
+    decrements that never look at d_lock. With one process per CPU on the same file, stat()
+    ran 1.7x to 3.2x faster and stress-ng chdir 1.7x to 4.2x faster on EPYC 9754, Xeon 6975P-C
+    and Graviton4. The series also removes d_time, keeping struct dentry at 192 bytes, and
+    fixes an NFS bug where a name could keep pointing at the wrong inode.
+  why: >-
+    Workloads where many processes stat or open the same paths on high core count servers,
+    such as builds and container hosts, should see less dcache contention on 7.5.
+  background: >-
+    A dentry is the VFS cache entry that maps a path component to an inode. Since 2013 its
+    count has been a lockref, a 32-bit counter sharing a 64-bit word with a spinlock and updated
+    by cmpxchg, which falls back to taking the lock whenever anyone holds it. That fallback
+    serializes hot paths, and the 32-bit count can wrap on machines with enough memory.
+  thread: f-0269
+  event: linux-7-5-dentry-atomic-refcount
+  sources:
+  - label: primary
+    url: https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux.git/+/cbfa59f47d1c78920e9e69779740a65080491d96
+  - label: discussion
+    url: https://www.phoronix.com/news/Linux-7.5-Dentry-Refcounts
+- title: >-
+    Klio backs up a 3 TB CloudNativePG database in 50 minutes and restores it from its local
+    tier in 63
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Gabriele Bartolini's EKS tests show Kopia deduplication cut a second backup to under 4
+    minutes, while random updates wiped out the savings.
+  summary: >-
+    Klio 0.1.2 with CloudNativePG 1.31 and PostgreSQL 19 took 49.9 minutes for a first 3 TB
+    backup at about 1,050 MB/s, and 3.9 minutes for a second one after a million transactions
+    limited to 5% of rows, adding 48.6 GB. Restores took 62.8 minutes from the in-cluster
+    volume tier and 4.4 hours from S3, and its one-file-at-a-time WAL upload to S3 at about
+    95 MB/s fell over 6 hours behind a bulk load. Against Barman Cloud at 300 GB, Klio backed
+    up faster in every case but restored from S3 more slowly.
+  why: >-
+    CloudNativePG 1.31 is the last release with native Barman Cloud support, so clusters must
+    move to a CNPG-I plugin, and these numbers show when Klio's local tier pays off.
+  background: >-
+    Klio runs a server in the same Kubernetes cluster that receives WAL from a sidecar as
+    if it were a standby, and stores base backups through Kopia in about 4 MB deduplicated
+    chunks on a volume called Tier 1. It then copies backups and WAL to an object store, Tier
+    2, in the background. From CloudNativePG 1.32, every backup method except volume snapshots
+    goes through the CNPG-I plugin interface.
+  followup: >-
+    A draft Klio pull request raises WAL upload to about 207 MB/s and is not yet released.
+  event: cloudnativepg-klio-3tb-backup-benchmark
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9K9
+- title: >-
     Theo cuts T3 Code's SQLite databases 82% by deleting old tool outputs after agents stalled
     at 30%
   section: Videos
@@ -173,3 +367,30 @@ stories:
   sources:
   - label: primary
     url: https://news.ycombinator.com/item?id=51103021
+- title: >-
+    Ask HN on a HackerRank test that demands macOS Full Disk Access draws 454 points and 309
+    comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Engineers argue over proctoring apps that require Screen Recording, Accessibility and
+    Full Disk Access before a candidate sees one question.
+  summary: >-
+    An applicant reports that HackerRank's macOS Desktop App blocked a 90-minute assessment
+    until it got Screen Recording, Accessibility and Full Disk Access, while HackerRank's
+    Desktop App Mode article, updated 2026-12-22, mentions neither of the last two. The poster
+    declined the test. The thread reached 454 points and 309 comments.
+  why: >-
+    Remote hiring loops that rely on invasive proctoring now push candidates to keep a wiped
+    machine for interviews, and some engineers treat the request as a signal about the employer.
+  comments: >-
+    Top replies advise a burner or wiped machine and never a work laptop, citing 1Password's
+    breach through a fake job interview. Several note the proctoring software refuses to run
+    in VMs. Hiring-side commenters defend it as a response to AI-assisted cheating in unproctored
+    screens, and others propose certified test centers instead. One thread argues that candidates
+    who grant root select for future security incidents. Another corrects a claim that git
+    clone copies hooks, since .git/hooks is not tracked.
+  event: hn-hackerrank-full-disk-access-coding-test
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51090202
