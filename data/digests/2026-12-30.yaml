@@ -1,5 +1,5 @@
 date: '2026-12-30'
-updated: 2026-12-30T20:08Z
+updated: 2026-12-30T20:21Z
 stories:
 - title: >-
     BunkerBuster, CVE-2026-157642, lets remote IPv6 packets reach Linux services that host
@@ -394,6 +394,36 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/Linux-7.5-Ceph
 - title: >-
+    NVIDIA open-sources a VA-API driver that runs decode and encode through Vulkan Video,
+    tested with FFmpeg and Chromium
+  section: Linux and kernel
+  category: Linux/Kernel
+  blurb: >-
+    A new libva driver, vulkan_drv_video.so, turns VA-API calls into Vulkan Video work, so
+    VA-only apps can use NVIDIA and other Vulkan GPUs.
+  summary: >-
+    NVIDIA published vk_video_vaapi in its vk_video_samples repository, a libva driver loaded
+    as LIBVA_DRIVER_NAME=vulkan that sends decode and encode work through Vulkan Video and
+    uses compute shaders for scaling and color conversion. It decodes H.264, HEVC up to Main
+    12, VP9 and AV1, encodes H.264, HEVC and AV1, exports surfaces as dma-bufs, and needs
+    libva 2.17 or newer. The README documents FFmpeg, Chromium and GStreamer use, and Phoronix
+    reports it was quietly open-sourced the week before 2026-12-30.
+  why: >-
+    Linux software that only speaks VA-API, such as Firefox and Chromium video paths, gets
+    a vendor-maintained route to hardware video on NVIDIA without the third-party NVDEC shim.
+  background: >-
+    VA-API is the Linux video acceleration interface that Intel and AMD drivers implement
+    through libva, and many browsers and media tools target it alone. NVIDIA historically
+    exposed VDPAU and then its own NVDEC and NVENC instead, leaving a community nvidia-vaapi-driver
+    to bridge the gap. Vulkan Video is the cross-vendor Khronos API for hardware decode and
+    encode, so a VA-API layer on top of it is not tied to NVIDIA hardware.
+  event: nvidia-vaapi-on-vulkan-video-driver
+  sources:
+  - label: primary
+    url: https://github.com/nvpro-samples/vk_video_samples/tree/vaapi-vulkan_drv_video/vk_video_vaapi
+  - label: discussion
+    url: https://www.phoronix.com/news/NVIDIA-VA-API-On-Vulkan
+- title: >-
     Klio backs up a 3 TB CloudNativePG database in 50 minutes and restores it from its local
     tier in 63
   section: Infrastructure
@@ -451,6 +481,35 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.2
+- title: >-
+    Intel open-sources Xvec, its std::simd library, and reports code within about 10% of hand-written
+    intrinsics
+  section: Talks
+  category: Video
+  blurb: >-
+    Intel engineers show C++26 std::simd replacing 300 lines of hand-tuned interleave code
+    with five, and publish their Xvec library live.
+  summary: >-
+    Daniel Towner and Ruslan Arutyunyan of Intel explain C++26 std::simd, including masks,
+    bounds-checked partial loads, permutes, compress and expand, and reductions, and open-source
+    Xvec, Intel's extensible implementation, during the talk. Towner says an interleave routine
+    that took months and about 300 lines of AVX code became a few lines of Xvec that ran within
+    about 10% of it and sometimes faster. They say most remaining slowdowns come from operation
+    order, such as striding before or after a narrowing conversion, and that std::simd is
+    fixed-width, so it does not cover variable-length SVE or RVV.
+  why: >-
+    Engineers writing SIMD in C++ can now try a standard, portable API with an x86-tuned open
+    implementation instead of intrinsics or one of dozens of incompatible libraries.
+  background: >-
+    SIMD instructions apply one operation to several data lanes at once, amortizing the cost
+    of the CPU pipeline over more work. Until C++26, programmers relied on auto-vectorization,
+    compiler pragmas, architecture-specific intrinsics, or third-party libraries such as Highway
+    and Agner Fog's VCL. std::simd, led by Matthias Kretz, standardizes a vector type whose
+    width follows the compile target.
+  event: cppcon-2026-std-simd-xvec-talk
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=g2yeTlQEVY4
 - title: >-
     Theo cuts T3 Code's SQLite databases 82% by deleting old tool outputs after agents stalled
     at 30%
