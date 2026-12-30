@@ -1,0 +1,175 @@
+date: '2026-12-30'
+updated: 2026-12-30T08:10Z
+stories:
+- title: >-
+    UI-TARS MCP server flaw CVE-2026-81735 is exploited, and ByteDance never shipped the fix
+    to npm
+  section: Security
+  category: Security
+  blurb: >-
+    Attackers exploit UI-TARS MCP servers that listen on every interface with no auth, and
+    npm still ships the unfixed 1.2.4 package.
+  summary: >-
+    Pluto Security reports that the command, filesystem and browser MCP servers in ByteDance's
+    UI-TARS-desktop bind to all interfaces in HTTP mode and accept unauthenticated shell commands,
+    and VulnCheck added CVE-2026-81735 (CVSS 10.0) to its KEV catalog after exploitation attempts
+    on its canaries. ByteDance fixed the default in source on 2026-07-01 without changing
+    the version, never published it to npm, and archived the repository on 2026-11-09. A second
+    DNS rebinding flaw, GHSA-h392-jwjc-v348, remains unpatched even in source.
+  why: >-
+    Anyone who ran @agent-infra/mcp-server-commands or mcp-server-filesystem with --port should
+    switch to stdio or remove them, and treat any network-reachable host as compromised.
+  background: >-
+    MCP servers expose tools to an agent over stdio or HTTP, and an HTTP server with a shell
+    tool is a remote command endpoint for anyone who can reach it. DNS rebinding lets a web
+    page re-point its own domain to 127.0.0.1, so a localhost-only server is still reachable
+    unless it checks the Host header. Chrome's Local Network Access and recent Firefox block
+    this from public sites but not from pages on the same private network, per Pluto's tests.
+  event: ui-tars-mcp-cve-2026-81735-exploitation
+  sources:
+  - label: primary
+    url: https://pluto.security/blog/cvss-10-in-bytedance/
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/
+- title: >-
+    Claude Code removed its compaction analysis step, and Opus 5.6 summaries keep file pointers
+    instead of code
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Drew Breunig's traces show Opus 5.6 compaction summaries halve their file notes, then
+    the model reads 2.6x more file text than summary.
+  summary: >-
+    Drew Breunig found that Claude Code removed the analysis scratchpad from its compaction
+    prompt on 2026-12-09, cutting his median compaction time from 62 to 33 seconds. Opus 5.6
+    summaries shrink the Files and Code section by 47%, include code snippets in 9% of sections
+    versus 56% for Opus 5.5, and list user messages detached from context. In the first turn
+    after compaction Opus 5.6 reads 39,150 characters of files against a 14,900-character
+    summary, so repository contents outweigh the conversation.
+  why: >-
+    After auto-compaction in Opus 5.6, stray scratch files and stale comments in the repo
+    steer the agent more than your earlier instructions, so clean the workspace or restate
+    intent.
+  background: >-
+    Compaction is how a coding agent survives a full context window: the model summarizes
+    the session and continues from that summary. Earlier Claude Code prompts asked for a structured
+    summary with file names, code snippets and user feedback. Breunig used his saved session
+    traces and Claude Code's public repository to compare behavior across model versions.
+  event: claude-code-compaction-prompt-change-2026-12
+  sources:
+  - label: primary
+    url: https://www.dbreunig.com/2026/12/29/can-you-master-a-tool-you-can-t-understand.html
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51110228
+- title: >-
+    Model merges rounded to BF16 jump because half of post-trained weights sit one BF16 step
+    from the parent
+  section: ML research
+  category: Paper
+  blurb: >-
+    A 49% to 51% shift in a BF16 merge raises harmful-prompt refusals 19.6 points versus 1.6
+    in FP32, and stochastic rounding removes the jump.
+  summary: >-
+    Across ten language models, 49% to 65% of the weights changed by post-training moved exactly
+    one BF16 step from the parent, so nearest rounding flips them together when a merge share
+    crosses one half. The authors' StepMerge uses stochastic rounding and cuts the mean refusal
+    gap to FP32 from 12 points to one. StepZip stores a post-trained model losslessly as a
+    patch over its parent at 6% to 16% of the original size.
+  why: >-
+    Teams merging safety or reasoning checkpoints in BF16 should expect step changes in behavior
+    near 50% mixes and can store fine-tuned variants as small patches over the base.
+  background: >-
+    Model merging averages the weights of related fine-tuned models to combine their skills
+    without more training. BF16 keeps only 8 bits of mantissa, so adjacent representable values
+    are far apart relative to the tiny updates post-training makes. That spacing is what turns
+    a smooth interpolation into a jump.
+  event: bf16-model-merge-jumps-stepmerge
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.46812v1
+- title: >-
+    Theo cuts T3 Code's SQLite databases 82% by deleting old tool outputs after agents stalled
+    at 30%
+  section: Videos
+  category: Video
+  blurb: >-
+    Theo shows agents stuck at about 30% storage savings until his own usage logging proved
+    old tool outputs were read under 0.1% of the time.
+  summary: >-
+    Theo's T3 Code fleet of 19 machines held about 148 GB of local SQLite data, and Astra,
+    Opus, Fable and Neon proposals topped out near 30% savings with compromises or pushed
+    lossless compression. He added an opt-in read-tracking flag, and the data showed agents
+    read tool outputs older than 30 days 12 times across six days of heavy use. Deleting old
+    tool outputs behind a labs flag shrank one database from 26.5 GB to 1.5 GB and averaged
+    82% across the fleet.
+  why: >-
+    When agents resist a bold simplification, instrumenting real usage and handing them the
+    measurements can settle the argument faster than more prompting.
+  event: t3-code-database-shrink-agents-video
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=y5oHwVreTn8
+- title: >-
+    First practical MD5 plus SHA-1 collisions extend the SHAttered PDFs in under 20 seconds,
+    drawing 154 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An identical suffix of about 50 MD5 near-collision blocks keeps SHA-1 equal while cancelling
+    the MD5 state difference, on 16 CPU cores.
+  summary: >-
+    Kevin Dyer publishes message pairs that collide under MD5 and SHA-1 at once by appending
+    identical blocks to an existing SHA-1 collision such as SHAttered, which takes 2^31.5
+    to 2^33.2 MD5 evaluations plus SAT solving. MD5 plus SHA-0 PDFs are generated from scratch
+    in under two minutes, and a 1,024-file multicollision shares one MD5 and one SHA-0 digest.
+    The thread drew 154 points and 20 comments, and the PDF also trended on Lobsters.
+  why: >-
+    Concatenating weak hashes buys almost no extra collision resistance, so integrity checks
+    that pair MD5 with SHA-1 need to move to SHA-256 or better.
+  background: >-
+    Hash combiners concatenate two digests on the theory that an attacker must break both
+    at once. Joux showed in 2004 that iterated hashes make this far cheaper than expected,
+    but earlier attacks still needed about 60 chained SHA-1 collisions. Merkle-Damgard hashes
+    process 64-byte blocks into a running state, so once two inputs reach the same SHA-1 state,
+    any shared suffix keeps them equal.
+  comments: >-
+    orlp notes the cost is closer to m plus n than m times n because the SHA-1 collision is
+    reused. The author says the identical-suffix trick appears specific to MD5 and does not
+    carry to MD4. William Woodruff points out it needs an existing collision in one function,
+    so it poses no risk to SHA-256 combinations, and tptacek recalls that TLS 1.0 combined
+    MD5 and SHA-1 before TLS 1.2 dropped the cascade.
+  event: md5-sha1-dual-collisions-dyer
+  sources:
+  - label: primary
+    url: https://github.com/kpdyer/dualcoll
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51107070
+  - label: discussion
+    url: https://kpdyer.com/publications/dualcoll.pdf
+- title: >-
+    Ask HN on why anyone would build a software factory draws 100 comments splitting maintenance
+    from product work
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Practitioners argue agent factories suit dependency upgrades and flag cleanup, while product
+    work still needs people talking to users.
+  summary: >-
+    A developer of 25 years asks why clients would want a software factory when two or three
+    steered Claude Code sessions already make his team about 10x faster, drawing 78 points
+    and 100 comments. The top replies define a factory as triggered or scheduled cloud agents
+    with org-wide governance and favor it for maintenance tasks such as dependency upgrades,
+    feature flag cleanup and CI speed.
+  why: >-
+    The thread gives a practical boundary for unattended agents: scoped maintenance work with
+    tests as the gate, with humans kept on product decisions.
+  comments: >-
+    One commenter runs Renovate so that an agent fixes each dependency PR and some merge automatically
+    when all tests pass. Another says plan, spec, implement and verify loops work when there
+    is a clear benchmark, but user-facing features drift toward the average without someone
+    talking to users. A third says review becomes the bottleneck first, and the subset safe
+    to run autonomously grows from there.
+  event: hn-why-build-software-factory-2026-12
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51103021
