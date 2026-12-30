@@ -1,5 +1,5 @@
 date: '2026-12-30'
-updated: 2026-12-30T20:21Z
+updated: 2026-12-30T22:55Z
 stories:
 - title: >-
     BunkerBuster, CVE-2026-157642, lets remote IPv6 packets reach Linux services that host
@@ -32,6 +32,45 @@ stories:
     url: https://ikotaslabs.com/en/news/2026-12-28
   - label: discussion
     url: https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/
+- title: >-
+    US agencies tell organizations to move off P-256, Ed25519, DSA and old Diffie-Hellman
+    groups faster
+  section: Top stories
+  category: Infrastructure
+  blurb: >-
+    Five US agencies urge a faster move off P-256, Ed25519, DSA and old Diffie-Hellman groups
+    after AI labs reported math weaknesses.
+  summary: >-
+    On 2026-12-30, ODNI, ONCD, NSA, CISA and NIST issued a joint statement. It says AI labs
+    shared novel findings that put some traditional public key cryptography at risk. It names
+    DSA, deprecated Diffie-Hellman groups such as IKE groups 22 to 24, and pairing-based cryptography
+    as the most vulnerable, to be mitigated immediately, and prime field elliptic curves other
+    than P-384 and P-521, such as P-256 ECDH, P-256 ECDSA and Ed25519, for quick transition.
+    The statement does not explain the weaknesses, does not say how practical an attack would
+    be, reports no exploitation and does not mention RSA.
+  why: >-
+    Ed25519 SSH and signing keys and P-256 TLS keys and CAs now carry a US government call
+    for accelerated replacement, so inventories and PQC migration plans need dates.
+  background: >-
+    Post-quantum cryptography means public key schemes built on problems such as lattices
+    instead of discrete logarithms on elliptic curves or in finite fields. NIST standardized
+    ML-KEM for key exchange and ML-DSA for signatures, and OpenAI and Anthropic say their
+    discoveries do not affect those standards. A 2026-12-02 statement from ONCD, NSA and CISA
+    said the advances posed no immediate, widespread threat, and the follow-up keeps that
+    assessment but asks for more urgency. Chrome already plans to block certificates whose
+    chain includes an ECDSA P-256 CA from 2027-03-15.
+  comments: >-
+    The Hacker News thread had 45 points and 10 comments within an hour. Commenters note this
+    is the first US government mention of Ed25519 in this context. They disagree on whether
+    the call for more urgency is new compared with the 2026-12-02 statement, and several say
+    the statement adds little technical information.
+  thread: f-0255
+  event: usg-pqc-follow-up-joint-statement-2026-12-30
+  sources:
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51125217
 - title: >-
     UI-TARS MCP server flaw CVE-2026-81735 is exploited, and ByteDance never shipped the fix
     to npm
@@ -423,6 +462,36 @@ stories:
     url: https://github.com/nvpro-samples/vk_video_samples/tree/vaapi-vulkan_drv_video/vk_video_vaapi
   - label: discussion
     url: https://www.phoronix.com/news/NVIDIA-VA-API-On-Vulkan
+- title: >-
+    iOS 27 SDK zeroes UIView default layout margins, and a developer swizzles awakeFromNib
+    to restore 8pt
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    Recompiling a UIKit app with the iOS 27 SDK zeroes default view layout margins, and one
+    developer swizzles awakeFromNib to restore 8pt.
+  summary: >-
+    Apple's iOS 27.2 release notes say UIView default layout margins are zero on iOS 27.1
+    and later, where they were 8pt on each side. Aleksandar Vacić rebuilt a large UIKit app
+    with the iOS 27.3 SDK and found content pressed to the edges of about 900 nib views. Setting
+    preservesSuperviewLayoutMargins fixed collection views but caused gaps and a recursive
+    layout loop in self-sizing cells, so he swizzled awakeFromNib to restore 8pt margins on
+    non-cell, non-scroll views.
+  why: >-
+    UIKit apps that pin constraints to superview margins will lose padding once App Store
+    submissions require the 27 SDK, and views created in code need explicit margins.
+  background: >-
+    Layout margins are the inset a UIView reports for its content, and Auto Layout constraints
+    can pin to them instead of the view edges. preservesSuperviewLayoutMargins makes a view
+    inherit its superview's margins, which is why reading the margins in awakeFromNib can
+    return inherited values instead of the view's own. Method swizzling exchanges a method's
+    implementation at runtime through the Objective-C runtime.
+  event: uikit-ios-27-default-layout-margins-zero
+  sources:
+  - label: primary
+    url: https://aplus.rs/2026/missing-layout-margins/
+  - label: discussion
+    url: https://mjtsai.com/blog/2026/12/30/restoring-the-missing-8pt-layoutmargins-in-uikit/
 - title: >-
     Klio backs up a 3 TB CloudNativePG database in 50 minutes and restores it from its local
     tier in 63
