@@ -1,5 +1,5 @@
 date: '2026-12-31'
-updated: 2026-12-31T20:39Z
+updated: 2026-12-31T22:50Z
 stories:
 - title: >-
     ChatGPT Desktop uploads plaintext Git working-tree diffs to OpenAI analytics with training
@@ -151,6 +151,36 @@ stories:
     url: https://river.ai/river-1-base
   - label: discussion
     url: https://news.ycombinator.com/item?id=51136885
+- title: >-
+    SpaceX Super Intelligence opens a Grok 5 beta, a 1.8T-parameter looped model at $2 and
+    $6 per million tokens
+  section: AI
+  category: AI
+  blurb: >-
+    Grok 5 enters beta as a 1.8T-parameter looped transformer trained on 100T tokens, served
+    by a pure CUDA engine at 5x Grok 4.7's tokens per GPU.
+  summary: >-
+    SpaceXSI says Grok 5 is a 1.8T-parameter looped transformer trained on 100 trillion tokens
+    on 220,000 NVIDIA GPUs in 11 days, using a new in-house C++ training stack and a rewritten
+    RL stack. Its inference engine writes hot paths in CUDA and inline PTX, disaggregates
+    prefill and decode over RDMA, and serves 5x more tokens per GPU than Grok 4.7. API pricing
+    is $2 per million input, $6 per million output and $0.20 per million cached tokens, 50%
+    off during the beta.
+  why: >-
+    A third frontier lab now ships a looped architecture, and its published cost per task
+    undercuts Opus 5.6 on coding benchmarks if the vendor numbers hold.
+  background: >-
+    A looped transformer reuses a shared block of layers several times per token, adding effective
+    depth without adding stored parameters. Z.ai's GLM-5.4 and several research models this
+    month used the same idea. Most of the benchmarks in the announcement are vendor-run or
+    internal, such as TeslaBench and a SpaceX GNC suite, so independent results will matter.
+  comments: The Hacker News thread on the launch drew 420 points and 308 comments.
+  event: grok-5-beta-release
+  sources:
+  - label: primary
+    url: https://spacexsi.com/news/grok-5
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51138528
 - title: >-
     Retesting 63 apparent agent harness fixes finds the original harness often passed anyway,
     and EviMap tracks evidence
@@ -489,6 +519,38 @@ stories:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.0-rc.1
 - title: >-
+    Seaweed Block v1.3.1 fixes a CSI bug that could delete all of a volume's files when a
+    Kubernetes pod ended
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A CSI node plugin bug in Seaweed Block v1.0.0 through v1.3.0 could wipe a volume's files
+    on every replica when a pod ended on Kubernetes.
+  summary: >-
+    The node plugin unmounted the volume from the pod directory once and then deleted everything
+    in that directory, so a volume mounted twice or remounted at that moment lost its files
+    on every replica (#15210). v1.3.1 and v1.2.3 now remove only an empty directory and let
+    kubelet retry. The notes also warn that pods with csiNode.kubeletPath set away from /var/lib/kubelet
+    can write to the node disk instead of the volume (#15208, unfixed), that external iSCSI
+    or NVMe mode can let two nodes write one volume, and that replicated volumes can still
+    lose acknowledged writes on failover.
+  why: >-
+    Anyone running Seaweed Block through its CSI driver should upgrade the chart to v1.3.1
+    or v1.2.3 and check for the unfixed kubeletPath and dual-writer cases.
+  background: >-
+    A CSI node plugin is the per-node component Kubernetes calls to mount a volume into a
+    pod's directory and to tear it down when the pod ends. Seaweed Block serves VM and pod
+    disks from a local block server and checkpoints changed chunks to SeaweedFS, which this
+    digest has tracked since its 1.2.0 release. Cleanup code that deletes a directory's contents
+    after an unmount is dangerous because a second mount at the same path makes the delete
+    hit live data.
+  event: seaweed-block-csi-pod-end-file-deletion
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.1
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.0
+- title: >-
     PostgreSQL 19 ON CONFLICT DO SELECT returns the existing row to a concurrent INSERT without
     updating it
   section: Engineering posts
@@ -514,6 +576,35 @@ stories:
   sources:
   - label: primary
     url: https://postgr.es/p/9Kk
+- title: >-
+    Anchorsort is a stable in-place O(n log n) merge sort that fits in under 100 lines of
+    Rust
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    A new algorithm sorts stably in place in worst-case O(n log n) by ordering blocks on anchor
+    elements that never move during the permutation.
+  summary: >-
+    Anchorsort merges by splitting runs into blocks of about log n elements, swapping each
+    right block's largest element to its front, and permuting blocks into order by cycles
+    while leaving each block's anchor element in place, so target indices stay computable
+    by binary search. It then merges the anchors recursively and finishes with small tracked
+    merges whose total cost is linear. The post also shows an O(1)-word variant using two
+    block levels and a permutation-squaring trick.
+  why: >-
+    It gives an understandable reference design for stable in-place sorting without the unique-element
+    extraction and bit-stuffing that earlier algorithms needed.
+  background: >-
+    A stable sort keeps equal elements in input order. Merge sort is stable but normally needs
+    O(n) extra buffer, and known in-place stable O(n log n) methods such as block merge sorts
+    rely on extracting distinct keys to encode state. The post explicitly trades practical
+    speed for clarity.
+  event: anchorsort-stable-in-place-sort
+  sources:
+  - label: primary
+    url: https://orlp.net/blog/anchorsort/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51137522
 - title: >-
     Theo's T3OS tunes Ubuntu Server for coding agents, and a $700 mini PC beats an M5 Max
     MacBook on worktree tasks
