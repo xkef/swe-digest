@@ -1,0 +1,220 @@
+date: '2026-12-31'
+updated: 2026-12-31T08:11Z
+stories:
+- title: >-
+    GGUFlash runs lossless speculative decoding on quantized GGUF models, 2.96x to 6.21x faster
+    than llama.cpp on H100
+  section: AI
+  category: AI
+  blurb: >-
+    GGUFlash runs speculative decoding on quantized GGUF models with token-identical output,
+    beating plain llama.cpp 2.96x to 6.21x on an H100.
+  summary: >-
+    GGUFlash is an open-source CUDA engine that repacks GGUF weights into INT8 tensor-core
+    layouts at load time and uses row-invariant reductions so that verifying several draft
+    tokens at once gives the same floating-point results as one at a time. It rolls back recurrent
+    state on rejected drafts for Gated DeltaNet hybrids and supports dense and MoE models.
+    On H100 it reports 2.96x to 6.21x over plain llama.cpp and 1.29x to 1.88x over llama.cpp
+    with DFlash, with 100% token-identical outputs.
+  why: >-
+    Self-hosters serving GGUF checkpoints of hybrid or MoE models can get speculative decoding
+    speedups without the silent output drift that batched verification can cause.
+  background: >-
+    Speculative decoding lets a cheap draft propose several tokens that the main model checks
+    in one batched pass, which helps because single-stream decoding is limited by reading
+    weights from memory. GGUF is the llama.cpp file format for quantized checkpoints. On hybrid
+    models with recurrent layers, a rejected draft leaves corrupted state unless it can be
+    rolled back.
+  event: gguflash-lossless-speculative-decoding
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.48743v1
+- title: >-
+    PrecisionProbe detects open-weight APIs that silently serve quantized or pruned substitutes
+    with 30 queries
+  section: AI
+  category: AI
+  blurb: >-
+    PrecisionProbe flags API providers that silently swap open-weight models for INT8, FP8
+    or 4-bit variants with 30 one-token queries.
+  summary: >-
+    PrecisionProbe builds prompts near next-token decision boundaries, using local copies
+    of the advertised model and a candidate substitute, so that small weight changes flip
+    the answer. With 30 one-token queries it detected matched bnb-INT8 substitution in all
+    cases across four models and 88% to 100% of unseen quantization schemes, with at most
+    0.027% false rejections across 21 legitimate full-precision configurations. The same probes
+    transferred to FP8, 4-bit, pruning and LoRA fine-tuning.
+  why: >-
+    Buyers of hosted open-weight inference get a cheap text-only audit to check that a provider
+    serves the precision it advertises.
+  event: precisionprobe-llm-api-substitution-audit
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.48428v1
+- title: >-
+    Only 10.6% of RL post-training papers repeat training runs, and many reported gains sit
+    within seed noise
+  section: ML research
+  category: Paper
+  blurb: >-
+    A survey of 292 RL post-training papers finds 10.6% repeat training, and only 37.6% of
+    matched gains clear seed noise at median spread.
+  summary: >-
+    The authors sampled 300 RL post-training papers from July 2025 to June 2026, and of 292
+    eligible, 31 reported repeated training for their main comparison, while 145 repeated
+    only evaluation. The median gain over the strongest trained baseline was 1.9 points, while
+    published seed-noise standard deviations range from 0.60 to 3.26 points. Of 117 gains
+    matched to a noise table, 37.6% exceed 1.96 standard errors at the median spread, from
+    63.2% to 1.7% depending on which spread is assumed.
+  why: >-
+    Teams adopting RL post-training tricks from papers should rerun them over several seeds
+    before trusting a gain of a point or two.
+  background: >-
+    Seed noise is the spread in final scores between training runs that differ only in random
+    seed, which affects data order, sampling and initialization. RL post-training of LLMs,
+    such as GRPO on math or code rewards, is known to vary widely between runs. Repeating
+    evaluation by sampling several answers per question reduces evaluation noise but says
+    nothing about training variance.
+  event: rl-post-training-seed-noise-survey
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.47345v1
+- title: >-
+    tgk renders interactive charts, web pages and wgpu graphics inside terminals and Claude
+    Code
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    tgk streams charts, web pages and wgpu graphics into Kitty-protocol terminals, locally
+    or over SSH, with a Claude Code plugin.
+  summary: >-
+    Terminal Graphics Kit 0.2.0 is an MIT-licensed tg CLI, Rust library and Claude Code plugin
+    that renders ECharts charts, SVG, WebGL and live pages through an out-of-process Ladybird
+    renderer or wgpu. It sends only changed pixels, uses shared memory locally and compressed
+    in-place patches over SSH, and supports Ghostty, kitty, iTerm2, Rex, cmux and Herdr. The
+    Claude Code plugin needs version 2.1.339 or later.
+  why: >-
+    Engineers working over SSH or in terminal agents can view plots, diagrams and dev-server
+    previews inline without a tunnel or GUI.
+  background: >-
+    The Kitty graphics protocol lets a program send images to the terminal through escape
+    sequences, as raw RGBA, PNG or shared memory, and place them in the cell grid. Ghostty,
+    kitty and others implement it, which makes pixel graphics possible in a plain TTY stream
+    that also crosses SSH. Older options were sixel graphics or X11 forwarding.
+  comments: >-
+    The Hacker News thread drew 170 points and 91 comments. An HPC user says it replaces reverse
+    tunnels for viewing QC figures on clusters. Others argue terminals should stay text-only
+    and cite past RCEs in terminal image support. The author says tmux works when allow-passthrough
+    is on and that partial updates are used whenever the outer terminal supports them.
+  event: tgk-terminal-graphics-kit
+  sources:
+  - label: primary
+    url: https://www.tgk.dev/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51123381
+- title: >-
+    SeaweedFS 4.60 adds Rust kernel and FUSE mounts, per-bucket filer ownership, and Seaweed
+    Block 1.3
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    SeaweedFS 4.60 adds Rust kernel and FUSE mounts, per-bucket filer ownership with hard
+    links, and Seaweed Block 1.3 replication fixes.
+  summary: >-
+    SeaweedFS 4.60, released 2026-12-31, adds seaweed-vfs, kernel and FUSE mounts written
+    in Rust, and a native inode design where one filer owns each bucket, copies follow its
+    log, and hard links and inode numbers survive filer.sync. It ships Seaweed Block 1.3 with
+    CSI support for xfs volumes and fixes for diverged replicas after failover, a former primary
+    returning with writes only it holds, and volumes above 256 GiB that stopped taking writes.
+    The Kafka gateway gains cooperative-sticky groups, Confluent Protobuf values and fixed
+    offset commits.
+  why: >-
+    SeaweedFS users running Kubernetes block volumes or the Kafka gateway get replication
+    and failover fixes that close silent data divergence cases.
+  background: >-
+    SeaweedFS is a distributed object and file store where volume servers hold blobs and filers
+    keep the directory metadata. Seaweed Block is its newer block storage layer that serves
+    VM and Kubernetes disks over NVMe/TCP or iSCSI from local disk and checkpoints chunks
+    to SeaweedFS. Earlier filers shared metadata stores, so features like hard links needed
+    one owner per namespace to stay consistent.
+  event: seaweedfs-4-60-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/4.60
+- title: >-
+    MatrixHub caches Hugging Face models in-cluster so vLLM replicas download weights once
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    MatrixHub caches Hugging Face models on the internal network, so vLLM replicas pull weights
+    once by setting only HF_ENDPOINT.
+  summary: >-
+    MatrixHub, a CNCF Sandbox project, is a self-hosted registry that speaks the Hugging Face
+    Hub API, pulling a repository from upstream on first request and serving later replicas
+    from its cache. vLLM, SGLang and the hf CLI need only HF_ENDPOINT pointed at it. In the
+    post's test, Qwen3-0.6B's 1.5 GB of weights loaded at 91 MB/s in 16.7 seconds from the
+    cache, and projects support roles, tokens and robot accounts.
+  why: >-
+    Teams scaling self-hosted inference can stop every new GPU node from pulling 100 GB-class
+    weights over the public internet.
+  event: matrixhub-vllm-model-cache
+  sources:
+  - label: primary
+    url: https://www.cncf.io/blog/2026/12/30/pull-once-serve-every-replica-faster-vllm-model-loading-with-matrixhub/
+- title: Ladybird ships a native Windows alpha, drawing 1,102 Hacker News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Ladybird's alpha browser ships a native x64 Windows build with Direct3D drawing, GPU video
+    decode and sandboxed web content.
+  summary: >-
+    Andreas Kling announced on 2026-12-30 that the Ladybird alpha runs natively on x64 Windows
+    from version 2026.53.0, using the same engine as macOS and Linux, Direct3D drawing, GPU
+    video decoding, sandboxed web content and self-updates. The project makes no security
+    promises during the alpha. The Hacker News thread reached 1,102 points and 506 comments.
+  why: >-
+    A third independent engine now runs on all three desktop platforms, which widens options
+    for embedding a non-Chromium renderer.
+  comments: >-
+    The top comment, from the tgk author, calls Ladybird the first non-Chromium engine that
+    is good for embedding and says it renders into shared memory for terminal graphics. Commenters
+    compare it with Servo and WPE WebKit, and one reports embedding it in a Rust egui app.
+    A long side debate weighs Electron against native and immediate-mode UI toolkits.
+  event: ladybird-windows-alpha
+  sources:
+  - label: primary
+    url: https://ladybird.org/posts/windows-alpha/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51120999
+- title: >-
+    Class action over Claude Desktop device check is filed as a Glistening Summit claim draws
+    480 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A proposed class action filed 2026-12-30 targets the Claude Desktop device check, as a
+    new fingerprinting claim tops Hacker News.
+  summary: >-
+    Boswell v. Anthropic, PBC, a 56-page privacy class action complaint over Claude Desktop,
+    was filed in the Northern District of California on 2026-12-30 as case 3:26-cv-17205,
+    and contains allegations only. Separately, a Reddit post claiming Anthropic replaced the
+    umber-finch device check with another called Glistening Summit drew 480 Hacker News points
+    and 120 comments. The complaint thread drew 170 points.
+  why: >-
+    Teams that deploy Claude Desktop on managed machines face continued scrutiny of what the
+    client collects, while the Claude API and Claude Code were reported unaffected by the
+    earlier check.
+  comments: >-
+    The top reply says the cited report shows Glistening Summit served since 2026-12-11, so
+    it was not a replacement, and calls it standard browser fingerprinting like Turnstile
+    or reCAPTCHA. Others answer that a native app reaching outside the browser sandbox is
+    different. Several commenters say the source is a Reddit post citing tweets with little
+    context, and one notes the earlier check affected only Claude Desktop.
+  event: boswell-v-anthropic-claude-desktop-class-action
+  sources:
+  - label: primary
+    url: https://www.hallattorneys.com/dockets/anthropic
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51129158
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51127182
