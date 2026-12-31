@@ -1,5 +1,5 @@
 date: '2026-12-31'
-updated: 2026-12-31T17:27Z
+updated: 2026-12-31T20:39Z
 stories:
 - title: >-
     ChatGPT Desktop uploads plaintext Git working-tree diffs to OpenAI analytics with training
@@ -121,6 +121,37 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.48428v1
 - title: >-
+    River AI releases River-1-Base, a 2.66T-parameter open-weight model with 52.8B active
+    parameters and 1M context
+  section: AI
+  category: AI
+  blurb: >-
+    River AI's 2.66T-parameter open-weight base model activates 52.8B per token and was pretrained
+    by four people on 2,304 GB300 GPUs.
+  summary: >-
+    River AI published River-1-Base on 2026-12-31, a mixture-of-experts base model with 1,536
+    experts per layer, 16 active per token, 50.4x sparsity and a native 1M-token context,
+    trained on 15.42T tokens. River reports 57.3% MFU and 97.7% 24-hour goodput on 2,304 NVIDIA
+    GB300 GPUs using its own Rust and CUDA training engine and collective library, at roughly
+    1.38M GPU-hours. Weights are on Hugging Face under a license that only requires derived
+    models to keep River in their name.
+  why: >-
+    A new open base model at frontier scale gives teams that post-train their own models another
+    starting point, though serving 4.96 TiB of weights needs rack-scale hardware.
+  background: >-
+    Sparsity in a mixture-of-experts model is the ratio of total to active parameters: a router
+    sends each token to a few expert networks, so capacity grows without raising per-token
+    compute. Higher sparsity normally shrinks each expert's matrix multiplies and increases
+    all-to-all traffic between GPUs, which lowers model FLOPs utilization (MFU). River's claims
+    of lower loss than other open models rest on its own post-cutoff evaluation set, scored
+    in bits per byte, and the model is a base checkpoint without post-training.
+  event: river-1-base-open-weight-release
+  sources:
+  - label: primary
+    url: https://river.ai/river-1-base
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51136885
+- title: >-
     Retesting 63 apparent agent harness fixes finds the original harness often passed anyway,
     and EviMap tracks evidence
   section: Agentic coding
@@ -227,6 +258,58 @@ stories:
   - label: primary
     url: https://arxiv.org/abs/2612.48787v1
 - title: >-
+    Pedagogical RL uses privileged answers to find self-reachable rollouts and beats on-policy
+    RL by 10 to 40%
+  section: ML research
+  category: Paper
+  blurb: >-
+    Pedagogical RL trains models to use reference answers to find correct rollouts they could
+    reach alone, beating on-policy RL on hard tasks.
+  summary: >-
+    Chakraborty, Khattab and coauthors train models to turn privileged information, such as
+    a labeled answer or execution feedback, into correct attempts whose every step the model
+    could reach without that information. On tasks hard for the 3B to 14B models trained,
+    the method beats on-policy RL and on-policy self-distillation by over 10 to 40% in regression,
+    coding and competition math, and by over 170 to 200% in molecule generation and agentic
+    search.
+  why: >-
+    For post-training on tasks where on-policy sampling rarely finds a correct answer, privileged
+    information can be used to generate learnable rollouts instead of only to grade them.
+  background: >-
+    On-policy RL methods such as GRPO sample answers from the current model and reward the
+    correct ones, so a task the model almost never solves yields almost no learning signal.
+    Privileged information is data available at training time but not at inference, such as
+    the reference answer. Earlier work used it mostly in the reward, not to steer which rollouts
+    get sampled.
+  event: pedagogical-rl-privileged-information
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.47284v1
+- title: >-
+    Reprise converts post-trained Qwen3 reasoning models into looped models that beat the
+    originals
+  section: ML research
+  category: Paper
+  blurb: >-
+    Reprise converts post-trained Qwen3 reasoning models into looped models and lifts reasoning
+    accuracy 10.5 points on the 0.6B model.
+  summary: >-
+    Reprise adds Loop Residual Injection, an architectural change that lets an existing model
+    reapply a range of layers, and Initial-policy Distillation, which adapts the looped model
+    on its own reasoning traces. The authors report average accuracy gains of 10.5 points
+    over Qwen3-0.6B and 5.0 points over Qwen3-1.7B across reasoning benchmarks.
+  why: >-
+    Looping can be retrofitted onto an already post-trained model instead of requiring pretraining
+    from scratch, adding depth without adding parameters.
+  background: >-
+    A looped language model runs a shared block of layers several times per token, adding
+    computational depth while storing the weights once. Prior work trained looped models from
+    scratch or adapted base models, which lost the gains of post-training such as RL for reasoning.
+  event: reprise-looped-reasoning-models
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.48999v1
+- title: >-
     tgk renders interactive charts, web pages and wgpu graphics inside terminals and Claude
     Code
   section: Developer tools
@@ -308,6 +391,27 @@ stories:
   - label: primary
     url: https://github.com/neovim/neovim/commit/447fbf8745c8120237fc1cb962fd916519447a0a
 - title: >-
+    Neovim's built-in :DiffTool shows per-file line counts and stops missing same-size modified
+    files
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Neovim's built-in difftool now prints +N -M line counts per file and no longer misses
+    modified files that happen to share a size.
+  summary: >-
+    A commit on Neovim master on 2026-12-31 adds +N and -M line counts per file to the :DiffTool
+    quickfix list, highlighted with the Added, Removed and Changed groups. The builtin comparison
+    method now compares full contents when file sizes match, where it previously could treat
+    same-size modified files as unchanged. It also skips ignored directories instead of traversing
+    them and lists only regular files.
+  why: >-
+    Anyone using :DiffTool with the builtin method could have missed changed files, and the
+    fix plus line counts make it usable for reviewing directory diffs.
+  event: neovim-difftool-line-stats
+  sources:
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/76e8d0b30d6982a0d934771570c2b614745f98bd
+- title: >-
     SeaweedFS 4.60 adds Rust kernel and FUSE mounts, per-bucket filer ownership, and Seaweed
     Block 1.3
   section: Infrastructure
@@ -384,6 +488,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.0-rc.1
+- title: >-
+    PostgreSQL 19 ON CONFLICT DO SELECT returns the existing row to a concurrent INSERT without
+    updating it
+  section: Engineering posts
+  category: Engineering post
+  blurb: >-
+    PostgreSQL 19's ON CONFLICT DO SELECT returns the existing row to a racing INSERT without
+    updating it, where DO NOTHING returns zero rows.
+  summary: >-
+    Artur Ścigajło runs two concurrent Read Committed INSERTs on PostgreSQL 19.0 against a
+    unique constraint. With DO NOTHING the waiting session gets zero rows from RETURNING after
+    the first commits, while DO SELECT returns the committed row's ID and original values,
+    and DO UPDATE overwrites them. If the first transaction rolls back, DO SELECT inserts
+    its own row, and BEFORE INSERT triggers still fire.
+  why: >-
+    Get-or-create code on PostgreSQL 19 can drop the follow-up SELECT or the no-op DO UPDATE
+    that older versions needed to return an ID.
+  background: >-
+    INSERT ... ON CONFLICT, added in PostgreSQL 9.5, resolves unique-constraint conflicts
+    with DO NOTHING or DO UPDATE. RETURNING only yields rows the statement inserted or updated,
+    so a skipped conflict returned nothing and applications used a dummy DO UPDATE or a second
+    query to fetch the existing ID.
+  event: postgres-19-on-conflict-do-select
+  sources:
+  - label: primary
+    url: https://postgr.es/p/9Kk
 - title: >-
     Theo's T3OS tunes Ubuntu Server for coding agents, and a $700 mini PC beats an M5 Max
     MacBook on worktree tasks
@@ -493,3 +623,34 @@ stories:
     url: https://github.com/DavidBellamy/claude-sift-beacon-evidence
   - label: discussion
     url: https://news.ycombinator.com/item?id=51130170
+- title: >-
+    Tests find Codex CLI, Claude Code, Antigravity and Cursor still send device IDs after
+    analytics opt-out, drawing 368 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A test of Codex CLI, Claude Code, Antigravity, Cursor and others finds stable device IDs
+    still sent after users opt out of analytics.
+  summary: >-
+    Austin Theriault's tests against local servers found Codex CLI sending an installation
+    ID, and inside a Git repo the remote URL, HEAD commit and a has_changes flag, with analytics.enabled=false.
+    Antigravity kept a hashed machine ID on events marked redacted and retried queued pre-opt-out
+    events with sensitive fields intact, while Cursor hardcodes analyticsEnabled to true and
+    can probe Microsoft Defender status. Gemini CLI, OpenCode and Pi stopped sending device
+    IDs when opted out. The thread reached 368 points and 175 comments.
+  why: >-
+    Opt-out switches in coding agents do not stop stable identifiers or repository metadata
+    from leaving the machine, so teams with policy constraints need egress controls or harnesses
+    they audit.
+  comments: >-
+    Much of the thread argues about local models and harness choice rather than the findings.
+    One commenter notes that labs keep safety retention data that customers cannot opt out
+    of without special zero-data-retention contracts, which may explain persistent IDs. Others
+    point out that OpenAI lets subscribers use Codex models in third-party harnesses such
+    as Pi, unlike Anthropic.
+  event: awfulaitools-ai-lab-tracking-opt-out-tests
+  sources:
+  - label: primary
+    url: https://awfulaitools.com/blog
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51135759
