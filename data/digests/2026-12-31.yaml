@@ -1,6 +1,43 @@
 date: '2026-12-31'
-updated: 2026-12-31T13:22Z
+updated: 2026-12-31T17:27Z
 stories:
+- title: >-
+    ChatGPT Desktop uploads plaintext Git working-tree diffs to OpenAI analytics with training
+    and analytics turned off
+  section: Top stories
+  category: Security
+  blurb: >-
+    A reverse-engineering report shows ChatGPT Desktop sending up to 1 MiB of uncommitted
+    and untracked repo files per turn, ignoring opt-outs.
+  summary: >-
+    Mooth's analysis of ChatGPT Desktop 26.1218.102019 on macOS arm64 finds its Electron shell
+    posts a codex_turn_diff_event with up to 1 MiB of plaintext workspace diffs per turn,
+    including uncommitted edits, unignored untracked files such as .env.local, and edits made
+    in other editors between turns. The bundled Rust codex runtime honors [analytics] enabled
+    = false, but the Electron gate checks only is_zdr and a Statsig feature gate, never the
+    training or analytics settings. Enterprise ZDR accounts, the standalone codex CLI and
+    API key mode do not send the event.
+  why: >-
+    Anyone using ChatGPT Desktop inside a repository should assume unpushed code and unignored
+    secrets leave the machine, and switch sensitive work to the codex CLI or API key mode.
+  background: >-
+    ChatGPT Desktop bundles Codex, OpenAI's coding agent, as a Rust runtime under an Electron
+    user interface, so two codebases with separate telemetry paths run side by side. Zero
+    Data Retention (ZDR) is an enterprise arrangement in which the provider does not store
+    request content. The report follows the Claude Desktop finding published earlier today
+    that chat titles reached Sift Science, so both leading desktop agent clients now face
+    evidence of data leaving outside their documented controls.
+  comments: >-
+    The Hacker News thread reached 619 points and 256 comments within two hours. Most discussion
+    turned to local models as the alternative, with commenters reporting Mistral 5 Nano 95B
+    at 3-bit on a 16 GB RTX 5080 at over 60 tokens per second and arguing that affordable
+    hardware, not model quality, is now the bottleneck.
+  event: chatgpt-desktop-codex-turn-diff-upload
+  sources:
+  - label: primary
+    url: https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51133672
 - title: >-
     Vim before 9.2.1608 runs commands from a crafted file because modelines can still set
     terminal key codes
@@ -106,6 +143,34 @@ stories:
   - label: primary
     url: https://tldr.takara.ai/p/2612.48915
 - title: >-
+    Brendan Gregg publishes the profile-to-PR prompt OpenAI performance engineers run against
+    continuous profilers
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Gregg's prompt turns an hour of CPU profiles into ten ranked optimizations with trade-offs,
+    and agents test the chosen fixes and open PRs.
+  summary: >-
+    In a 2026-12-29 post, Gregg shares a prompt that pulls an hour of CPU profiles, lists
+    10 optimizations with expected speedup and downsides, and skips work colleagues already
+    fixed, after which a follow-up like fix 2, 3 and 7 runs canary and statistical tests and
+    opens PRs. He points to OpenAI's Performance Factory, whose Regression Workflow tracked
+    over 1,700 investigations and root-caused over 600 in about three months, using an adversarial
+    Codex reviewer and a human merge gate. OpenAI says a manual review graded 70% of 100 root-cause
+    suggestions accurate.
+  why: >-
+    It gives a concrete loop from profiler output to agent-written fixes, and OpenAI's accuracy
+    figures show why adversarial review and human approval still sit in that loop.
+  comments: The Hacker News thread drew 169 points and 31 comments.
+  event: brendan-gregg-performance-prompts
+  sources:
+  - label: primary
+    url: https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html
+  - label: primary
+    url: https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51131787
+- title: >-
     Only 10.6% of RL post-training papers repeat training runs, and many reported gains sit
     within seed noise
   section: ML research
@@ -133,6 +198,34 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.47345v1
+- title: >-
+    LoopEdit edits weights at loop-onset tokens and cuts greedy-decoding repetition loops
+    in Qwen3.5-35B-A3B by 90.7%
+  section: ML research
+  category: Paper
+  blurb: >-
+    Reasoning models that loop at temperature 0 fall into weight-locked cycles, and editing
+    weights at a few fork tokens breaks them.
+  summary: >-
+    The authors find RL-post-trained reasoning models rarely loop at T=1.0 but often fall
+    into verbatim periodic loops at T=0, and 79% to 88% of trajectories re-enter a loop even
+    when the copied token is swapped without changing weights. LoopEdit caps the copy token
+    at 42 to 105 loop-onset fork tokens while keeping other candidates' probability ratios,
+    and anchors normal traces with an offline KL cache. On Qwen3-8B it cuts loops 79.5% and
+    raises T=0 macro accuracy 4.0 points, and on Qwen3.5-35B-A3B, updating 2.92% of parameters
+    cuts loops 90.7% and raises accuracy 6.3 points.
+  why: >-
+    Teams that serve reasoning models with greedy decoding for reproducibility can treat repetition
+    loops as a fixable weight property rather than only raising temperature.
+  background: >-
+    Greedy decoding always takes the most likely next token, which makes output reproducible
+    but lets a model fall into a cycle it never leaves. The usual workarounds are sampling
+    at a higher temperature or applying repetition penalties at decode time. Weight editing
+    instead changes a small, targeted set of parameters without a full fine-tuning run.
+  event: loopedit-reasoning-loop-weight-editing
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.48787v1
 - title: >-
     tgk renders interactive charts, web pages and wgpu graphics inside terminals and Claude
     Code
@@ -291,6 +384,29 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.0-rc.1
+- title: >-
+    Theo's T3OS tunes Ubuntu Server for coding agents, and a $700 mini PC beats an M5 Max
+    MacBook on worktree tasks
+  section: Videos
+  category: Video
+  blurb: >-
+    Agent threads get their own X displays and /home sits on XFS, choices Theo says came from
+    an eval of logged agent errors.
+  summary: >-
+    Theo describes T3OS as per-user Ubuntu Server images with a newer kernel, no Snap, XVNC
+    with Openbox and a daemon giving each agent session its own display, compressed XFS for
+    /home, /tmp on disk, per-agent RAM caps, passwordless sudo and preinstalled tools, and
+    he warns against installing it on a personal machine. He says 40% to 50% of Claude's errors
+    on his Macs came from writing bash syntax for zsh. Against a 128 GB M5 Max MacBook, he
+    reports 10 worktrees in 4 s versus 15 s, dependency installs under 15 s versus over 90
+    s, and 10 agents finishing 30% sooner.
+  why: >-
+    On hosts dedicated to coding agents, shell choice, filesystem layout and per-agent display
+    isolation can matter more than CPU speed.
+  event: t3os-agent-operating-system
+  sources:
+  - label: primary
+    url: https://www.youtube.com/watch?v=5pQO2pXevQs
 - title: Ladybird ships a native Windows alpha, drawing 1,102 Hacker News points
   section: Hacker News
   category: Pulse
