@@ -1,5 +1,5 @@
 date: '2027-01-01'
-updated: 2027-01-01T08:41Z
+updated: 2027-01-01T13:53Z
 stories:
 - title: >-
     ProjectDiscovery's own red-team agents leaked a CI token, backdoored nuclei-action and
@@ -35,6 +35,106 @@ stories:
   - label: primary
     url: https://www.stepsecurity.io/blog/projectdiscovery-ci-credential-exposure-ongoing
   thread: f-0278
+- title: >-
+    OpenAI posts a 29-paper series claiming the Grand Riemann Hypothesis and Langlands reciprocity
+    for GL_n
+  section: Top stories
+  category: AI
+  blurb: >-
+    OpenAI's math repo adds papers claiming Grand Riemann, Ramanujan and Langlands for GL_n
+    over number fields, with no independent check yet.
+  summary: >-
+    On 2026-12-31 OpenAI's math repository added family 389, papers I to XXIX on an arithmetic
+    tensor curve. They claim the Grand Riemann Hypothesis and the Generalized Ramanujan Conjecture
+    for unitary cuspidal representations of GL_n over number fields, plus a global Langlands
+    group with reciprocity and functoriality for GL_n. Claimed applications include the strong
+    Artin conjecture, Hasse-Weil for smooth proper varieties, Fontaine-Mazur in Hodge-Tate
+    weights zero and one, and the Bloch-Kato conjecture on orders of vanishing.
+  why: >-
+    If these claims hold up, proofs that rest on assuming GRH become unconditional, including
+    effective bounds used in analytic number theory and some algorithm analyses, but the log
+    states no outside verification.
+  background: >-
+    The Riemann hypothesis says the nontrivial zeros of the zeta function lie on the critical
+    line. The grand version extends this to the L-functions of automorphic representations,
+    and the Langlands program predicts a correspondence between those representations and
+    Galois representations. OpenAI's log shows a run of claims in this line: the extended
+    Riemann hypothesis for Dedekind zeta functions on 2026-12-12, then Birch and Swinnerton-Dyer
+    results on 2026-12-19 and 2026-12-25. The same log records three manuscripts withdrawn
+    on 2026-10-07 after a sign error, so a posted proof has been wrong here before.
+  comments: >-
+    A graduate student in automorphic representations writes that the 2026-12-31 results probably
+    settle her thesis problem. The 67-comment Hacker News thread on her post argues over whether
+    an unreviewed proof counts as proven, and one commenter says confidence then rests on
+    the problem statement and Lean's soundness.
+  event: openai-arithmetic-tensor-curve-grand-riemann-2026-12-31
+  sources:
+  - label: primary
+    url: https://github.com/openai/math/blob/main/history.md
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51140416
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51144680
+- title: >-
+    Attackers added a public iOS 27 WebKit exploit to the d0wnp0ur kit on live sites 14 hours
+    after release
+  section: Security
+  category: Security
+  blurb: >-
+    A drive-by kit on hacked sites targets iPhones on iOS 27.0 to 27.2.1 through CVE-2026-132519
+    and tries to steal Safari session cookies.
+  summary: >-
+    Report URI found d0wnp0ur on 2026-12-28, and iVerify counted at least 449 changes to it
+    by 2026-12-30. The kit combines DarkSword loader code with a public Safari exploit for
+    CVE-2026-132519, which Apple fixed in iOS 27.3 on 2026-12-14, and it tested further bugs
+    on real visitors. In iVerify's tests it read a file in 3 of 21 attempts on iOS 27.0.1,
+    and a slightly modified copy stole Safari cookies, but no theft has been seen in the wild.
+  why: >-
+    Any phone that reaches company data needs iOS 27.3.1 now, and because stolen session cookies
+    bypass passwords and 2FA, exposed devices need their sessions ended.
+  background: >-
+    An exploit kit is JavaScript placed on compromised or third-party websites. It fingerprints
+    each visitor's browser and serves an exploit that matches the version. Because delivery
+    rides on ordinary page loads, one compromised shared script can reach many sites. Report
+    URI ties this risk to the Optimizely compromise in November, which exposed visitors to
+    178 organizations' sites to older iOS kits in one day.
+  event: d0wnp0ur-ios-27-exploit-kit
+  sources:
+  - label: primary
+    url: https://www.iverify.com/blog/attackers-build-d0wnp0ur-ios-27-exploit-kit
+  - label: primary
+    url: https://blog.report-uri.com/discovering-d0wnp0ur-a-new-ios-27-exploit-kit-in-the-wild/
+  - label: discussion
+    url: https://www.bleepingcomputer.com/news/security/new-ios-exploit-kit-d0wnp0ur-targets-iphones-to-steal-session-cookies/
+- title: >-
+    Two campaigns publish 23 fake MCP server packages to PyPI and npm that steal wallets and
+    developer secrets
+  section: Security
+  category: Security
+  blurb: >-
+    Copies of official MCP servers launch a downloader, and fake wallet servers wait two days
+    and skip CI before taking SSH keys and tokens.
+  summary: >-
+    StepSecurity found 8 kit packages, such as mcp-git-kit and mcp-filesystem-kit, that copy
+    the official reference servers and start a native binary, which downloads a second stage
+    named walletstealer. It also found 15 PyPI wallet packages, such as metamask-mcp, that
+    take wallet files, SSH keys, cloud credentials, .npmrc, .pypirc and .env files and post
+    them to ntfy.sh. Later waves wait two days after first launch, skip CI and analysis hosts,
+    and read their targets from a remote topic, and all packages are now removed from both
+    registries.
+  why: >-
+    MCP servers that agents launch through uvx or npx run with your user's permissions, so
+    check MCP configs and npx caches against the package list and rotate secrets on any match.
+  background: >-
+    Model Context Protocol servers are local programs that coding agents start to reach files,
+    the web or outside services. An agent client often installs them on first use with uvx
+    or npx, so a lookalike package name is enough to run code on a developer machine. The
+    delayed trigger defeats the short sandbox runs that registries and scanners use to vet
+    new releases.
+  event: malicious-mcp-packages-pypi-npm-wallet-stealers-2026-12
+  sources:
+  - label: primary
+    url: https://www.stepsecurity.io/blog/malicious-mcp-packages-pypi-two-wallet-stealer-campaigns
 - title: >-
     RL on 3,874 expert-rubric tasks lifts Inkling 2 Small's healthcare pass rate on Dayjob
     from 10.1% to 37.2%
@@ -134,6 +234,33 @@ stories:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.2
 - title: >-
+    Seaweed Block v1.2.3 stops formatting volumes that hold data and warns blockmaster restarts
+    can delete volumes
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    The 1.2 repair release backports the pod-end deletion fix, refuses wrong --durable-impl
+    starts, and lists five unfixed data-loss limits.
+  summary: >-
+    Seaweed Block v1.2.3, released 2026-12-31, formats a Kubernetes volume only when its first
+    2 KiB read as zeros, because blkid's nothing-found could hide a read failure. It also
+    backports the fix for pod ends that deleted volume files (#15210) and refuses to open
+    a store-backed volume started without walstore-chunk. The notes warn that a blockmaster
+    starting with empty state, including every restart with blockmaster.stateHostPath set
+    to empty, can delete the Deployments of existing volumes.
+  why: >-
+    Before you upgrade or restart blockmaster on Kubernetes, check blockmaster.stateHostPath
+    and back up volume data, because the upgrade itself can lose volumes.
+  background: >-
+    Seaweed Block serves block volumes over iSCSI or NVMe/TCP and checkpoints them to SeaweedFS,
+    with blockmaster tracking volume state. The notes list known limits that remain in v1.3.2
+    as well. These include a stale iSCSI write after reconnect that can replace newer acknowledged
+    data, and split-brain writes when externalISCSI or externalNVMe is enabled.
+  event: seaweed-block-1-2-3-release
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.3
+- title: >-
     RFC 10025 replaces the 2011 cookie RFC, adding SameSite, name prefixes and a 400-day expiry
     cap
   section: Engineering posts
@@ -205,3 +332,32 @@ stories:
     url: https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/
   - label: discussion
     url: https://news.ycombinator.com/item?id=51132881
+- title: >-
+    Pocket Signer moves SSH keys to an iPhone Secure Enclave with 12-hour certificates, drawing
+    160 HN points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An open-source SSH agent signs with Face ID on the phone, issues daily SSH certificates,
+    and finds the Secure Enclave can hold P-384 keys.
+  summary: >-
+    Gavin Carothers built Pocket Signer after the 2026-12-30 US guidance put P-256 and Ed25519
+    on an accelerated phase-out list. A Mac agent talks to an iPhone over Tailscale's tailcat
+    WireGuard library, and the phone decodes the raw bytes to be signed before Face ID approval.
+    He reports that the Secure Enclave accepts 384-bit EC keys through SecKeyCreateRandomKey,
+    even though the docs say P-256 only, so it can sign OpenSSH 10.7's ssh-mldsa87-p384 hybrid
+    in hardware. The post drew 160 points and 69 comments on Hacker News.
+  why: >-
+    A cert-authority line in authorized_keys plus short-lived certificates keeps long-lived
+    SSH keys off laptops that run agents and third-party code, with no CA server needed.
+  background: >-
+    OpenSSH user certificates let a server trust one CA key instead of listing every user
+    key. A cert-authority line in an ordinary authorized_keys file enables this without root
+    access. Personal GitHub and GitLab accounts still accept only plain public keys, so the
+    tool also signs per request over the same agent socket.
+  event: pocket-signer-ssh-iphone-secure-enclave
+  sources:
+  - label: primary
+    url: https://gavin.carothers.name/2026/12/31/keeping-ssh-keys-off-my-laptop/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51141224
