@@ -1,5 +1,5 @@
 date: '2027-01-01'
-updated: 2027-01-01T20:58Z
+updated: 2027-01-01T22:53Z
 stories:
 - title: >-
     ProjectDiscovery's own red-team agents leaked a CI token, backdoored nuclei-action and
@@ -166,6 +166,57 @@ stories:
   - label: discussion
     url: https://news.ycombinator.com/item?id=51148557
 - title: >-
+    Firecracker for macOS runs Firecracker 1.19 microVMs natively on Apple Silicon through
+    Hypervisor.framework
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    A patched Firecracker swaps its KVM crate for Hypervisor.framework so Mac developers run
+    the same microVM API and snapshots as production.
+  summary: >-
+    exoharness adapts Firecracker 1.19.0 so each VM is one macOS process on Hypervisor.framework,
+    replacing the kvm-ioctls, vmm-sys-util, TAP and nftables layers with drop-in crates and
+    an in-process network stack. It has no jailer or seccomp filters, so Exo confines it with
+    the Seatbelt sandbox, and snapshots are not portable between macOS and Linux. fsync on
+    macOS does not flush the drive cache, and vhost-user, io_uring, host PCI devices and huge
+    pages are unsupported.
+  why: >-
+    Teams that run agent sandboxes on Firecracker in production can test against the same
+    VMM API on a Mac, as long as they treat it as development-only isolation.
+  background: >-
+    Firecracker is the AWS microVM monitor behind Lambda and many agent sandbox services,
+    and it normally needs Linux KVM. On a Mac that has meant running a Linux VM first and
+    nesting Firecracker inside it. Hypervisor.framework is Apple's user-space API for hardware
+    virtualization on Apple Silicon.
+  event: firecracker-macos-hypervisor-framework-port
+  sources:
+  - label: primary
+    url: https://github.com/exoharness/firecracker-macos
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51140099
+- title: >-
+    Armin Ronacher's agent reverse-engineers an unseen language from its compiler binary in
+    about five minutes
+  section: Agentic coding
+  category: Agentic coding
+  blurb: >-
+    Opus 5.6 in pi probes a compiler binary with --help, strings and test programs, then documents
+    a language it had never seen.
+  summary: >-
+    Ronacher gave Claude Opus 5.6 in the pi harness only the binary of a toy language, and
+    it read strings and symbols, then ran scripted batches of tiny programs grouped by compiler
+    error to find syntax such as the callback binding. After about five minutes it wrote preliminary
+    documentation, and a second session built programs from that documentation and corrected
+    its mistakes. He reports DeepSeek V4.1 Flash also succeeds, and a run with the embedded
+    standard library hidden succeeds more slowly.
+  why: >-
+    Clear error messages and validators become an agent-facing interface, since agents in
+    a loop discard wrong guesses through tool feedback instead of failing on them.
+  event: ronacher-agents-dont-hallucinate
+  sources:
+  - label: primary
+    url: https://lucumr.pocoo.org/2027/1/1/agents-dont-hallucinate/
+- title: >-
     RL on 3,874 expert-rubric tasks lifts Inkling 2 Small's healthcare pass rate on Dayjob
     from 10.1% to 37.2%
   section: ML research
@@ -211,6 +262,61 @@ stories:
   sources:
   - label: primary
     url: https://arxiv.org/abs/2612.49822
+- title: >-
+    Row scaling fixes FP8 error in seven-multiply fast matmul and cuts LLM prefill latency
+    about 5% on H20
+  section: ML research
+  category: Paper
+  blurb: >-
+    Normalizing rows before block mixing stops FP8 rounding from corrupting small tokens in
+    seven-multiply fast matmul, cutting KL error 35%.
+  summary: >-
+    The authors prove that adding a large token row to a small one before FP8 multiplication
+    lets rounding corrupt the small row, and that matrix-wide mean squared error hides the
+    damage. They normalize each row before mixing, restore scale afterward, and calibrate
+    per-layer mixing coefficients offline, cutting long-context FP8 KL divergence from BF16
+    by about 35% across eight 6B to 14B models. On NVIDIA H20 GPUs the FP8 deployment lowers
+    prefill latency about 5% versus fused standard FP8, with similar error reductions in emulated
+    MXFP8 and NVFP4.
+  why: >-
+    Fast matrix multiplication in low-precision prefill needs per-row scaling and per-token
+    error checks, because aggregate error metrics can pass while individual tokens break.
+  background: >-
+    Strassen-style fast matrix multiplication replaces eight block multiplications with seven
+    by adding and subtracting blocks before multiplying. In exact arithmetic the product is
+    unchanged, but in low-precision formats like FP8 the extra additions introduce rounding
+    error that depends on the magnitudes being combined.
+  event: low-precision-fast-matmul-gauge
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.50850v1
+- title: >-
+    Distilling a verbose 4B Qwen3 thinking teacher into 0.6B cuts MATH-500 by 18 to 22 points
+    under token budgets
+  section: ML research
+  category: Paper
+  blurb: >-
+    Small Qwen3 students copy a teacher's long reasoning and get cut off at 2,048 tokens,
+    and teacher-free length-aware RL fixes it.
+  summary: >-
+    Across reverse KL, forward KL, JSD and filtered on-policy distillation, a 4B thinking
+    teacher pushed a 0.6B student's unclosed truncation from 55.0% to as much as 81.2% and
+    cut MATH-500 at 2,048 tokens by 18 to 22 points, and the failure survived damping, sampling
+    and forced-closing fixes. Zero-teacher Budget-GRPO lifted 3-seed MATH at 2,048 tokens
+    by 15.8 points at 0.6B and 23.9 points at 1.7B. A variant with no verifier or labels matched
+    it, 49.0% versus 49.2%.
+  why: >-
+    Teams distilling reasoning into small models under fixed token budgets should measure
+    truncation, since a verbose teacher can make the student worse.
+  background: >-
+    On-policy distillation trains a student on its own sampled outputs while a larger teacher
+    scores each token, usually through a KL divergence. Thinking-mode models emit reasoning
+    inside think tags before the answer, so a hard output budget can cut the reasoning off
+    before any answer appears.
+  event: overthinking-contagion-collapse-distillation
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.49677v1
 - title: >-
     Neovim master bundles rewritten Vimscript and vimdoc parsers, breaking custom tree-sitter
     queries
@@ -312,6 +418,29 @@ stories:
   - label: discussion
     url: https://www.phoronix.com/news/systemd-Security-Model
 - title: >-
+    Hammerspoon 2.0 rewrites the macOS automation tool in Swift and replaces Lua configs with
+    JavaScript
+  section: Apple platforms
+  category: Apple
+  blurb: >-
+    Existing init.lua configs no longer load, since Hammerspoon 2 runs JavaScriptCore with
+    Promise-based APIs and a SwiftUI-backed hs.ui module.
+  summary: >-
+    Hammerspoon 2 is a from-scratch Swift app running JavaScriptCore in place of the Objective-C
+    and Lua original, with no automatic config converter. hs.ui replaces hs.drawing, hs.webview,
+    hs.dialog and hs.alert, watchers move to on and off methods on each module, async calls
+    return Promises, and the URL scheme becomes hammerspoon2://. Wi-Fi and location fields
+    stay null until the new permission requests are granted.
+  why: >-
+    Hammerspoon users must port their Lua configs by hand, and one of the best-known Lua embeddings
+    on macOS now runs JavaScript.
+  event: hammerspoon-2-0-release
+  sources:
+  - label: primary
+    url: https://www.hammerspoon.org/2/main/js/migration-guide.html
+  - label: discussion
+    url: https://mjtsai.com/blog/2027/01/01/hammerspoon-2-0/
+- title: >-
     Seaweed Block v1.3.2 fixes Kubernetes pods that ran without their volume when kubelet
     used a non-default path
   section: Infrastructure
@@ -390,6 +519,32 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.3
+- title: >-
+    pg_ebr 1.0 brings Oracle edition-based redefinition to PostgreSQL 18 and 19 as an extension
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    Sessions choose an edition of views, functions and triggers, so a new app release installs
+    beside the running one on the same tables.
+  summary: >-
+    HexaCluster's pg_ebr 1.0.0 adds Oracle-style editions with per-database and per-role defaults,
+    editioning views that give each edition its own columns of a shared table, and crossedition
+    triggers that keep old and new columns in step. It needs no PostgreSQL source changes,
+    supports pg_dump, pg_restore and pg_upgrade, and is tested against Oracle's phone number
+    split example. It is a C extension, so managed services that block custom extensions cannot
+    run it.
+  why: >-
+    Teams moving off Oracle EBR, or wanting zero-downtime schema and function upgrades in
+    Postgres, get a tested path without forking the server.
+  background: >-
+    Edition-based redefinition is an Oracle feature that lets two versions of an application's
+    stored code and views coexist in one database. Old sessions keep using the old edition
+    while new sessions use the new one, and triggers translate writes between the old and
+    new column layouts during the rollout.
+  event: pg-ebr-1-0-release
+  sources:
+  - label: primary
+    url: https://www.postgresql.org/about/news/pg_ebr-v10-has-been-released-3510/
 - title: >-
     RFC 10025 replaces the 2011 cookie RFC, adding SameSite, name prefixes and a 400-day expiry
     cap
