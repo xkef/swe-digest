@@ -1,5 +1,5 @@
 date: '2027-01-01'
-updated: 2027-01-01T17:39Z
+updated: 2027-01-01T20:58Z
 stories:
 - title: >-
     ProjectDiscovery's own red-team agents leaked a CI token, backdoored nuclei-action and
@@ -235,6 +235,33 @@ stories:
   - label: primary
     url: https://github.com/neovim/neovim/commit/be499fac75c64824df6679902a7b5c57b544e21d
 - title: >-
+    Neovim master lets matchit use tree-sitter match.scm queries, shipping them for C and
+    Lua
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    With tree-sitter highlighting on, % now skips keywords in comments and jumps from a Lua
+    return to its function's end instead of a bracket.
+  summary: >-
+    A commit on Neovim master makes matchit read keywords from a match.scm query with @match
+    and @match.scope captures, plus named captures such as @match.function for return, and
+    ships queries for C and Lua. When a query exists and the tree has no syntax error, b:match_words
+    and b:match_skip are ignored. An empty queries/LANG/match.scm file in the runtimepath
+    restores the old behavior.
+  why: >-
+    Users with tree-sitter highlighting get syntax-aware % jumps in C and Lua by default,
+    and plugin or config authors can write match.scm queries for other languages.
+  background: >-
+    matchit extends the % motion beyond brackets to keyword pairs such as if and end, and
+    it has long relied on regex lists in b:match_words with synID() checks to skip comments
+    and strings. Neovim recently rewrote matchit in Lua on a shared nvim.match module. This
+    change moves keyword matching onto tree-sitter syntax trees, the same parsers Neovim uses
+    for highlighting.
+  event: neovim-matchit-treesitter-match-queries
+  sources:
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/bacb74e07a228e2f5e4ca9e5e18eb33670b500d7
+- title: >-
     PING futex patches let lock waiters be robbed and use proxy execution instead of priority
     inheritance
   section: Linux and kernel
@@ -334,6 +361,35 @@ stories:
   sources:
   - label: primary
     url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.3
+- title: >-
+    Seaweed Block v1.3.3 fixes iSCSI reconnects that let a stale write overwrite newer acknowledged
+    data
+  section: Infrastructure
+  category: Infrastructure
+  blurb: >-
+    A host that lost its iSCSI link mid-write and logged in again could have newer acknowledged
+    writes replaced by the old one, with no error.
+  summary: >-
+    Seaweed Block v1.3.3, released 2027-01-01, fixes a fault in all releases up to v1.3.2,
+    single-replica volumes included, where a slow write from a dropped iSCSI session could
+    land after newer acknowledged writes, so the guest silently read old data. A new login
+    from the same InitiatorName and ISID now waits until the old session's last command ends
+    and is refused after about 10 seconds. A chart upgrade does not repair existing volumes
+    on Kubernetes, which each need a documented per-volume image change, and the same race
+    between two different hosts remains open.
+  why: >-
+    Anyone running Seaweed Block over iSCSI, the chart default, must redeploy every existing
+    volume by hand to get the fix, and must confirm a host is logged out before moving a volume.
+  background: >-
+    iSCSI carries SCSI block commands over TCP, and a host identifies its session by an initiator
+    name plus an ISID. When a connection drops while a command is still queued in the target,
+    the host may reconnect and write again before the target has finished the old command.
+    Without fencing the old session, the late command can overwrite data the host already
+    believes is newer.
+  event: seaweed-block-1-3-3-iscsi-stale-write-fix
+  sources:
+  - label: primary
+    url: https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.3
 - title: >-
     RFC 10025 replaces the 2011 cookie RFC, adding SameSite, name prefixes and a 400-day expiry
     cap
