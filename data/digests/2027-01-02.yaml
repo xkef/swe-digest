@@ -1,0 +1,246 @@
+date: '2027-01-02'
+updated: 2027-01-02T08:00Z
+stories:
+- title: >-
+    Gandi's hosting platform stays partly down after a security incident that began on 2026-12-28
+  section: Outages
+  category: Outage
+  blurb: >-
+    Gandi has disconnected its hosting platform from its data centres since 2026-12-28, leaving
+    consoles, SFTP and admin tasks unavailable.
+  summary: >-
+    Gandi's status page has shown a partial outage of Simple Hosting, Cloud and GandiCloud
+    VPS in FR-SD3, FR-SD5, FR-SD6 and LU-BI1 since 2026-12-28 10:44 UTC. Its 2027-01-01 16:40
+    UTC update says websites and private networks work, but the emergency console, SFTP access,
+    admin panel operations and metrics do not, with no ETA. A customer email quoted on Hacker
+    News calls it a security incident and says Gandi disconnected its hosting environment
+    from its data centres as a precaution, while domain, DNS and email services show as operational.
+  why: >-
+    Teams hosting on Gandi cannot manage, renew or reach their instances by console or SFTP
+    and should avoid changes until Gandi reports the incident resolved.
+  background: >-
+    Gandi is a French domain registrar that also sells PaaS web hosting and cloud VPS. Registration
+    and LiveDNS run separately from the hosting platform, which is why domains keep resolving
+    while hosting administration is down.
+  comments: >-
+    Commenters note the status page lists registrar, LiveDNS and email as operational, and
+    that Gandi is extending expiring hosting subscriptions by 15 days. The thread drew only
+    37 points.
+  event: gandi-hosting-security-incident-2026-12
+  sources:
+  - label: primary
+    url: https://status.gandi.net
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51153254
+- title: >-
+    Tangra compresses MoE activations per direction and step, cutting time per output token
+    up to 2.2x
+  section: ML research
+  category: Paper
+  blurb: >-
+    Compressing activations separately in each direction between attention and expert GPU
+    pools cuts MoE decode time per token up to 2.2x.
+  summary: >-
+    Tangra serves MoE models with attention and FFN on separate GPU pools and picks a precision
+    for the forward and return transfers separately at each serving step. Its Riptide codec
+    fuses encoding into existing RMSNorm and residual kernels and folds a Hadamard rotation
+    into FFN weights, cutting median time per output token up to 2.2x against BF16 and up
+    to 1.76x against DeepEP's forward-only FP8 codec at 6 bits. On a production trace with
+    DS-MoE-16B, the rate controller stays within 4% of fixed 6-bit latency at 7.8x lower calibrated
+    quality cost.
+  why: >-
+    Teams running attention-FFN disaggregation can reclaim network-bound decode latency by
+    compressing the return path too, and code is public.
+  background: >-
+    Attention-FFN disaggregation places attention layers and mixture-of-experts feed-forward
+    layers on different GPU pools, so every layer ships activations across the network and
+    back. A Hadamard rotation spreads outlier values across channels before quantization,
+    which lowers quantization error at few bits.
+  event: tangra-afd-moe-activation-compression
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.50965v1
+- title: >-
+    Self-Critic RL trains a model only to grade its own answers and lifts Qwen3-1.7B on AIME
+    by 5.9 points
+  section: ML research
+  category: Paper
+  blurb: >-
+    Training a model only to grade its own outputs against rubrics lifts Qwen3-1.7B on AIME
+    from 41.3% to 47.2%, where GRPO gave no gain.
+  summary: >-
+    Self-Critic Reinforcement Learning trains a model on rubric critiques of its own outputs,
+    either alone or jointly with answer generation. Grading original versus automatically
+    corrupted self-solutions raised Qwen3-1.7B on AIME 2024 to 2026 from 41.3% to 47.2% with
+    no reference answers or answer-token gradients, while ground-truth GRPO gave no gain.
+    On HelpSteer2 critic-only training matched DPO on MT-Bench with 15 to 17% fewer serving
+    tokens.
+  why: >-
+    It suggests a post-training route without reward models or verifiers, where critique skill
+    transfers into better generation.
+  background: >-
+    GRPO, group relative policy optimization, is an RL method that scores several sampled
+    answers per prompt and uses their relative rewards instead of a learned value model. DPO
+    trains directly on preferred and rejected answer pairs without an explicit reward model.
+  event: self-critic-reinforcement-learning
+  sources:
+  - label: primary
+    url: https://arxiv.org/abs/2612.49345v1
+- title: >-
+    Microsoft's TRELLIS.3 generates and edits 3D geometry within chosen regions for agent-driven
+    workflows
+  section: ML research
+  category: Paper
+  blurb: >-
+    Microsoft's 3.88B sparse Transformer generates, edits and refines 3D geometry inside chosen
+    regions, so agents can chain operations.
+  summary: >-
+    TRELLIS.3 is a 3.88B-parameter sparse Transformer that applies flow matching directly
+    to a surface displacement field on a voxel grid, without a VAE. Whole-shape generation,
+    local edits, surface refinement and separate part generation all become generating geometry
+    inside a selected set of 16-cubed voxel blocks given image, point cloud and geometric
+    context. Code and a paper are published, with a gallery of 210 generations at 2048-cubed
+    resolution.
+  why: >-
+    Because results are explicit geometry that later steps can read directly, an agent can
+    inspect output and regenerate only the broken region instead of the whole asset.
+  background: >-
+    Flow matching trains a network to predict a velocity field that moves noise samples to
+    data along simple paths, a relative of diffusion. Earlier 3D generators, including TRELLIS.2,
+    encoded shapes into a latent space with a VAE, which forces a decode and re-encode round
+    trip for every edit.
+  comments: >-
+    The Hacker News thread drew 781 points and 248 comments, the day's most upvoted technical
+    link.
+  event: microsoft-trellis-3-release
+  sources:
+  - label: primary
+    url: https://microsoft.github.io/TRELLIS.3/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51148915
+- title: >-
+    Neovim master stops firing BufWinEnter for buffers loaded by bufload() without a window
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    Buffers loaded with bufload() no longer fire BufWinEnter, so FileType handlers can defer
+    window options until the buffer is really shown.
+  summary: >-
+    A breaking fix merged on 2027-01-01 stops Neovim from triggering BufWinEnter in the temporary
+    autocmd window that bufload() uses. Before, window options set by a FileType handler were
+    lost, and a BufWinEnter ++once handler was consumed before the buffer was displayed. The
+    docs now recommend nesting a BufWinEnter ++once autocmd inside FileType to set window-local
+    options.
+  why: >-
+    Plugins or configs that relied on BufWinEnter firing during bufload() will stop seeing
+    it, while deferred setlocal of options like foldmethod now works.
+  event: neovim-bufwinenter-bufload-temp-window
+  sources:
+  - label: primary
+    url: https://github.com/neovim/neovim/commit/bff1accdbf16ed0081609f387211a3ef527abf0d
+- title: >-
+    gitoxide 0.63 adds live gix status, multi-repo watching and worktree relocation, and beats
+    git rev-list
+  section: Languages and runtimes
+  category: Languages
+  blurb: >-
+    The gix CLI adds a live status view, multi-repository watching, worktree relocation, and
+    an object listing that beats git rev-list.
+  summary: >-
+    gitoxide v0.63.0, released 2027-01-02, adds gix status --monitor, gix watch status across
+    several repositories, gix worktree relocate, and gix rev list --all --objects. With a
+    new 4 MiB default delta cache, gix rev list --objects --all ran in 4.14 s against 4.85
+    s for git on the Git repository, with lower peak RSS. It also fixes docs.rs builds that
+    had failed since 0.54.0 and documents which builds offer hybrid X25519MLKEM768 key exchange.
+  why: >-
+    Tools built on gitoxide get a faster object walk, and gix watch status now takes several
+    paths, which is a breaking change for scripts that parse its events.
+  background: >-
+    gitoxide is a pure Rust implementation of Git whose gix crates back tools such as Jujutsu
+    and cargo. A pack delta cache keeps recently decoded base objects in memory so chains
+    of deltas do not have to be re-inflated, trading memory for time.
+  event: gitoxide-0-63-0-release
+  sources:
+  - label: primary
+    url: https://github.com/GitoxideLabs/gitoxide/releases/tag/v0.63.0
+- title: >-
+    Travis CI notice says its hosted CI platform closes after 2027-06-30, drawing 384 Hacker
+    News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A customer notice says the Travis CI hosted platform closes after 2027-06-30, and commenters
+    weigh GitHub Actions, Jenkins and self-hosting.
+  summary: >-
+    A Tell HN post quotes a Travis CI email saying the company will discontinue its online
+    CI/CD platform, which stays available until 2027-06-30. The thread drew 384 points and
+    99 comments. Travis CI's blog and changelog carry no announcement as of 2027-01-02.
+  why: >-
+    Projects still building on travis-ci.com have six months to move pipelines to another
+    CI service.
+  followup: The platform shutdown on 2027-06-30 and any official Travis CI announcement.
+  comments: >-
+    Commenters credit Travis with setting the model that GitHub Actions copied and blame its
+    free-tier cuts after acquisition. Several report that self-hosted Jenkins now starts jobs
+    faster than GitHub Actions and integrates JUnit and coverage results in its UI. Others
+    argue GitHub Actions is a workflow engine rather than a CI system, and advise keeping
+    build logic in scripts so only job wiring moves.
+  event: travis-ci-hosted-platform-shutdown-2027
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51150413
+  thread: f-0279
+- title: >-
+    Ask HN on avoiding AI vendor lock-in draws 491 points as developers debate custom harnesses
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    Asked how they avoid AI vendor lock-in, developers argue over building their own harness
+    versus trusting frontier models with minimal ones.
+  summary: >-
+    An Ask HN on tools to avoid AI lock-in drew 491 points and 442 comments on 2027-01-01.
+    The top answer urges building your own agent harness, starting with context compaction.
+    Replies cite Microsoft's FreeHand, a one-tool harness with a short system prompt, as evidence
+    frontier models need little harness.
+  why: >-
+    The thread shows practitioners treating the harness, not the model, as the real lock-in
+    point and testing minimal harnesses across providers.
+  comments: >-
+    One commenter says harnesses built in 2026 for CAD and PCB work were overtaken by newer
+    models out of the box. Others counter that FreeHand only helps frontier models and that
+    DeepSeek got worse with it. Some note compaction and parts of Claude Code's tool handling
+    run server side, and several recommend worktrees and portable AGENTS.md files for switching
+    tools.
+  event: hn-avoid-ai-lock-in-harness-debate
+  sources:
+  - label: primary
+    url: https://news.ycombinator.com/item?id=51147014
+- title: >-
+    Essay arguing software demand, not supply, is the bottleneck draws 574 Hacker News points
+    and 501 comments
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    An essay citing flat app downloads despite a flood of new apps argues demand, not coding
+    speed, limits software value, drawing 574 points.
+  summary: >-
+    Jason Gorman writes that app store data shows new app releases accelerating while downloads
+    and use barely move, so faster code generation does not create value without demand. The
+    thread drew 574 points and 501 comments. A same-day Ask HN on which career developers
+    will switch to when AI replaces them drew 522 points and 1,036 comments.
+  why: >-
+    Both threads show practitioners questioning whether cheaper code output translates into
+    more valuable software or more developer work.
+  comments: >-
+    Simon Willison notes the essay is about mobile apps, where most users run a few dozen
+    apps and coworkers refused an alpha because their phones were full. Others argue demand
+    for bespoke business software stays high but is harder and more niche, and that users
+    now build their own tools.
+  event: hn-software-demand-not-supply-essay
+  sources:
+  - label: primary
+    url: https://codemanship.wordpress.com/2027/01/01/what-if-the-bottleneck-is-software-demand-not-supply/
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51147917
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51146328
