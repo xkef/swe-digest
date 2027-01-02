@@ -1,5 +1,5 @@
 date: '2027-01-02'
-updated: 2027-01-02T08:00Z
+updated: 2027-01-02T12:31Z
 stories:
 - title: >-
     Gandi's hosting platform stays partly down after a security incident that began on 2026-12-28
@@ -139,6 +139,32 @@ stories:
   - label: primary
     url: https://github.com/neovim/neovim/commit/bff1accdbf16ed0081609f387211a3ef527abf0d
 - title: >-
+    mise 2027.1.1 pairs new computers for bootstrap and turns on live task progress that disconnects
+    stdin
+  section: Developer tools
+  category: Dev tools
+  blurb: >-
+    mise bootstrap can pair a new computer without signing in to GitHub there, and single
+    Unix tasks now show live progress by default.
+  summary: >-
+    mise v2027.1.1, released 2027-01-02, adds mise bootstrap setup and offer to pair two computers
+    for a one-time setup, where the GitHub token stays on the offering machine, plus fleet
+    pull status, declared health checks and Windows scheduled signed pulls. mise run now shows
+    live nested progress for single tasks in Unix terminals, labels each line, reads output
+    through a pipe and disconnects stdin. Root task defaults with create = true add a task
+    to every monorepo config root.
+  why: >-
+    Tasks that prompt or need a terminal need interactive = true or --output interleave after
+    upgrading, or they stop working interactively.
+  background: >-
+    mise is a tool version manager, environment loader and task runner configured through
+    mise.toml. Its bootstrap feature, built over recent releases, declares machine state such
+    as packages, services and settings so a host can be set up and kept current from a repository.
+  event: mise-2027-1-1-release
+  sources:
+  - label: primary
+    url: https://github.com/jdx/mise/releases/tag/v2027.1.1
+- title: >-
     gitoxide 0.63 adds live gix status, multi-repo watching and worktree relocation, and beats
     git rev-list
   section: Languages and runtimes
@@ -244,3 +270,38 @@ stories:
     url: https://news.ycombinator.com/item?id=51147917
   - label: discussion
     url: https://news.ycombinator.com/item?id=51146328
+- title: >-
+    Rerun of Blood's launch benchmarks finds most speedups shrink or vanish, drawing 375 Hacker
+    News points
+  section: Hacker News
+  category: Pulse
+  blurb: >-
+    A rerun of Blood's launch benchmarks finds a 60% libghostty claim unsupported and ripgrep
+    run single-threaded against a parallel bgrep.
+  summary: >-
+    Felix Schütt's gist checks each number in the Blood language launch video. He finds no
+    public libghostty benchmark behind the 60% claim, a simdjson build with AVX-512 disabled,
+    ripgrep run with --sort path, which is single-threaded, and a 1BRC comparison against
+    a 2024 Rust README figure, and argues the real wins in compression and grep come from
+    algorithms, not the language. The thread reached 375 points and 144 comments.
+  why: >-
+    Speed claims for agent-built languages and rewrites need independent reruns with matched
+    flags and threading before anyone adopts them.
+  background: >-
+    Blood is a pre-alpha systems language, launched in December 2026, whose functions declare
+    the effects they use, such as file system or clock access, and which its authors say was
+    built largely with coding agents. Benchmark disputes of this kind usually turn on matched
+    compiler flags, thread counts and APIs across the compared programs.
+  comments: >-
+    A commenter who built another agent-oriented language reports that with tests, Go, Blood
+    and his language caught 87 to 90% of 69 planted bugs, while without tests his caught 27,
+    Blood 20 and Go 15. Others argue agents write new languages well from a spec, while one
+    team reports higher token costs for an internal DSL than for a library. One user says
+    Codex built a small Wayland shell in Blood under 1 MB in 10 minutes, and replies ask for
+    the same test in C.
+  event: blood-language-benchmark-critique
+  sources:
+  - label: primary
+    url: https://gist.github.com/fschutt/f5004ca49686f72116dcb2ee999c2fb1
+  - label: discussion
+    url: https://news.ycombinator.com/item?id=51156787
